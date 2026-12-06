@@ -246,18 +246,18 @@
       <div class="section">
         <h2>Other Utilities</h2>
         <p class="tool-summary">Tools for BGecko’s broader work, separate from the core research workbenches.</p>
-        <ul><li><a href="#space">Space Dashboard</a><p>Track a satellite by NORAD catalog ID.</p></li>
+        <ul><li><a href="#space">Orbit Lab</a><p>Replay one satellite or compare two by NORAD catalog ID.</p></li>
         <li><a href="#clocks">World Clocks</a><p>Compare local times across 14 reference zones.</p></li></ul>
       </div>
     </section>
     <section class="frame workspace" id="space" data-panel="space">
       <div class="section">
-        <h2>Space Dashboard</h2>
+        <h2>Orbit Lab</h2>
         <!-- EDIT TOOL SUMMARY -->
-        <p class="tool-summary">Track a satellite by entering its NORAD catalog ID, such as 25544 for the International Space Station. The dashboard uses Cesium for the globe and CelesTrak for orbital data.</p>
+        <p class="tool-summary">Enter one NORAD catalog ID or two separated by a comma. Compare their ground tracks, altitude, speed, and modeled distance on one UTC clock.</p>
         <div class="space-actions">
-          <button id="load-dashboard" type="button" hidden>Load globe here</button>
-          <a href="space-dashboard.html">Open full dashboard</a>
+          <button id="load-dashboard" type="button" hidden>Load Orbit Lab here</button>
+          <a id="orbit-lab-link" href="orbit-lab.html">Open full Orbit Lab</a>
         </div>
         <div id="space-frame-wrap"></div>
       </div>
