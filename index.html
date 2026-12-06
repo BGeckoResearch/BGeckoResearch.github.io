@@ -7,6 +7,9 @@
   <title>BGecko Garden | Interactive research tools</title>
   <link rel="icon" href="img/bgecko-mark.png" type="image/png">
   <link rel="stylesheet" href="style.css">
+  <meta name="garden-likes-api" content="https://bgecko-garden-reactions.clburge.chatgpt.site/v1/reactions">
+  <link rel="stylesheet" href="garden-likes.css?v=2">
+  <script defer src="garden-likes.js?v=2"></script>
   <link rel="stylesheet" href="task-family.css">
   <script defer src="circuit-studio.js?v=1"></script>
   <style>
@@ -418,7 +421,7 @@
                     function showMessage(msg) {
                         const row = document.createElement('tr');
                         const cell = document.createElement('td');
-                        cell.colSpan = 2;
+                        cell.colSpan = 3;
                         cell.textContent = msg;
                         row.appendChild(cell);
                         tableBody.appendChild(row);
