@@ -1,0 +1,49 @@
+/* Private UX preview: compact navigation and result actions. */
+.garden-mobile-picker {display:none}
+.garden-result-next .garden-next-label {
+  margin:0; color:#245a7f; font:700 .7rem/1.45 var(--sans);
+  text-transform:uppercase; letter-spacing:.105em;
+}
+.garden-result-next .garden-next-text {margin:.16rem 0 0;font:.9rem/1.5 var(--sans)}
+.garden-result-next button,.garden-result-next a {
+  min-height:44px; font:650 .85rem/1.25 var(--sans);
+}
+.garden-result-next {
+  margin:.9rem 0 1.25rem; padding:.75rem 0 .25rem;
+  border-top:1px solid #b8d7ea;
+}
+.garden-next-controls {display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.42rem}
+.garden-next-controls button,.garden-next-controls a {
+  background:#f5fbff; border:1px solid #9ebfd7; color:#174869;
+  display:inline-flex; align-items:center; padding:.43rem .65rem;
+  border-radius:3px; text-decoration:none;
+}
+.garden-next-controls :is(button:not(:disabled),a):hover {background:#dceffd;color:#103957}
+.garden-focus:focus-visible {outline:2px solid #2183c1;outline-offset:4px}
+@media (max-width: 680px) {
+  html:has(.garden-picker-ready){scroll-padding-top:5.55rem}
+  body:has(.garden-picker-ready){grid-template-columns:minmax(0,1fr)}
+  .skip{z-index:30}
+  .garden-picker-ready.sidebar {position:sticky;top:0;z-index:12;border-right:0;border-bottom:1px solid #3282bc;box-shadow:0 4px 12px #12314f22}
+  .garden-picker-ready .sidebar-inner {
+    display:grid; grid-template-columns:2.6rem minmax(0,1fr) auto; align-items:center;
+    gap:.6rem; padding:.52rem max(.72rem,env(safe-area-inset-right)) .52rem max(.72rem,env(safe-area-inset-left));
+    position:static; max-height:none; overflow:visible;
+  }
+  .garden-picker-ready .nav {display:none}
+  .garden-picker-ready .brand {display:flex;min-height:44px;justify-content:center;padding:0}
+  .garden-picker-ready .brand img {width:2.45rem;height:2.3rem;padding:.12rem;margin:0}
+  .garden-picker-ready .brand :is(span,small) {
+    position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap
+  }
+  .garden-mobile-picker {display:block;min-width:0;color:#103651;font:750 .68rem/1.25 var(--sans);letter-spacing:.06em}
+  .garden-mobile-picker select {
+    display:block;width:100%;min-height:44px;margin-top:.12rem;
+    color:#123d5a;background:#f8fcff;border:1px solid #2876ae;border-radius:4px;
+    padding:.38rem .42rem;overflow:hidden;text-overflow:ellipsis;font:650 .92rem/1.2 var(--sans);
+  }
+  .garden-picker-ready .parent-link {
+    min-height:44px;margin:0;border:1px solid #286497;padding:.45rem .55rem;
+    display:flex;align-items:center;justify-content:center;font:700 .64rem/1.2 var(--sans)
+  }
+}
