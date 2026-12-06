@@ -32,11 +32,11 @@
   launch.hidden = false;
   launch.addEventListener('click', () => {
     const frame = document.createElement('iframe');
-    frame.title = 'BGecko Space Dashboard';
-    frame.src = 'space-dashboard.html';
+    frame.title = 'BGecko Orbit Lab';
+    frame.src = document.getElementById('orbit-lab-link').href;
     frame.allowFullscreen = true;
     document.getElementById('space-frame-wrap').append(frame);
     launch.disabled = true;
-    launch.textContent = 'Globe opened below';
+    launch.textContent = 'Orbit Lab opened below';
   }, {once: true});
 })();
