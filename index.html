@@ -1,53 +1,194 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <title>BGeckoResearchLab</title>
-    <link rel="stylesheet" href="style.css">
-    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.13.11/dist/katex.min.js"></script>
-    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.13.11/dist/contrib/auto-render.min.js"
-            onload="renderMathInElement(document.body);"></script>
-    <script defer src="js/particles.min.js"></script>
-    <script defer src="js/particles-init.js"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore BGecko’s interactive research tools, from integer sequences to experimental design and satellite tracking.">
+  <title>BGecko Garden | Interactive research tools</title>
+  <link rel="icon" href="img/bgecko-mark.png" type="image/png">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="task-family.css">
+  <script defer src="js/particles.min.js"></script>
+  <script defer src="js/particles-init.js"></script>
+  <script defer src="js/garden.js"></script>
+  <script defer src="js/research-core.js"></script>
+  <script defer src="js/research-ui.js"></script>
+  <script defer src="js/task-family-core.js"></script>
+  <script defer src="js/task-family-ui.js"></script>
 </head>
 <body>
-    <div class="global-header">
-        <span class="header-text">格物致知</span>
+  <a class="skip" href="#main">Skip to content</a>
+  <aside class="sidebar" aria-label="BGecko Garden">
+    <div class="sidebar-inner">
+      <a class="brand" href="#home"><img src="img/bgecko-mark.png" alt="" width="220" height="192"><span>BGecko</span><small>Garden</small></a>
+      <nav class="nav" aria-label="Garden sections">
+        <div class="nav-inner">
+          <a href="#home" data-route="home">Overview</a>
+          <span class="nav-group">Research tools</span>
+          <a href="#markov" data-route="markov">Markov Chains</a>
+          <a href="#task-family" data-route="task-family">Continuous Task Family</a>
+          <a href="#calibration" data-route="calibration">AI Calibration</a>
+          <a href="#spiking" data-route="spiking">Spiking Neuron</a>
+          <a href="#experiments" data-route="experiments">Experiment Design</a>
+          <a href="#sequences" data-route="sequences">Sequences</a>
+          <span class="nav-group">Resources</span>
+          <a href="#files" data-route="files">Research Files</a>
+          <a href="#utilities" data-route="utilities">Other Utilities</a>
+        </div>
+  </nav>
+      <a class="parent-link" href="https://bgecko.org/">HOME</a>
     </div>
-    <div id="particles-js"></div>
-    <div class="center-wrapper">
-        <div class="container">
-
-            <header class="top-bar">
-                <a href="https://bgecko.org" class="button-link" target="_blank" rel="noopener">
-                    <h1>Home</h1>
-                </a>
-            </header>
-            
-            <header class="top-bar">
-                <a href="https://github.com/BGeckoResearch" class="header-link" target="_blank" rel="noopener">
-                    <h1>BGeckoLab</h1>
-                </a>
-            </header>
-
-            <p>
-                This site implements the research foundations of BGecko.org as executable code.
-                Click the header above to view the GitHub repository.
-            </p>
-            
-            <header class="top-bar">
-                <a href="space-dashboard.html" class="button-link" target="_blank" rel="noopener">
-                    <h1>Space Dashboard</h1>
-                </a>
-            </header>
-
-            <div class="section" id="oeis-explorer">
+  </aside>
+  <div class="page-content">
+  <header class="brand-strip">
+    <div class="frame strip-inner">
+      <a href="https://bgecko.org/bgecko-research/">BGecko Research</a>
+      <span lang="zh">格物致知</span>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <section id="home" data-panel="home" aria-labelledby="garden-title">
+      <div class="hero">
+        <div id="particles-js" aria-hidden="true"></div>
+        <div class="frame hero-inner">
+          <img class="hero-mark" src="img/bgecko-mark.png" width="220" height="192" alt="">
+          <h1 id="garden-title">BGecko Garden</h1>
+          <p class="hero-tagline">Learn how to see.</p>
+          <!-- EDIT GARDEN SUMMARY: change the paragraph below. -->
+          <p class="intro">Research workbenches for mathematics, artificial intelligence, and neuromorphic computing.</p>
+        </div>
+      </div>
+      <section class="frame garden-overview" aria-labelledby="overview-title">
+        <div class="overview-copy">
+          <p class="eyebrow">ABOUT THE GARDEN</p>
+          <h2 id="overview-title">Garden Overview</h2>
+          <!-- EDIT OVERVIEW SUMMARY: change the paragraphs below. -->
+          <p>The Garden is where BGecko turns research ideas into tools you can use. It brings interactive experiments and public research files into one place so you can try the ideas for yourself.</p>
+          <p>Inspect the dynamics of a finite Markov chain, compare the calibration of two classifiers, or use a spiking neuron as an analytic reference for a simulator. The Garden also includes an experiment designer, an integer sequence explorer, and public research files.</p>
+        </div>
+      </section>
+    </section>
+    <section class="frame workspace" id="markov" data-panel="markov">
+      <div class="section research-tool">
+        <h2>Markov Chain Workbench</h2>
+        <!-- EDIT TOOL SUMMARY -->
+        <p class="tool-summary">Check conjectures on small finite chains. Compute communicating classes, stationary distributions, class periods, and distance to stationarity from both your starting distribution and the worst starting state.</p>
+        <form id="markov-form" class="research-form">
+          <label class="span-all">Row-stochastic matrix, one row per line (2–15 states)<textarea id="markov-matrix" rows="4" maxlength="8000" required spellcheck="false">0.80, 0.20, 0
+0.10, 0.75, 0.15
+0, 0.30, 0.70</textarea></label>
+          <label>Initial distribution (blank starts in state 1)<input id="markov-initial" maxlength="1000" value="1, 0, 0"></label>
+          <label>Number of steps (1–250)<input required type="number" id="markov-steps" min="1" max="250" value="50"></label>
+          <div class="span-all research-actions"><button type="submit">Analyze chain</button><button type="button" data-export="markov" disabled>Export trajectory CSV</button></div>
+        </form>
+        <p class="research-status" id="markov-status" role="status"></p>
+        <div id="markov-results"></div>
+        <details class="tool-method"><summary>Method and limits</summary><p>Positive entries define the directed transition graph. Each closed class contributes one extremal stationary distribution. The numerical solve reports a residual. Mixing refers to the first observed step at which the worst starting state's total variation distance is at most 0.25, and is only evaluated for a unique stationary law. Periodic chains may not mix. <a href="https://pages.uoregon.edu/dlevin/MARKOV/">Reference: Levin and Peres</a>.</p></details>
+      </div>
+    </section>
+    <section class="frame workspace" id="task-family" data-panel="task-family">
+      <div class="section research-tool">
+        <h2>Continuous Task-Family Bench</h2>
+        <p class="tool-summary">Compare two regression fits across a circle of related tasks. Hold out an entire arc and test whether smoothness in the task-dependent readout helps predict unseen tasks.</p>
+        <div class="ctf">
+<div class="workbench" id="ctf-experiment">
+<section class="panel settings" aria-labelledby="ctf-settings-title">
+<h2 id="ctf-settings-title">Set up the run</h2>
+<div class="presets" aria-label="Example settings">
+<button type="button" data-preset="smooth">Smooth transfer</button>
+<button type="button" data-preset="rapid">Oversmoothing stress test</button>
+<button type="button" data-preset="zero">No-penalty control</button>
+</div>
+<form id="ctf-params">
+<label class="span">Synthetic task family<select id="ctf-family"><option value="smooth">Smooth Fourier family</option><option value="rapid">Rapidly varying family</option><option value="local">Localized change near the gap</option></select></label>
+<label>Task grid size<input id="ctf-tasks" type="number" min="12" max="60" required value="30"></label>
+<label>Samples per training task<input id="ctf-samples" type="number" min="2" max="30" required value="4"></label>
+<label>Holdout arc (degrees)<input id="ctf-gap" type="number" min="30" max="170" required value="100"></label>
+<label>Fourier modes<input id="ctf-modes" type="number" min="1" max="6" required value="5"></label>
+<label>Smoothness penalty λ<input id="ctf-lambda" type="number" min="0" max=".5" step="any" required value=".001"></label>
+<label>Noise SD<input id="ctf-noise" type="number" min="0" max=".75" step="any" required value=".16"></label>
+<label class="span">Reproducibility seed<input id="ctf-seed" type="number" min="0" max="4294967295" required value="2026"></label>
+<button class="run span" type="submit">Run experiment</button>
+</form>
+<p id="ctf-form-status" class="form-status" role="status"></p>
+</section>
+<section class="panel report" aria-labelledby="ctf-results-title">
+<div class="result-head"><div><h2 id="ctf-results-title">Held-out arc</h2></div><button id="ctf-export" type="button" disabled>Export run JSON</button></div>
+<div class="metrics" id="ctf-metrics"></div>
+<p id="ctf-interpretation" class="interpretation"></p>
+<div id="ctf-error-chart"></div>
+<p id="ctf-run-meta" class="caption"></p>
+</section>
+</div>
+<section class="panel detail" aria-labelledby="ctf-detail-title">
+<div class="result-head"><div><h2 id="ctf-detail-title">Prediction versus truth</h2></div><span id="ctf-task-badge" class="badge"></span></div>
+<label class="slider">Task angle <output id="ctf-angle-out" for="ctf-angle">180°</output><input id="ctf-angle" type="range" min="0" max="359" value="180"></label>
+<div id="ctf-trace-chart"></div>
+<p id="ctf-task-meta" class="caption"></p>
+<details><summary>Readout coefficients at this angle</summary><div id="ctf-coefficients"></div></details>
+</section>
+<section class="panel method" aria-labelledby="ctf-method-title">
+<h2 id="ctf-method-title">What is being tested?</h2>
+<p>Let <code>A = C(S¹)</code> and let φ(x) be a fixed five-component nonlinear feature map (including an intercept). The readout is <code>f(x,z) = Σⱼ φⱼ(x) wⱼ(z)</code>, with each weight <code>wⱼ</code> represented by a truncated real Fourier series. This tests a small function-valued readout, not an end-to-end replication of the original network.</p>
+<p>The <strong>pooled control</strong> uses the same tensor-product features and ordinary ridge. The <strong>smooth readout</strong> uses the same features, optimizer, labels, and parameter count, but adds <code>λ Σⱼ Σₖ k² (aⱼₖ² + bⱼₖ²)</code> in an orthonormal real Fourier basis. This is a first-derivative roughness penalty. Set <strong>λ = 0</strong> and both fits must agree: function-valued weights here are a different view of the same hypothesis class.</p>
+<p>Training labels are noisy. Evaluation uses the same noiseless target on a grid of new x values at 180 task angles (2° spacing, offset by 1°); no training task comes from the shaded arc. Outside-arc RMSE uses the entire complement of that arc, not just the grid points used for training. A single seed on synthetic data is a diagnostic, not a performance guarantee.</p>
+<p><a href="https://proceedings.mlr.press/v162/hashimoto22a.html">Inspiration: Hashimoto, Wang &amp; Matsui (ICML 2022)</a>. The three synthetic families and the matched-control experiment are specific to this prototype.</p>
+</section>
+        </div>
+      </div>
+    </section>
+    <section class="frame workspace" id="calibration" data-panel="calibration">
+      <div class="section research-tool">
+        <h2>Probability Calibration Lab</h2>
+        <!-- EDIT TOOL SUMMARY -->
+        <p class="tool-summary">Evaluate held-out binary probability predictions. Plot reliability, report Brier score, log loss and binned calibration error, or compare two models on the same examples with a seeded paired bootstrap.</p>
+        <form id="calibration-form" class="research-form">
+          <label class="span-all">CSV rows: probability A, true label (0 or 1), optional probability B<textarea id="calibration-input" maxlength="550000" spellcheck="false" rows="9" required>prob_a,label,prob_b
+0.02,0,0.12
+0.12,0,0.21
+0.16,0,0.18
+0.25,1,0.42
+0.39,0,0.28
+0.44,1,0.48
+0.72,0,0.55
+0.81,1,0.65
+0.95,1,0.88
+0.97,1,0.84</textarea></label>
+          <label>Equal-width bins (2–25)<input required type="number" id="calibration-bins" min="2" max="25" value="5"></label>
+          <label>Bootstrap seed<input required type="number" id="calibration-seed" min="0" max="4294967295" value="2026"></label>
+          <div class="span-all research-actions"><button type="submit">Evaluate predictions</button><button type="button" data-export="calibration" disabled>Export reliability CSV</button></div>
+        </form>
+        <p class="research-status" id="calibration-status" role="status"></p>
+        <div id="calibration-results"></div>
+        <details class="tool-method"><summary>Method and limits</summary><p>Binary event probabilities, not top-class confidence. Calibration error depends on binning; inspect counts before interpreting sparse bins. A probability of 0 or 1 contradicted by the observed label yields infinite log loss. The percentile interval uses 500 paired resamples of held-out rows and assumes independent observations; it is not a clustered or time-series interval. Inputs stay in this browser. <a href="https://proceedings.mlr.press/v70/guo17a.html">Reference: Guo et al.</a></p></details>
+      </div>
+    </section>
+    <section class="frame workspace" id="spiking" data-panel="spiking">
+      <div class="section research-tool">
+        <h2>Integrate-and-Fire Bench</h2>
+        <!-- EDIT TOOL SUMMARY -->
+        <p class="tool-summary">Use a current-driven leaky integrate-and-fire neuron as a reference for checking numerical simulators. Compare the voltage trace, exact threshold crossings and firing-rate curve as you vary the membrane parameters.</p>
+        <form id="spiking-form" class="research-form">
+          <label>Resting voltage (mV)<input type="number" required step="any" id="lif-rest" value="-65"></label>
+          <label>Reset voltage (mV)<input type="number" required step="any" id="lif-reset" value="-65"></label>
+          <label>Threshold voltage (mV)<input type="number" required step="any" id="lif-thr" value="-50"></label>
+          <label>Membrane time constant, 0.1–1000 ms<input type="number" required min=".1" max="1000" step="any" id="lif-tau" value="20"></label>
+          <label>Resistance, 1–2000 MΩ<input type="number" required min="1" max="2000" step="any" id="lif-res" value="100"></label>
+          <label>Constant current, −10 to 10 nA<input type="number" required min="-10" max="10" step="any" id="lif-current" value="0.25"></label>
+          <label>Refractory time, 0–500 ms<input type="number" required min="0" max="500" step="any" id="lif-ref" value="2"></label>
+          <label>Duration, 1–2000 ms<input type="number" required min="1" max="2000" step="any" id="lif-duration" value="200"></label>
+          <div class="span-all research-actions"><button type="submit">Simulate neuron</button><button type="button" data-export="spiking" disabled>Export voltage and spike CSV</button><button type="button" data-export="sweep" disabled>Export rate sweep CSV</button></div>
+        </form>
+        <p class="research-status" id="spiking-status" role="status"></p>
+        <div id="spiking-results"></div>
+        <details class="tool-method"><summary>Method and limits</summary><p>Single deterministic neuron, with a constant input step starting at the resting potential. Between events, voltage follows its analytic exponential solution. Threshold crossings trigger an instantaneous reset, held for the absolute refractory time. The sweep reports steady firing rate, not the finite-window spike count divided by duration. No synapses, conductance dynamics or hardware calibration. <a href="https://neuronaldynamics.epfl.ch/online/Ch1.S3.html">Reference: Gerstner et al.</a></p></details>
+      </div>
+    </section>
+    <section class="frame workspace" id="sequences" data-panel="sequences">
+      <div class="section" id="oeis-explorer">
                 <h2>OEIS Sequence Explorer</h2>
-                <p>
-                    Query integer sequences (by keyword or ID like <code>A000045</code>).
-                    Results load below. Data courtesy of
-                    <a href="https://oeis.org" target="_blank" rel="noopener">OEIS®</a> (CC BY-NC 3.0).
-                </p>
+                <!-- EDIT TOOL SUMMARY -->
+                <p class="tool-summary">Find an integer sequence by keyword or by its ID, such as <code>A000045</code>. Data courtesy of <a href="https://oeis.org">OEIS®</a> (CC BY-NC 3.0).</p>
                 
                 <form id="oeis-form" onsubmit="event.preventDefault(); loadOEIS();">
                     <input
@@ -60,18 +201,19 @@
                     <button type="submit">Search</button>
                     <button type="button" id="oeis-clear" onclick="clearOEIS()">Clear</button>
                 </form>
+                <a id="oeis-direct" target="_blank" rel="noopener" hidden>Open results on OEIS</a>
                 
                 <div id="oeis-feedback" aria-live="polite"></div>
                 <div id="oeis-frame-wrapper">
                     <iframe id="oeis-frame" title="OEIS Result" loading="lazy"></iframe>
                 </div>
             </div>
-
-            <div class="section" id="doe-tool">
+    </section>
+    <section class="frame workspace" id="experiments" data-panel="experiments">
+      <div class="section" id="doe-tool">
                 <h2>Design of Experiments (DOE) Builder</h2>
-                <p style="margin-top:-0.4rem;">
-                    Generate full or fractional factorial designs. Phase 1 supports 2-level full factorial and standard 2<sup>k</sup> fractions (Res III–V templates).
-                </p>
+                <!-- EDIT TOOL SUMMARY -->
+                <p class="tool-summary">Plan a full factorial experiment, or select a two-level fraction to reduce the number of runs. Resolution is computed from the generators actually used. Use <strong>Example</strong> for a four-factor design.</p>
                 
                 <form id="doe-config" onsubmit="event.preventDefault(); buildDOE();">
                     <label>Factors (comma-separated):
@@ -99,19 +241,35 @@
                 <div id="doe-meta" style="margin-top:0.8rem;font-size:0.85rem;"></div>
                 <div id="doe-results" style="margin-top:1rem; overflow-x:auto;"></div>
             </div>
-            
-            
-            
-            
-            
-            <!-- ── File Manager Section (PUBLIC_DATA-backed) ── -->
-            <div class="section" id="pdf-manager">
-                <h2>Research Files</h2>
-                <p style="margin-top:-0.4rem; font-size:0.9rem;">
-                    Files displayed are from the <code>PUBLIC_DATA</code> repository.
-                </p>
+    </section>
+    <section class="frame workspace" id="utilities" data-panel="utilities">
+      <div class="section">
+        <h2>Other Utilities</h2>
+        <p class="tool-summary">Tools for BGecko’s broader work, separate from the core research workbenches.</p>
+        <ul><li><a href="#space">Space Dashboard</a><p>Track a satellite by NORAD catalog ID.</p></li>
+        <li><a href="#clocks">World Clocks</a><p>Compare local times across 14 reference zones.</p></li></ul>
+      </div>
+    </section>
+    <section class="frame workspace" id="space" data-panel="space">
+      <div class="section">
+        <h2>Space Dashboard</h2>
+        <!-- EDIT TOOL SUMMARY -->
+        <p class="tool-summary">Track a satellite by entering its NORAD catalog ID, such as 25544 for the International Space Station. The dashboard uses Cesium for the globe and CelesTrak for orbital data.</p>
+        <div class="space-actions">
+          <button id="load-dashboard" type="button" hidden>Load globe here</button>
+          <a href="space-dashboard.html">Open full dashboard</a>
+        </div>
+        <div id="space-frame-wrap"></div>
+      </div>
+    </section>
+    <section class="frame workspace" id="files" data-panel="files">
+      <div class="section" id="pdf-manager">
+                <h2>Research Files</h2>
+                <!-- EDIT TOOL SUMMARY -->
+                <p class="tool-summary">Browse public research files hosted in BGecko’s <a href="https://github.com/BGeckoResearch/PUBLIC_DATA">PUBLIC_DATA</a> repository.</p>
                 
-                <!-- Upload (only you, via GitHub token in your browser) -->
+                <details class="owner-tools">
+                <summary>Owner tools: upload a file</summary>
                 <form id="vaultUploadForm" style="margin-bottom:0.75rem;">
                     <input
                         type="file"
@@ -122,6 +280,7 @@
                     
                     <button type="submit">Upload File to PUBLIC_DATA</button>
                 </form>
+                </details>
                 
                 
                 <table id="pdfTable">
@@ -336,37 +495,30 @@
                     loadVaultFiles();
                 });
             </script>
-
-            
-
-            <img src="img/gecko_icon.png" alt="Gecko logo" class="footer-logo">
-
-            <footer>
-                <p>© BGecko 2025 · Learn To See.</p>
-            </footer>
-        </div>
-    </div>
-
-    <!-- ── Bottom Clocks Bar: moved below the footer, full-width ── -->
-    <div class="bottom-clock-bar">
+    </section>
+    <section class="frame workspace" id="clocks" data-panel="clocks">
+      <div class="section"><h2>World Clocks</h2>
+      <!-- EDIT TOOL SUMMARY -->
+      <p class="tool-summary">Compare local times in San Antonio, London, Tokyo, and other locations alongside UTC.</p>
+<div class="bottom-clock-bar">
         <div id="clocks-container">
             <div class="test-clock" data-tz="America/Los_Angeles">
-                <div class="time-title">Los Angeles (PST)</div>
+                <div class="time-title">Los Angeles</div>
                 <div class="digital">--:--:--</div>
                 <canvas width="100" height="100"></canvas>
             </div>
             <div class="test-clock" data-tz="America/Denver">
-                <div class="time-title">Denver (MST)</div>
+                <div class="time-title">Denver</div>
                 <div class="digital">--:--:--</div>
                 <canvas width="100" height="100"></canvas>
             </div>
             <div class="test-clock" data-tz="America/Chicago">
-                <div class="time-title">San Antonio (CST)</div>
+                <div class="time-title">San Antonio</div>
                 <div class="digital">--:--:--</div>
                 <canvas width="100" height="100"></canvas>
             </div>
             <div class="test-clock" data-tz="America/New_York">
-                <div class="time-title">New York (EST)</div>
+                <div class="time-title">New York</div>
                 <div class="digital">--:--:--</div>
                 <canvas width="100" height="100"></canvas>
             </div>
@@ -376,55 +528,66 @@
                 <canvas width="100" height="100"></canvas>
             </div>
             <div class="test-clock" data-tz="Europe/London">
-                <div class="time-title">London (GMT)</div>
+                <div class="time-title">London</div>
                 <div class="digital">--:--:--</div>
                 <canvas width="100" height="100"></canvas>
             </div>
             <div class="test-clock" data-tz="Europe/Zurich">
-                <div class="time-title">Zurich (CET)</div>
+                <div class="time-title">Zurich</div>
                 <div class="digital">--:--:--</div>
                 <canvas width="100" height="100"></canvas>
             </div>
             <div class="test-clock" data-tz="Africa/Johannesburg">
-                <div class="time-title">Johannesburg (SAST)</div>
+                <div class="time-title">Johannesburg</div>
                 <div class="digital">--:--:--</div>
                 <canvas width="100" height="100"></canvas>
             </div>
             <div class="test-clock" data-tz="Asia/Dubai">
-                <div class="time-title">Dubai (GST)</div>
+                <div class="time-title">Dubai</div>
                 <div class="digital">--:--:--</div>
                 <canvas width="100" height="100"></canvas>
             </div>
             <div class="test-clock" data-tz="Asia/Kolkata">
-                <div class="time-title">Bangalore (IST)</div>
+                <div class="time-title">Bangalore</div>
                 <div class="digital">--:--:--</div>
                 <canvas width="100" height="100"></canvas>
             </div>
             <div class="test-clock" data-tz="Asia/Bangkok">
-                <div class="time-title">Bangkok (ICT)</div>
+                <div class="time-title">Bangkok</div>
                 <div class="digital">--:--:--</div>
                 <canvas width="100" height="100"></canvas>
             </div>
             <div class="test-clock" data-tz="Asia/Shanghai">
-                <div class="time-title">Beijing (CST)</div>
+                <div class="time-title">Beijing</div>
                 <div class="digital">--:--:--</div>
                 <canvas width="100" height="100"></canvas>
             </div>
             <div class="test-clock" data-tz="Asia/Tokyo">
-                <div class="time-title">Tokyo (JST)</div>
+                <div class="time-title">Tokyo</div>
                 <div class="digital">--:--:--</div>
                 <canvas width="100" height="100"></canvas>
             </div>
             <div class="test-clock" data-tz="Australia/Sydney">
-                <div class="time-title">Sydney (AEST)</div>
+                <div class="time-title">Sydney</div>
                 <div class="digital">--:--:--</div>
                 <canvas width="100" height="100"></canvas>
             </div>
         </div>
+    </div></div>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="frame footer-inner">
+      <p>BGecko Garden <span>· Learn how to see.</span></p>
+      <nav aria-label="More from BGecko" class="footer-links">
+        <a href="https://bgecko.org/bgecko-research/">Research</a>
+        <a href="https://bgecko.org/polytechnic/">Polytechnic</a>
+        <a href="https://github.com/BGeckoResearch/BGeckoResearch.github.io">Garden source</a>
+      </nav>
     </div>
-    <!-- ── end bottom clocks bar ── -->
-
-    <script>
+  </footer>
+  </div>
+<script>
         function drawClock(ctx, date) {
             const r = ctx.canvas.height/2;
             ctx.clearRect(0,0,ctx.canvas.width,ctx.canvas.height);
@@ -507,6 +670,9 @@
             
             feedback.textContent = "Loading...";
             frame.src = url;
+            const direct = document.getElementById("oeis-direct");
+            direct.href = url;
+            direct.hidden = false;
             
             // Give minimal UX signal when load completes
             frame.onload = () => {
@@ -517,6 +683,7 @@
         }
         
         function clearOEIS() {
+            document.getElementById("oeis-direct").hidden = true;
             document.getElementById('oeis-input').value = "";
             document.getElementById('oeis-frame').src = "about:blank";
             document.getElementById('oeis-feedback').textContent = "";
@@ -540,7 +707,7 @@
             
             if (!fStr) return;
             const factors = fStr.split(',').map(s=>s.trim()).filter(Boolean);
-            const levelsSpec = lStr ? lStr.split(',').map(s=>parseInt(s.trim(),10)) : [];
+            const levelsSpec = lStr ? lStr.split(',').map(s=>/^\d+$/.test(s.trim()) ? Number(s) : NaN) : [];
             if (levelsSpec.length && levelsSpec.length !== factors.length) {
                 alert("Levels list length must match number of factors.");
                 return;
@@ -562,6 +729,12 @@
                 }
             }
             
+            if (levelsSpec.some(v=>!Number.isSafeInteger(v)||v<2)) { alert("Use integer factor levels of at least 2."); return; }
+            if (factors.length>24 || factors.some(f=>f.length>60) || new Set(factors).size!==factors.length) { alert("Use at most 24 distinct factor names, up to 60 characters each."); return; }
+            const dependent = {'full':0, 'frac-1-2':1,'frac-1-4':2,'frac-1-8':3}[type];
+            if (dependent && factors.length-dependent < (dependent===1?2:3)) { alert("Use at least 3, 5, or 6 factors for half, quarter, or eighth fractions, respectively."); return; }
+            const runCount=dependent ? 2**(factors.length-dependent) : levelsSpec.reduce((a,b)=>a*b,1);
+            if (runCount>4096) { alert("This browser tool supports at most 4,096 runs."); return; }
             // Generate design
             
             let design;
@@ -590,8 +763,8 @@
             // Build table
             const out = [];
             out.push('<table><thead><tr><th>Run</th>');
-            factors.forEach(f=> out.push(`<th>${f} (coded)</th>`));
-            factors.forEach(f=> out.push(`<th>${f} (nat)</th>`));
+            factors.forEach(f=> out.push(`<th>${safeFactor(f)} (coded)</th>`));
+            factors.forEach(f=> out.push(`<th>${safeFactor(f)} (nat)</th>`));
             out.push('</tr></thead><tbody>');
             for (let r=0;r<permCoded.length;r++) {
                 out.push(`<tr><td>${r+1}</td>`);
@@ -683,7 +856,7 @@
             // Return array of {symbol, parents:[indices of base factors]}
             // Base factors indices: 0 .. (k-p-1)
             // Heuristic sets for up to k=6
-            // Example for k=5, p=2 (1/4 fraction): base=3 (A,B,C), gens: D=AB, E=AC (Res IV)
+            // Example: k=5, p=2 gives D=AB and E=AC (resolution III).
             const base = k - p;
             const gens = [];
             if (p===1) { // 1/2
@@ -715,18 +888,27 @@
             
             const {fraction,p} = fracMap[type];
             const base = k - p;
-            // Crude resolution heuristic
-            let resolution = (p===1 && k>=4) ? 'IV' : (p===2 && k>=5) ? 'IV' : 'III';
-            if (k>=5 && p===1) resolution='V';
             const generators = chooseGenerators(k,p);
+            const wordMasks = generators.map(g=>[...g.parents,g.symbol].reduce((a,i)=>a^(1<<i),0));
+            let shortest = k+1;
+            for(let subset=1; subset<(1<<wordMasks.length); subset++){
+                let word=0;
+                wordMasks.forEach((w,i)=>{ if(subset&(1<<i)) word^=w; });
+                if(word) shortest=Math.min(shortest,word.toString(2).replace(/0/g,'').length);
+            }
+            const resolution = ({3:'III',4:'IV',5:'V'})[shortest] ?? String(shortest);
             return {fraction, p, base, resolution, generators};
         }
         
+        function safeFactor(s) {
+            return s.replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[ch]);
+        }
+
         function aliasReport(generators, factors) {
             if (!generators.length) return '';
             // Show simple defining relations: I = product(base parents)*GenSymbol
             // Map factor index to label
-            const labels = factors.map((f,i)=> f || ('F'+(i+1)));
+            const labels = factors.map((f,i)=> safeFactor(f || ('F'+(i+1))));
             const rel = generators.map(g => {
                 const parents = g.parents.map(i=> labels[i]).join('');
                 const gLabel = labels[g.symbol] || ('F'+(g.symbol+1));
@@ -737,13 +919,5 @@
             <em>Note:</em> Detailed alias chains coming in Phase 2.`;
         }
 </script>
-
-
-
-    
-
-  <script src="js/particles.min.js"></script>
-  <script src="js/particles-init.js"></script>
-
 </body>
 </html>
