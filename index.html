@@ -8,6 +8,52 @@
   <link rel="icon" href="img/bgecko-mark.png" type="image/png">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="task-family.css">
+  <script defer src="circuit-studio.js?v=1"></script>
+  <style>
+#circuit.frame{width:min(100% - 1.6rem,82rem)}
+.circuit-studio{padding:clamp(.85rem,2vw,1.55rem)}
+.cs-head,.cs-bar{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.cs-head{justify-content:space-between;align-items:flex-start}
+.cs-head .tool-summary{margin-bottom:.78rem}
+.cs-project{margin-block:.5rem .9rem}
+.cs-project label{display:flex;align-items:center;gap:.4rem;font-weight:660;font-size:.86rem}
+.cs-project input{width:clamp(11rem,22vw,15rem)}
+.circuit-studio button{font-size:.84rem;padding:.44rem .65rem;border-radius:6px;min-height:38px}
+.circuit-studio .cs-light,.cs-palette button,.cs-sheets button{color:#163c56;background:#f3f9fd;border-color:#cbddeb}
+.circuit-studio .cs-light:hover:not(:disabled),.cs-palette button:hover,.cs-sheets button:hover{background:#dff2ff}
+.circuit-studio .cs-danger{color:#942f37;background:#fff0f1;border-color:#f1c8cc}
+.circuit-studio .cs-danger:hover:not(:disabled){background:#ffe1e3}
+.cs-export,.cs-zoom{display:flex;gap:.4rem;margin-left:auto}
+.cs-sheets{border-top:1px solid #dbe9f3;padding-top:.7rem;margin-bottom:.65rem}
+#cs-sheet-tabs{display:flex;flex-wrap:wrap;gap:.32rem;min-width:0}
+#cs-sheet-tabs button{overflow-wrap:anywhere;max-width:13rem}
+.circuit-studio button[aria-pressed="true"]{background:#0e4269;color:white;border-color:#0e4269}
+.cs-workbench{display:grid;grid-template-columns:minmax(0,1fr) minmax(11.25rem,15rem);gap:.65rem;align-items:start}
+.cs-canvas-side,.cs-side{border:1px solid #bfd5e4;border-radius:9px;min-width:0;overflow:hidden}
+.cs-tools{padding:.5rem;background:#eaf5fd;border-bottom:1px solid #c9deed}
+.cs-scroll{overflow:auto;position:relative;background:#f9fcff;max-height:68vh;min-height:0}
+#cs-board{display:block;min-width:100%;width:100%;height:auto;user-select:none}
+#cs-board [data-part],#cs-board [data-pin]{touch-action:none;cursor:grab}
+#cs-board.cs-wiring [data-pin],#cs-board.cs-wiring{cursor:crosshair}
+#cs-board [data-wire]{cursor:pointer}
+#cs-board [data-part]:focus,#cs-board [data-wire]:focus,#cs-board [data-pin]:focus{outline:none;filter:drop-shadow(0 0 2px #129bea)}
+.cs-hint{min-height:2.25rem;display:flex;gap:.4rem 1rem;flex-wrap:wrap;justify-content:space-between;padding:.4rem .55rem;background:#f0f7fc;border-top:1px solid #d0e2ef;font-size:.78rem;color:#335972}
+.cs-side{padding:.68rem;background:#fbfdff}
+.cs-side h3{font:700 .92rem/1.2 var(--sans);letter-spacing:0;margin:.1rem 0 .5rem}
+.cs-side h3:not(:first-child),.cs-netbox{margin-top:.95rem}
+.cs-palette{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.3rem}
+.cs-palette button{text-align:left;font-size:.76rem;padding:.35rem .4rem;line-height:1.15;min-height:34px}
+.cs-palette button span{display:block;font:700 .64rem/1.25 var(--mono);color:#36769e}
+.cs-palette button[aria-pressed="true"] span{color:#caf0ff}
+.cs-muted{font-size:.78rem;color:#4a677a;margin:0;overflow-wrap:anywhere}
+#cs-properties label{display:grid;gap:.1rem;margin:.36rem 0;font-size:.78rem;color:#234c65}
+#cs-properties input{width:100%;font-size:.82rem}
+.cs-netbox{border-top:1px solid #dbe9f3;padding-top:.65rem}
+.cs-nrow{display:block;padding:.13rem 0}
+.cs-ins-buttons{gap:.26rem}
+@media(max-width:940px){.cs-workbench{grid-template-columns:minmax(0,1fr)}.cs-palette{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:560px){#circuit.frame{width:calc(100% - .85rem)}.cs-palette{grid-template-columns:repeat(3,minmax(0,1fr))}.cs-project label{width:100%}.cs-export{margin-left:0}.cs-workbench{gap:.5rem}.cs-tools button{padding-inline:.44rem}}
+  </style>
   <script defer src="js/particles.min.js"></script>
   <script defer src="js/particles-init.js"></script>
   <script defer src="js/garden.js?v=cd7a642"></script>
@@ -30,7 +76,7 @@
           <a href="#calibration" data-route="calibration">AI Calibration</a>
           <a href="#spiking" data-route="spiking">Spiking Neuron</a>
           <a href="#experiments" data-route="experiments">Experiment Design</a>
-          <a href="#sequences" data-route="sequences">Sequences</a>
+          <a href="#circuit" data-route="circuit">Circuit Studio</a>
           <span class="nav-group">Resources</span>
           <a href="#files" data-route="files">Research Files</a>
           <a href="#utilities" data-route="utilities">Other Utilities</a>
@@ -184,6 +230,44 @@
         <details class="tool-method"><summary>Method and limits</summary><p>Single deterministic neuron, with a constant input step starting at the resting potential. Between events, voltage follows its analytic exponential solution. Threshold crossings trigger an instantaneous reset, held for the absolute refractory time. The sweep reports steady firing rate, not the finite-window spike count divided by duration. No synapses, conductance dynamics or hardware calibration. <a href="https://neuronaldynamics.epfl.ch/online/Ch1.S3.html">Reference: Gerstner et al.</a></p></details>
       </div>
     </section>
+    <section class="frame workspace" id="circuit" data-panel="circuit">
+      <div class="section circuit-studio">
+        <div class="cs-head"><div><h2>Circuit Studio</h2><p class="tool-summary">Draw electrical schematics, connect sheets with named nets, and export a print-ready drawing.</p></div></div>
+        <div class="cs-bar cs-project">
+          <label>Project <input id="cs-title" maxlength="64" value="Memristive readout"></label>
+          <button type="button" id="cs-example" class="cs-light">Load example</button>
+          <button type="button" id="cs-new" class="cs-light">New project</button>
+          <button type="button" id="cs-open" class="cs-light">Open project</button><input type="file" hidden id="cs-file" accept=".json,application/json">
+          <button type="button" id="cs-save" class="cs-light">Save project</button>
+          <div class="cs-export"><button type="button" id="cs-jpg">JPEG</button><button type="button" id="cs-pdf">PDF</button></div>
+        </div>
+        <div class="cs-bar cs-sheets"><div id="cs-sheet-tabs" role="group" aria-label="Sheets"></div><button type="button" id="cs-addsheet" class="cs-light">+ Sheet</button><button type="button" id="cs-dupesheet" class="cs-light">Duplicate sheet</button><button type="button" id="cs-renamesheet" class="cs-light">Rename</button></div>
+        <div class="cs-workbench">
+          <div class="cs-canvas-side">
+            <div class="cs-bar cs-tools">
+              <button type="button" id="cs-select" aria-pressed="true">Select</button><button type="button" id="cs-wire" aria-pressed="false">Wire</button>
+              <button type="button" id="cs-undo" class="cs-light">Undo</button><button type="button" id="cs-redo" class="cs-light">Redo</button>
+              <div class="cs-zoom"><button type="button" id="cs-fit" class="cs-light">Fit</button><button type="button" id="cs-zoom" class="cs-light">Zoom in</button></div>
+            </div>
+            <div class="cs-scroll" id="cs-scroll"><svg id="cs-board" viewBox="0 0 960 540" aria-label="Schematic canvas" role="group"></svg></div>
+            <div class="cs-hint"><span id="cs-status" role="status">Drag a symbol to move it. Choose Wire to connect pins.</span><span id="cs-count"></span></div>
+          </div>
+          <aside class="cs-side" aria-label="Circuit editor controls">
+            <h3>Symbols</h3>
+            <div class="cs-palette" id="cs-palette"></div>
+            <h3>Selection</h3>
+            <p id="cs-inspect" class="cs-muted">Select a symbol or a wire.</p>
+            <div id="cs-properties" hidden>
+              <label id="cs-ref-label">Reference <input id="cs-ref" maxlength="32"></label>
+              <label id="cs-value-label">Value <input id="cs-value" maxlength="40"></label>
+              <div class="cs-bar cs-ins-buttons"><button type="button" id="cs-rotate" class="cs-light">Rotate</button><button type="button" id="cs-copy" class="cs-light">Duplicate</button><button type="button" id="cs-delete" class="cs-danger">Delete</button></div>
+            </div>
+            <div class="cs-netbox"><h3>Named nets</h3><div id="cs-nets" class="cs-muted"></div></div>
+          </aside>
+        </div>
+        <details class="tool-method"><summary>How to use Circuit Studio</summary><p>Pick a symbol, then tap the board to place it. In Wire mode, tap a blue pin, add optional corners on the grid, then tap another pin to finish. Add a Junction symbol to branch a connection. Use matching net labels on different sheets to show a shared signal. Projects autosave in this browser; save a project file to move it elsewhere.</p><p>JPEG exports the current sheet; PDF includes every sheet as vector drawings. This is schematic drawing, not circuit simulation or electrical rule checking. The example uses an illustrative memristor symbol, not a device model.</p></details>
+      </div>
+    </section>
     <section class="frame workspace" id="sequences" data-panel="sequences">
       <div class="section" id="oeis-explorer">
                 <h2>OEIS Sequence Explorer</h2>
@@ -247,7 +331,7 @@
         <h2>Other Utilities</h2>
         <p class="tool-summary">Tools for BGecko’s broader work, separate from the core research workbenches.</p>
         <ul><li><a href="#space">Orbit Lab</a><p>Replay one satellite or compare two by NORAD catalog ID.</p></li>
-        <li><a href="#clocks">World Clocks</a><p>Compare local times across 14 reference zones.</p></li></ul>
+        <li><a href="#clocks">World Clocks</a><p>Compare local times across 14 reference zones.</p></li><li><a href="#sequences">OEIS Sequence Explorer</a><p>Find published integer sequences.</p></li></ul>
       </div>
     </section>
     <section class="frame workspace" id="space" data-panel="space">
