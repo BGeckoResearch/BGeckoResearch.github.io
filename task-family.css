@@ -1,0 +1,39 @@
+/* Styles scoped to the Continuous Task-Family Bench tab. */
+.ctf .workbench { display:grid; grid-template-columns:minmax(15rem,1fr) minmax(0,1.55fr); gap:1rem; align-items:start }
+.ctf .panel { min-width:0; border:1px solid var(--line); padding:clamp(.75rem,1.6vw,1rem); background:#fbfdff; border-radius:3px }
+.ctf .detail,.ctf .method { margin-top:1rem }
+.ctf .panel h2 { margin:0 0 .55rem; font-size:clamp(1.45rem,2.7vw,2rem) }
+.ctf .method p { max-width:78ch; color:var(--muted); font-size:.93rem }
+.ctf .result-head { display:flex; align-items:flex-start; justify-content:space-between; gap:.5rem; flex-wrap:wrap }
+.ctf button { font-size:.83rem; padding:.43rem .57rem }
+.ctf .presets { display:flex; gap:.35rem; flex-wrap:wrap; margin:.62rem 0 .8rem }
+.ctf .presets button,.ctf #ctf-export { background:#edf6fc; color:#17496c; border:1px solid #a8c7db }
+.ctf .presets button:hover,.ctf #ctf-export:hover:not(:disabled) { background:#e0f0fa; color:#133c59 }
+.ctf form { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.58rem }
+.ctf .span { grid-column:1/-1 }
+.ctf form label { min-width:0; display:grid; gap:.22rem; font-size:.83rem; font-weight:650 }
+.ctf form input,.ctf form select { width:100%; min-width:0; padding:.36rem .42rem }
+.ctf .run { margin-top:.25rem }
+.ctf .form-status { font-size:.83rem; color:#385f79; min-height:1.3rem; margin:.55rem 0 0 }
+.ctf .metrics { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.33rem; margin:.6rem 0 }
+.ctf .metric { padding:.48rem; border:1px solid var(--line); background:#eef7fd; min-width:0 }
+.ctf .metric b { display:block; color:#1b4c6c; font:400 clamp(1.25rem,3vw,1.85rem)/1.15 var(--serif) }
+.ctf .metric span { display:block; font-size:.72rem; color:#3a5a70; overflow-wrap:anywhere }
+.ctf .interpretation { margin:.5rem 0; font-size:.88rem; color:#2d4a5e }
+.ctf .caption { font-size:.81rem; color:var(--muted); margin:.45rem 0 0 }
+.ctf .plot { margin:0 }
+.ctf .plot figcaption { font-weight:650; font-size:.88rem; margin-bottom:.28rem }
+.ctf .plot svg { display:block; width:100%; height:auto; background:#fcfeff; border:1px solid #d9e8f1 }
+.ctf .legend { display:flex; flex-wrap:wrap; gap:.27rem .85rem; font-size:.79rem; margin-top:.36rem }
+.ctf .legend span::before { content:""; display:inline-block; width:.72rem; border-top:3px solid var(--series); vertical-align:middle; margin-right:.29rem }
+.ctf .slider { display:block; margin:.55rem 0; font-size:.84rem; font-weight:680 }
+.ctf .slider input { display:block; width:100%; margin:.1rem 0; padding:.15rem 0; border:0; accent-color:#2375a7 }
+.ctf .slider output { margin-left:.32rem; font-weight:500 }
+.ctf .badge { background:#e5f1f8; color:#214d6a; padding:.25rem .46rem; font-size:.8rem; border:1px solid #c1d8e8 }
+.ctf details { margin-top:.7rem }
+.ctf summary { cursor:pointer; color:#145e86; font-size:.86rem }
+.ctf #ctf-coefficients { overflow-x:auto }
+.ctf table { width:100%; border-collapse:collapse; margin:.5rem 0; font-size:.85rem; text-align:left }
+.ctf th,.ctf td { padding:.3rem .45rem; border-bottom:1px solid var(--line) }
+@media(max-width:970px){.ctf .workbench{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:470px){.ctf form{grid-template-columns:minmax(0,1fr)}.ctf .metrics{grid-template-columns:minmax(0,1fr)}}
