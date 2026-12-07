@@ -59,7 +59,7 @@
     ['spiking','Compare these threshold crossings with a numerical simulator using the exported trace.',['spiking','sweep']]
   ]){
     const results=get(key+'-results');
-    const bar=next(results,copy,[...exportKeys.map(id=>[null,document.querySelector('[data-export="'+id+'"]')]),['Method and limits',method(key)]]);
+    const bar=next(results,copy,[...exportKeys.map(id=>[null,document.querySelector('[data-export="'+id+'"]')]),['Read the method',method(key)]]);
     const sync=()=>{bar.hidden=!results.children.length;};sync();
     new MutationObserver(sync).observe(results,{childList:true});
   }

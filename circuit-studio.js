@@ -1,11 +1,11 @@
 // Circuit Studio: schematic model, export, and editor UI.
 ((r,f)=>{const a=f();if(typeof module==='object'&&module.exports)module.exports=a;else r.CircuitStudio=a;})(globalThis,()=>{
 'use strict';
-const W=960,H=540,GRID=10, TOOL_TITLE='Circuit Studio', TOOL_VERSION='1.0.0', TOOL_URL='https://bgeckoresearch.github.io/#circuit';
+const W=960,H=540,GRID=10, TOOL_TITLE='Circuit Studio', TOOL_VERSION='1.1.0', TOOL_URL='https://bgeckoresearch.github.io/garden-v1.1.0.html#circuit';
 function provenance(){
  const m=globalThis.GardenProvenance?.meta('circuit')||{};
  const version=m.toolVersion||m.version||TOOL_VERSION, url=m.citationUrl||TOOL_URL, title=m.title||TOOL_TITLE;
- return {id:'circuit',title,toolVersion:version,citationUrl:url,citation:m.citation||'BGecko Research. '+title+' (v'+version+'). BGecko Garden. '+url};
+ return {id:'circuit',title,toolVersion:version,citationUrl:url,citation:m.citation||'BGecko Research (2026). '+title+' (Version '+version+'). BGecko Garden. '+url};
 }
 const path=(p,closed=false,fill=false)=>({kind:'path',p,closed,fill});
 const line=(...p)=>path(p);
@@ -62,7 +62,14 @@ function partPrimitives(p){
   if(p.type==='junction'||p.type==='gnd')return out;
   if(p.type==='opamp'&&p.rot===0){if(p.ref)out.push(text(p.x+48,p.y-32,p.ref,15,'start',true));if(p.value)out.push(text(p.x+48,p.y-13,p.value,13,'start'));return out;}
   if(p.type==='note'){if(p.ref)out.push(text(p.x,p.y,p.ref,17,'middle',true));if(p.value)out.push(text(p.x,p.y+20,p.value,14));return out;}
-  const right=(p.rot%180!==0&&p.type!=='source')||(p.type==='source'&&p.rot%180===0);
+  if(p.type==='source'){
+    // Keep the upright text outside the source body in every orientation.
+    const vertical=p.rot%180===0;
+    if(p.ref)out.push(vertical?text(p.x+30,p.y-4,p.ref,15,'start',true):text(p.x,p.y-30,p.ref,15,'middle',true));
+    if(p.value)out.push(vertical?text(p.x+30,p.y+15,p.value,13,'start'):text(p.x,p.y+38,p.value,13));
+    return out;
+  }
+  const right=p.rot%180!==0;
   const refY=p.type==='net'?-15:p.type==='opamp'?-47:p.type==='npn'||p.type==='nmos'?-48:-23;
   if(p.ref)out.push(right?text(p.x+15,p.y-4,p.ref,15,'start',true):text(p.x,p.y+refY,p.ref,15,'middle',true));
   if(p.value)out.push(right?text(p.x+15,p.y+15,p.value,13,'start'):text(p.x,p.y+(p.type==='opamp'?61:28),p.value,13));
@@ -162,7 +169,7 @@ function svgFile(d,index){
  return '<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'"><rect width="'+W+'" height="'+H+'" fill="white"/><g color="#152a3c">'+printable(d,d.sheets[index],index).map(svgItem).join('')+'</g></svg>';
 }
 function pdfFile(d){
- const plain=s=>s.replace(/Ω/g,' ohm').replace(/µ/g,'u').replace(/[−–—]/g,'-').replace(/·/g,'-').replace(/[^\x20-\x7e]/g,'?');
+ const plain=s=>s.replace(/Ω/g,' ohm').replace(/µ/g,'u').replace(/[−–\u2014]/g,'-').replace(/·/g,'-').replace(/[^\x20-\x7e]/g,'?');
  const literal=s=>s.replace(/[\\()]/g,'\\$&');
  const spec=[];
  // Helvetica average widths where exact precision is not required; left aligned labels use no estimate.

@@ -11,10 +11,11 @@
   <meta name="garden-likes-api" content="https://bgecko-garden-reactions.bgeckoresearch.workers.dev/v1/reactions">
   <link rel="stylesheet" href="garden-likes.css?v=2">
   <link rel="stylesheet" href="garden-ux.css?v=2">
-  <script defer src="garden-ux.js?v=2"></script>
+  <script defer src="garden-ux.js?v=110"></script>
   <script defer src="garden-likes.js?v=2"></script>
   <link rel="stylesheet" href="task-family.css">
-  <script defer src="circuit-studio.js?v=runs1"></script>
+  <link rel="stylesheet" href="doe-polish.css?v=110">
+  <script defer src="circuit-studio.js?v=110"></script>
   <style>
 #markov .plot-legend li.plot-dashed::before { border-top-style:dashed; width:1.2rem; }
 .ctf .method .ctf-equation { max-width:78ch; box-sizing:border-box; overflow-x:auto; padding:.3rem .1rem .45rem; color:var(--ink); }
@@ -75,14 +76,14 @@
 @media(max-width:940px){.cs-workbench{grid-template-columns:minmax(0,1fr)}.cs-palette{grid-template-columns:repeat(5,minmax(0,1fr))}}
 @media(max-width:560px){#circuit.frame{width:calc(100% - .85rem)}.cs-palette{grid-template-columns:repeat(3,minmax(0,1fr))}.cs-project label{width:100%}.cs-export{margin-left:0}.cs-workbench{gap:.5rem}.cs-tools button{padding-inline:.44rem}}
   </style>
-  <script defer src="garden-run.js?v=archive1"></script>
+  <script defer src="garden-run.js?v=110"></script>
   <script defer src="js/particles.min.js"></script>
   <script defer src="js/particles-init.js"></script>
   <script defer src="js/garden.js?v=runs1"></script>
-  <script defer src="js/research-core.js"></script>
-  <script defer src="js/research-ui.js?v=runs1"></script>
+  <script defer src="js/research-core.js?v=110"></script>
+  <script defer src="js/research-ui.js?v=110"></script>
   <script defer src="js/task-family-core.js"></script>
-  <script defer src="js/task-family-ui.js?v=runs1"></script>
+  <script defer src="js/task-family-ui.js?v=110"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -140,18 +141,18 @@
       <div class="section research-tool">
         <h2>Markov Chain Workbench</h2>
         <!-- EDIT TOOL SUMMARY -->
-        <p class="tool-summary">Check conjectures on small finite chains. Compute communicating classes, stationary distributions, class periods, and distance to stationarity from both your starting distribution and the worst starting state.</p>
+        <p class="tool-summary">Check conjectures on finite chains with up to 100 states. Compute communicating classes, stationary distributions, class periods, and distance to stationarity from both your starting distribution and the worst starting state.</p>
         <form id="markov-form" class="research-form">
-          <label class="span-all">Row-stochastic matrix, one row per line (2–15 states)<textarea id="markov-matrix" rows="4" maxlength="8000" required spellcheck="false">0.80, 0.20, 0
+          <label class="span-all">Row-stochastic matrix, one row per line (2–100 states)<textarea id="markov-matrix" rows="4" maxlength="1500000" required spellcheck="false">0.80, 0.20, 0
 0.10, 0.75, 0.15
 0, 0.30, 0.70</textarea></label>
-          <label>Initial distribution (blank starts in state 1)<input id="markov-initial" maxlength="1000" value="1, 0, 0"></label>
+          <label>Initial distribution (blank starts in state 1)<input id="markov-initial" maxlength="10000" value="1, 0, 0"></label>
           <label>Number of steps (1–250)<input required type="number" id="markov-steps" min="1" max="250" value="50"></label>
           <div class="span-all research-actions"><button type="submit">Analyze chain</button><button type="button" data-export="markov" disabled>Export trajectory CSV</button></div>
         </form>
         <p class="research-status" id="markov-status" role="status"></p>
         <div id="markov-results"></div>
-        <details class="tool-method"><summary>Method and limits</summary><p>Positive entries define the directed transition graph. Each closed class contributes one extremal stationary distribution. The numerical solve reports a residual. Mixing refers to the first observed step at which the worst starting state's total variation distance is at most 0.25, and is only evaluated for a unique stationary law. Periodic chains may not mix. <a href="https://pages.uoregon.edu/dlevin/MARKOV/">Reference: Levin and Peres</a>.</p></details>
+        <details class="tool-method"><summary>Method and limits</summary><p>Positive entries define the directed transition graph. Each closed class contributes one extremal stationary distribution. The numerical solve reports a residual. Mixing refers to the first observed step at which the worst starting state's total variation distance is at most 0.25, and is only evaluated for a unique stationary law. The worst starting state can change with the step. Supports 2 to 100 states and up to 250 steps. Periodic chains may not mix. <a href="https://pages.uoregon.edu/dlevin/MARKOV/">Reference: Levin and Peres</a>.</p></details>
       </div>
     </section>
     <section class="frame workspace" id="task-family" data-panel="task-family">
@@ -215,7 +216,7 @@
         <!-- EDIT TOOL SUMMARY -->
         <p class="tool-summary">Evaluate held-out binary probability predictions. Plot reliability, report Brier score, log loss and binned calibration error, or compare two models on the same examples with a seeded paired bootstrap.</p>
         <form id="calibration-form" class="research-form">
-          <label class="span-all">CSV rows: probability A, true label (0 or 1), optional probability B<textarea id="calibration-input" maxlength="550000" spellcheck="false" rows="9" required>prob_a,label,prob_b
+          <label class="span-all">CSV rows: probability A, true label (0 or 1), optional probability B (2–200,000 data rows)<textarea id="calibration-input" maxlength="12582912" spellcheck="false" rows="9" required>prob_a,label,prob_b
 0.02,0,0.12
 0.12,0,0.21
 0.16,0,0.18
@@ -226,13 +227,14 @@
 0.81,1,0.65
 0.95,1,0.88
 0.97,1,0.84</textarea></label>
+          <label class="span-all">Load CSV file (up to 12 MiB)<input type="file" id="calibration-file" accept=".csv,text/csv,text/plain"></label>
           <label>Equal-width bins (2–25)<input required type="number" id="calibration-bins" min="2" max="25" value="5"></label>
           <label>Bootstrap seed<input required type="number" id="calibration-seed" min="0" max="4294967295" value="2026"></label>
           <div class="span-all research-actions"><button type="submit">Evaluate predictions</button><button type="button" data-export="calibration" disabled>Export reliability CSV</button></div>
         </form>
         <p class="research-status" id="calibration-status" role="status"></p>
         <div id="calibration-results"></div>
-        <details class="tool-method"><summary>Method and limits</summary><p>Binary event probabilities, not top-class confidence. Calibration error depends on binning; inspect counts before interpreting sparse bins. A probability of 0 or 1 contradicted by the observed label yields infinite log loss. The percentile interval uses 500 paired resamples of held-out rows and assumes independent observations; it is not a clustered or time-series interval. Inputs stay in this browser. <a href="https://proceedings.mlr.press/v70/guo17a.html">Reference: Guo et al.</a></p></details>
+        <details class="tool-method"><summary>Method and limits</summary><p>Binary event probabilities, not top-class confidence. Calibration error depends on binning; inspect counts before interpreting sparse bins. A probability of 0 or 1 contradicted by the observed label yields infinite log loss. The percentile interval uses 500 paired resamples of held-out rows and assumes independent observations; it is not a clustered or time-series interval. Supports 2 to 200,000 rows. Inputs stay in this browser. For a large run, use Save run file instead of Copy run link. <a href="https://proceedings.mlr.press/v70/guo17a.html">Reference: Guo et al.</a></p></details>
       </div>
     </section>
     <section class="frame workspace" id="spiking" data-panel="spiking">
@@ -565,6 +567,7 @@
         <a href="changelog.html">Changelog</a>
         <a href="https://github.com/BGeckoResearch/BGeckoResearch.github.io#readme">Garden source</a>
       </nav>
+      <p>Report an error or suggest an improvement: <a href="mailto:research@bgecko.org">research@bgecko.org</a></p>
     </div>
   </footer>
   </div>
@@ -705,6 +708,6 @@
         }
     </script>
     
-    <script src="doe-builder.js?v=runs1" defer></script>
+    <script src="doe-builder.js?v=110" defer></script>
 </body>
 </html>

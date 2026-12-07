@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "Please cite the archived version of the Garden tool used in your work."
+title: "BGecko Garden"
+type: software
+authors:
+  - name: "BGecko Research"
+version: "1.1.0"
+license: CC-BY-NC-ND-4.0
+repository-code: "https://github.com/BGeckoResearch/BGeckoResearch.github.io"
+url: "https://bgeckoresearch.github.io/"
+abstract: "Browser-based research workbenches for mathematics, artificial intelligence, and neuromorphic computing, with versioned citations and reproducible runs."

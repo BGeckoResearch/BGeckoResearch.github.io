@@ -4,6 +4,8 @@
 
 The [BGecko Garden](https://bgeckoresearch.github.io/) is BGecko Research’s public collection of interactive workbenches for mathematics, artificial intelligence, and neuromorphic computing. The Garden runs in your browser without an account.
 
+Contact: [research@bgecko.org](mailto:research@bgecko.org) for errors and suggestions.
+
 ## Research tools
 
 | Workbench | What it does |
@@ -31,6 +33,8 @@ From the repository root, run `python3 -m http.server 8000` and open [localhost:
 `index.html` contains the Garden shell. `style.css` and `js/` hold shared styles and workbench code; `circuit-studio.js` and `orbit-lab.html` contain the standalone tool implementations. Shared reaction counts are served separately.
 
 For more about BGecko’s research, visit [BGecko Research](https://bgecko.org/bgecko-research/).
+
+Run the regression checks with `node --test tests/*.test.js` (Node 22 or newer; no dependencies).
 
 ## Reproducibility releases
 
