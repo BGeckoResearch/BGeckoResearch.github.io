@@ -1,0 +1,14 @@
+#markov .mc-diagram {max-width:44rem;color:#173957;background:#fff}
+#markov .mc-diagram p {margin:.36rem 0;font-size:.91rem;line-height:1.35}
+#markov .mc-controls {display:flex;flex-wrap:wrap;gap:.45rem 1rem;align-items:end;margin:.65rem 0}
+#markov .mc-controls label {display:grid;gap:.2rem;font-weight:700;font-size:.89rem}
+#markov .mc-controls select,#markov .mc-pages button {background:#fff;color:#173957;border:1px solid #8fb3ce;border-radius:3px;padding:.38rem .55rem;font:inherit}
+#markov .mc-canvas {background:#f4faff;border:1px solid #d5e6f4;border-radius:3px;max-width:36rem;margin:.65rem auto}
+#markov .mc-edge {fill:none;stroke:#48799b;stroke-width:2}
+#markov .mc-weight {font:700 16px/1 system-ui,sans-serif;fill:#173957;paint-order:stroke;stroke:#f4faff;stroke-width:4;stroke-linejoin:round}
+#markov .mc-state {font:700 18px/1 system-ui,sans-serif;fill:#173957}
+#markov .mc-pages {display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin:.55rem 0}
+#markov .mc-pages button:disabled {opacity:.5}
+#markov .mc-diagram details {font-size:.91rem;margin-top:.5rem}
+#markov .mc-diagram summary {font-weight:700;cursor:pointer}
+#markov .mc-diagram [hidden] {display:none}

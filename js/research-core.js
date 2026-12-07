@@ -107,7 +107,7 @@
       if(t<steps){dist=step(dist,weighted);if(pi)power=power.map(r=>step(r,weighted));}
       if((t&3)===3)yield;
     }
-    return {classes,closed,pi,rows,detailed,mixing:pi?rows.find(r=>r.worst<=.25)?.t??null:null};
+    return {transitionMatrix:P,classes,closed,pi,rows,detailed,mixing:pi?rows.find(r=>r.worst<=.25)?.t??null:null};
   }
 
   function* calibrationJob(data, bins, seed) {
