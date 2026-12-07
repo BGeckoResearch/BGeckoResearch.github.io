@@ -211,6 +211,7 @@
     if(r.pi)out.append(plot('Distance to stationarity','Step','Total variation',[0,steps,0,1],[
       {label:'Your starting distribution',points:r.rows.map(x=>[x.t,x.tv]),color:colors[1],width:3},
       {label:'Worst starting state',points:r.rows.map(x=>[x.t,x.worst]),color:colors[0],width:4,dash:'8 6'}]));
+    out.append(window.GardenMarkovDiagram(r.transitionMatrix));
     const final=r.rows.at(-1).dist;
     out.append(table(['State',...final.map((_,i)=>i+1)], [['Final probability',...final]], 'Distribution at step '+steps));
     data.set('markov',{file:'bgecko-markov-trajectory.csv',header:['step',...final.map((_,i)=>'state_'+(i+1)),'tv_to_stationary','worst_start_tv','worst_start_state'],rows:r.rows.map(x=>[x.t,...x.dist,x.tv,x.worst,x.worstState])});
