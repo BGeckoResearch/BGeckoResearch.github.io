@@ -15,6 +15,17 @@
   <link rel="stylesheet" href="task-family.css">
   <script defer src="circuit-studio.js?v=1"></script>
   <style>
+#doe-settings{flex-basis:100%;width:100%;margin-top:.45rem}
+#doe-settings summary,.alias-box summary{cursor:pointer;color:#075f96;font-weight:650}
+#doe-settings-help{margin:.45rem 0}
+#doe-setting-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:.45rem}
+#doe-setting-fields label{display:grid;min-width:0}
+#doe-config #doe-setting-fields input:not([type=checkbox]){width:100%;box-sizing:border-box}
+#doe-results .doe-matrix{overflow-x:auto}
+#doe-results .alias-box ul{padding-left:1.25rem}
+#doe-results .alias-box p{margin:.45rem 0}
+#doe-results .alias-order{max-height:32rem;overflow:auto}
+
 #circuit.frame{width:min(100% - 1.6rem,82rem)}
 .circuit-studio{padding:clamp(.85rem,2vw,1.55rem)}
 .cs-head,.cs-bar{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
@@ -302,13 +313,13 @@
       <div class="section" id="doe-tool">
                 <h2>Design of Experiments (DOE) Builder</h2>
                 <!-- EDIT TOOL SUMMARY -->
-                <p class="tool-summary">Plan a full factorial experiment, or select a two-level fraction to reduce the number of runs. Resolution is computed from the generators actually used. Use <strong>Example</strong> for a four-factor design.</p>
+                <p class="tool-summary">Plan a full factorial experiment or use a published two-level fraction to reduce the run count. See which effects are aliased and optionally enter real settings for each factor.</p>
                 
                 <form id="doe-config" onsubmit="event.preventDefault(); buildDOE();">
                     <label>Factors (comma-separated):
                         <input type="text" id="doe-factors" placeholder="A,B,C,D" value="A,B,C">
                     </label>
-                    <label>Levels per factor:
+                    <label>Levels per factor (blank means two):
                         <input type="text" id="doe-levels" placeholder="2,2,2">
                     </label>
                     <label>Design Type:
@@ -325,9 +336,14 @@
                     </label>
                     <button type="submit">Generate</button>
                     <button type="button" onclick="loadDOEExample()">Example</button>
+                    <details id="doe-settings">
+                        <summary>Actual factor settings (optional)</summary>
+                        <p id="doe-settings-help">Enter a comma-separated list in level order for each factor. For two levels, enter low then high, such as 20 °C, 40 °C. Blank factors show coded values only.</p>
+                        <div id="doe-setting-fields"></div>
+                    </details>
                 </form>
                 
-                <div id="doe-meta" style="margin-top:0.8rem;font-size:0.85rem;"></div>
+                <div id="doe-meta" role="status" style="margin-top:0.8rem;font-size:0.85rem;"></div>
                 <div id="doe-results" style="margin-top:1rem; overflow-x:auto;"></div>
             </div>
     </section>
@@ -357,21 +373,6 @@
                 <!-- EDIT TOOL SUMMARY -->
                 <p class="tool-summary">Browse public research files hosted in BGecko’s <a href="https://github.com/BGeckoResearch/PUBLIC_DATA">PUBLIC_DATA</a> repository.</p>
                 
-                <details class="owner-tools">
-                <summary>Owner tools: upload a file</summary>
-                <form id="vaultUploadForm" style="margin-bottom:0.75rem;">
-                    <input
-                        type="file"
-                        id="vaultUpload"
-                        accept=".pdf,.zip,.jpg,.jpeg,.png"
-                        />
-                    
-                    
-                    <button type="submit">Upload File to PUBLIC_DATA</button>
-                </form>
-                </details>
-                
-                
                 <table id="pdfTable">
                     <thead>
                         <tr><th>Filename</th><th>Download</th></tr>
@@ -388,33 +389,6 @@
                 // ---------- CONFIG ----------
                 const PUBLIC_OWNER  = 'BGeckoResearch';
                 const PUBLIC_REPO   = 'PUBLIC_DATA';
-                const PUBLIC_BRANCH = 'main'; // change if repo uses a different default branch
-
-                // ---------- TOKEN MANAGEMENT ----------
-                let githubToken = null;
-                
-                function getGithubToken() {
-                    if (githubToken) return githubToken;
-
-                    const saved = localStorage.getItem('bgecko_public_data_token');
-                    if (saved) {
-                        githubToken = saved;
-                        return githubToken;
-                    }
-
-                    const token = window.prompt(
-                        'Enter your GitHub access token with write access to PUBLIC_DATA.\n' +
-                        '(This is stored only in this browser; never share it.)'
-                    );
-                    
-                    if (!token) return null;
-
-                    githubToken = token.trim();
-                    // Comment this out if you do NOT want to persist it
-                    localStorage.setItem('bgecko_public_data_token', githubToken);
-                    return githubToken;
-                }
-
                 // ---------- LIST FILES FROM PUBLIC_DATA ----------
                 async function loadVaultFiles() {
                     const tableBody = document.querySelector('#pdfTable tbody');
@@ -423,7 +397,7 @@
                     function showMessage(msg) {
                         const row = document.createElement('tr');
                         const cell = document.createElement('td');
-                        cell.colSpan = 3;
+                        cell.colSpan = 2;
                         cell.textContent = msg;
                         row.appendChild(cell);
                         tableBody.appendChild(row);
@@ -488,101 +462,7 @@
                     }
                 }
 
-                // ---------- UPLOAD A SINGLE FILE INTO PUBLIC_DATA ----------
-                async function uploadFileToPublicData(file) {
-                    const token = getGithubToken();
-                    if (!token) {
-                        alert('GitHub token is required to upload.');
-                        return;
-                    }
-
-                    const nameLower = file.name.toLowerCase();
-                    if (
-                        !nameLower.endsWith('.pdf') &&
-                        !nameLower.endsWith('.zip') &&
-                        !nameLower.endsWith('.jpg') &&
-                        !nameLower.endsWith('.jpeg') &&
-                        !nameLower.endsWith('.png')
-                    ) {
-                        alert('Allowed types: .pdf, .zip, .jpg, .jpeg, .png');
-                        return;
-                    }
-
-                    const rawPath = file.name; // simple: just the filename
-                    const urlPath = encodeURIComponent(rawPath).replace(/%2F/g, '/');
-
-                    // Check if it already exists (for safe overwrite prompt)
-                    const checkRes = await fetch(
-                        `https://api.github.com/repos/${PUBLIC_OWNER}/${PUBLIC_REPO}/contents/${urlPath}`
-                    );
-
-                    let existingSha = null;
-                    if (checkRes.ok) {
-                        const overwrite = window.confirm(
-                            `${rawPath} already exists in PUBLIC_DATA.\n` +
-                            'Do you want to overwrite it?'
-                        );
-                        if (!overwrite) return;
-                        const existing = await checkRes.json();
-                        existingSha = existing.sha;
-                    }
-
-                    // Read file & base64 encode
-                    const buffer = await file.arrayBuffer();
-                    const bytes = new Uint8Array(buffer);
-                    let binary = '';
-                    for (let i = 0; i < bytes.length; i++) {
-                        binary += String.fromCharCode(bytes[i]);
-                    }
-                    const contentBase64 = btoa(binary);
-
-                    const body = {
-                        message: `Add ${rawPath} via BGecko Lab upload`,
-                        content: contentBase64,
-                        branch: PUBLIC_BRANCH
-                    };
-                    if (existingSha) body.sha = existingSha;
-
-                    const res = await fetch(
-                        `https://api.github.com/repos/${PUBLIC_OWNER}/${PUBLIC_REPO}/contents/${urlPath}`,
-                        {
-                            method: 'PUT',
-                            headers: {
-                                'Authorization': `Bearer ${token}`,
-                                'Accept': 'application/vnd.github+json'
-                            },
-                            body: JSON.stringify(body)
-                        }
-                    );
-
-                    if (!res.ok) {
-                        console.error('Upload failed:', res.status, await res.text());
-                        alert('Upload failed. Check console for details.');
-                        return;
-                    }
-
-                    alert('Upload successful.');
-                    await loadVaultFiles();  // refresh table
-                }
-
-                // ---------- WIRE UP FORM + INITIAL LOAD ----------
-                document.addEventListener('DOMContentLoaded', () => {
-                    const form = document.getElementById('vaultUploadForm');
-                    const input = document.getElementById('vaultUpload');
-
-                    form.addEventListener('submit', async (e) => {
-                        e.preventDefault();
-                        const file = input.files[0];
-                        if (!file) {
-                            alert('Select a file first.');
-                            return;
-                        }
-                        await uploadFileToPublicData(file);
-                        input.value = '';
-                    });
-
-                    loadVaultFiles();
-                });
+                document.addEventListener('DOMContentLoaded', loadVaultFiles);
             </script>
     </section>
     <section class="frame workspace" id="clocks" data-panel="clocks">
@@ -671,7 +551,7 @@
       <nav aria-label="More from BGecko" class="footer-links">
         <a href="https://bgecko.org/bgecko-research/">Research</a>
         <a href="https://bgecko.org/polytechnic/">Polytechnic</a>
-        <a href="https://github.com/BGeckoResearch/BGeckoResearch.github.io">Garden source</a>
+        <a href="https://github.com/BGeckoResearch/BGeckoResearch.github.io#readme">Garden source</a>
       </nav>
     </div>
   </footer>
@@ -779,234 +659,6 @@
         }
     </script>
     
-    <script>
-        
-        /* ===== DOE Tool Phase 1 ===== */
-        function loadDOEExample() {
-            document.getElementById('doe-factors').value = "A,B,C,D";
-            document.getElementById('doe-levels').value = "2,2,2,2";
-            document.getElementById('doe-type').value = "frac-1-2";
-        }
-        
-        function buildDOE() {
-            const fStr = document.getElementById('doe-factors').value.trim();
-            const lStr = document.getElementById('doe-levels').value.trim();
-            const type = document.getElementById('doe-type').value;
-            const randomize = document.getElementById('doe-rand').checked;
-            
-            if (!fStr) return;
-            const factors = fStr.split(',').map(s=>s.trim()).filter(Boolean);
-            const levelsSpec = lStr ? lStr.split(',').map(s=>/^\d+$/.test(s.trim()) ? Number(s) : NaN) : [];
-            if (levelsSpec.length && levelsSpec.length !== factors.length) {
-                alert("Levels list length must match number of factors.");
-                return;
-            }
-            
-            // For now require all 2-level for fractional designs
-            if (type.startsWith('frac')) {
-                if (!levelsSpec.length) {
-                    for (let i=0;i<factors.length;i++) levelsSpec.push(2);
-                }
-                
-                if (!levelsSpec.every(v=>v===2)) {
-                    alert("Fractional design currently limited to 2-level factors only.");
-                    return;
-                }
-            } else {
-                if (!levelsSpec.length) {
-                    for (let i=0;i<factors.length;i++) levelsSpec.push(2);
-                }
-            }
-            
-            if (levelsSpec.some(v=>!Number.isSafeInteger(v)||v<2)) { alert("Use integer factor levels of at least 2."); return; }
-            if (factors.length>24 || factors.some(f=>f.length>60) || new Set(factors).size!==factors.length) { alert("Use at most 24 distinct factor names, up to 60 characters each."); return; }
-            const dependent = {'full':0, 'frac-1-2':1,'frac-1-4':2,'frac-1-8':3}[type];
-            if (dependent && factors.length-dependent < (dependent===1?2:3)) { alert("Use at least 3, 5, or 6 factors for half, quarter, or eighth fractions, respectively."); return; }
-            const runCount=dependent ? 2**(factors.length-dependent) : levelsSpec.reduce((a,b)=>a*b,1);
-            if (runCount>4096) { alert("This browser tool supports at most 4,096 runs."); return; }
-            // Generate design
-            
-            let design;
-            if (type === 'full') {
-                design = fullFactorial(levelsSpec);
-            } else {
-                design = fractionalFactorial(factors.length, type);
-            }
-            
-            // If full factorial with non-binary levels: expand natural values
-            const coded = design.map(row => row.slice());
-            const natural = mapToNatural(design, levelsSpec);
-            
-            // Randomize order if requested
-            let idx = design.map((_,i)=>i);
-            if (randomize) {
-                for (let i=idx.length-1;i>0;i--) {
-                    const r = Math.floor(Math.random()*(i+1));
-                    [idx[i],idx[r]] = [idx[r],idx[i]];
-                }
-            }
-            
-            const permCoded = idx.map(i=>coded[i]);
-            const permNatural = idx.map(i=>natural[i]);
-            
-            // Build table
-            const out = [];
-            out.push('<table><thead><tr><th>Run</th>');
-            factors.forEach(f=> out.push(`<th>${safeFactor(f)} (coded)</th>`));
-            factors.forEach(f=> out.push(`<th>${safeFactor(f)} (nat)</th>`));
-            out.push('</tr></thead><tbody>');
-            for (let r=0;r<permCoded.length;r++) {
-                out.push(`<tr><td>${r+1}</td>`);
-                permCoded[r].forEach(v=> out.push(`<td>${v}</td>`));
-                permNatural[r].forEach(v=> out.push(`<td>${v}</td>`));
-                out.push('</tr>');
-            }
-            out.push('</tbody></table>');
-            
-            // Metadata + aliasing (if fractional)
-            let meta = '';
-            let aliasHtml = '';
-            if (type === 'full') {
-                meta = `${permCoded.length} runs (Full Factorial).`;
-            } else {
-                const info = fractionalInfo(factors.length, type);
-                meta = `${permCoded.length} runs of ${Math.pow(2,factors.length)} (Fraction ${info.fraction}, Resolution ${info.resolution}).`;
-                aliasHtml = aliasReport(info.generators, factors);
-            }
-            
-            document.getElementById('doe-meta').innerHTML = meta;
-            document.getElementById('doe-results').innerHTML = out.join('') + (aliasHtml ? `<div class="alias-box">${aliasHtml}</div>` : '');
-        }
-        
-        /* --- Full Factorial Generator --- */
-        function fullFactorial(levels) {
-            // Produce cartesian product in coded form:
-            // For 2-level => -1,+1; for k-level => 0..k-1 coded later (centered)
-            const ranges = levels.map(L=> Array.from({length:L},(_,i)=> L===2 ? (i===0?-1:1) : i));
-            let prod = [[]];
-            for (const arr of ranges) {
-                const next = [];
-                for (const base of prod) {
-                    for (const v of arr) next.push(base.concat([v]));
-                }
-                
-                prod = next;
-            }
-            
-            // If non-binary levels: we keep initial coded placeholders (0..k-1) (will recode to centered later)
-            return prod;
-        }
-        
-        function mapToNatural(design, levels) {
-            // For 2-level: map -1→Low, +1→High (we can just output -1/+1 again or supply 0/1)
-            // For >2-level: natural = level index (for now). Future: user-specified actual numeric settings.
-            return design.map(row => row.map((v,i)=>{
-                if (levels[i]===2) return v; // natural identical for now
-                return v; // placeholder
-            }));
-        }
-        
-        /* --- Fractional Factorial (2-level only) --- */
-        function fractionalFactorial(k, type) {
-            // Start with base factors (k)
-            // We will build full 2^(k - p) and then derive dependent columns for generators.
-            const fracMap = {
-                'frac-1-2': {p:1},
-                'frac-1-4': {p:2},
-                'frac-1-8': {p:3}
-            };
-            const {p} = fracMap[type];
-            const baseCount = k - p;
-            if (baseCount < 2) throw new Error("Too few base factors for this fraction.");
-            // Build full design on baseCount factors
-            const base = fullFactorial(new Array(baseCount).fill(2));
-            // Extract base coded columns
-            // All base are 2-level: rows are arrays of length baseCount with -1/+1
-            // Now derive remaining factors via generators chosen heuristically for Res V when possible
-            // Use standard generator assignments table (simplified)
-            const gens = chooseGenerators(k, p);
-            const design = [];
-            for (const row of base) {
-                // row corresponds to first baseCount factors
-                const fullRow = row.slice();
-                // Derive each generated factor = product (multiplication) of specified parent columns
-                gens.forEach(g => {
-                    let val = 1;
-                    g.parents.forEach(idx => { val *= row[idx]; });
-                    fullRow.push(val);
-                });
-                
-                design.push(fullRow);
-            }
-            return design;
-        }
-        
-        function chooseGenerators(k, p) {
-            // Return array of {symbol, parents:[indices of base factors]}
-            // Base factors indices: 0 .. (k-p-1)
-            // Heuristic sets for up to k=6
-            // Example: k=5, p=2 gives D=AB and E=AC (resolution III).
-            const base = k - p;
-            const gens = [];
-            if (p===1) { // 1/2
-                gens.push({symbol: base, parents:[0,1,2].filter(i=>i<base)}); // use first three base factors
-            } else if (p===2) {
-                if (k===5) { // base=3
-                    gens.push({symbol: base, parents:[0,1]});      // D = AB
-                    gens.push({symbol: base+1, parents:[0,2]});    // E = AC
-                } else {
-                    // Generic: chain
-                    gens.push({symbol: base, parents:[0,1]});
-                    gens.push({symbol: base+1, parents:[1,2]});
-                }
-            } else if (p===3) {
-                // base = k-3
-                gens.push({symbol: base, parents:[0,1]});
-                gens.push({symbol: base+1, parents:[0,2]});
-                gens.push({symbol: base+2, parents:[1,2]});
-            }
-            return gens;
-        }
-        
-        function fractionalInfo(k, type) {
-            const fracMap = {
-                'frac-1-2': {fraction:'1/2', p:1},
-                'frac-1-4': {fraction:'1/4', p:2},
-                'frac-1-8': {fraction:'1/8', p:3}
-            };
-            
-            const {fraction,p} = fracMap[type];
-            const base = k - p;
-            const generators = chooseGenerators(k,p);
-            const wordMasks = generators.map(g=>[...g.parents,g.symbol].reduce((a,i)=>a^(1<<i),0));
-            let shortest = k+1;
-            for(let subset=1; subset<(1<<wordMasks.length); subset++){
-                let word=0;
-                wordMasks.forEach((w,i)=>{ if(subset&(1<<i)) word^=w; });
-                if(word) shortest=Math.min(shortest,word.toString(2).replace(/0/g,'').length);
-            }
-            const resolution = ({3:'III',4:'IV',5:'V'})[shortest] ?? String(shortest);
-            return {fraction, p, base, resolution, generators};
-        }
-        
-        function safeFactor(s) {
-            return s.replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[ch]);
-        }
-
-        function aliasReport(generators, factors) {
-            if (!generators.length) return '';
-            // Show simple defining relations: I = product(base parents)*GenSymbol
-            // Map factor index to label
-            const labels = factors.map((f,i)=> safeFactor(f || ('F'+(i+1))));
-            const rel = generators.map(g => {
-                const parents = g.parents.map(i=> labels[i]).join('');
-                const gLabel = labels[g.symbol] || ('F'+(g.symbol+1));
-                return `I = ${parents}${gLabel}`;
-            });
-            
-            return `<strong>Defining Relations:</strong> ${rel.join(', ')}<br>
-            <em>Note:</em> Detailed alias chains coming in Phase 2.`;
-        }
-</script>
+    <script src="doe-builder.js?v=1" defer></script>
 </body>
 </html>
