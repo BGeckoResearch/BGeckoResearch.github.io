@@ -1,90 +1,31 @@
-# BGeckoLab (BGecko Research)
+# BGecko Garden
 
-**BGeckoLab** is the public research front for **BGecko**: mathematics, physics, and AI/ML work with an emphasis on *rigor, reproducibility, and open artifacts* (code, notes, and writeups).
+The [BGecko Garden](https://bgeckoresearch.github.io/) is BGecko Research’s public collection of interactive workbenches for mathematics, artificial intelligence, and neuromorphic computing. The Garden runs in your browser without an account.
 
-- Website: https://bgecko.org 
-- Repository: https://github.com/BGeckoResearch/BGeckoResearch.github.io
+## Research tools
 
----
+| Workbench | What it does |
+| --- | --- |
+| [Markov Chains](https://bgeckoresearch.github.io/#markov) | Inspect transition matrices, evolve distributions, and compare stationary behavior. |
+| [Continuous Task Family](https://bgeckoresearch.github.io/#task-family) | Compare independent fits with a shared model across a continuous, synthetic task family. |
+| [AI Calibration](https://bgeckoresearch.github.io/#calibration) | Compare confidence with observed accuracy and inspect Brier score, calibration error, and reliability plots. |
+| [Spiking Neuron](https://bgeckoresearch.github.io/#spiking) | Model how input and membrane parameters change firing in a leaky integrate-and-fire neuron. |
+| [Experiment Design](https://bgeckoresearch.github.io/#experiments) | Build full factorial or regular two-level fractional designs, inspect their alias chains, and map coded levels to actual settings. |
+| [Circuit Studio](https://bgeckoresearch.github.io/#circuit) | Draw and wire multi-sheet schematics; save editable projects or export PDF and JPEG. Circuit Studio does not simulate circuits. |
 
-## Research Pillars
+For design generators and aliasing, see the [NIST/SEMATECH e-Handbook](https://www.itl.nist.gov/div898/handbook/pri/section3/pri3347.htm), the [Minitab generator tables](https://support.minitab.com/en-us/minitab/help-and-how-to/statistical-modeling/doe/supporting-topics/factorial-and-screening-designs/design-generators-for-2-level-designs/), and the [FrF2 design catalogue](https://search.r-project.org/CRAN/refmans/FrF2/html/CatalogueAccessors.html).
 
-This repository aggregates and organizes work in:
+## Resources and utilities
 
-1. **Mathematics**
-   - Functional analysis, operator theory, spectral methods  
-   - C\*-algebras / von Neumann algebras (when relevant)
-   - Topological / measure-theoretic foundations for learning systems
+- [Research Files](https://bgeckoresearch.github.io/#files) lists downloadable files from [PUBLIC_DATA](https://github.com/BGeckoResearch/PUBLIC_DATA).
+- [Orbit Lab](https://bgeckoresearch.github.io/#space) replays modeled orbits for one or two satellites by NORAD catalog ID.
+- [World Clocks](https://bgeckoresearch.github.io/#clocks) compares time zones alongside UTC.
+- [OEIS Sequence Explorer](https://bgeckoresearch.github.io/#sequences) looks up integer sequences in the OEIS.
 
-2. **Physics**
-   - Energy-based modeling viewpoints (Hamiltonians, potentials)
-   - Statistical mechanics / variational principles as modeling primitives
+## Run locally
 
-3. **AI / ML**
-   - Energy-based models (EBMs), probabilistic modeling, universality questions
-   - Approximation theory + inference regimes (Laplace, asymptotics, mixtures)
-   - Robust evaluation + reproducible pipelines
+From the repository root, run `python3 -m http.server 8000` and open [localhost:8000](http://localhost:8000). No build step is required. External data and shared likes depend on their respective services.
 
-> **Guiding constraint:** every claim that matters should map to (a) a formal statement, (b) a measurable test, or (c) a reproducible experiment.
+`index.html` contains the Garden shell. `style.css` and `js/` hold shared styles and workbench code; `circuit-studio.js` and `orbit-lab.html` contain the standalone tool implementations. Shared reaction counts are served separately.
 
----
-
-## What’s in this repo?
-
-This is primarily the **site + hub** repository.
-
-Typical contents (your repo may vary):
-- `index.html` / `style.css` / `js/` — the site frontend
-- `img/` — figures, diagrams, assets
-- `space-dashboard.html` — dashboards / experiments / pages
-
-If you’re looking for **core research code**, it may live in separate repositories (recommended).  
-If so, add a list here:
-
-### Related Repositories (recommended pattern)
-- `bgecko-<project-name>` — code + experiments
-- `bgecko-notes` — technical notes / proofs / derivations
-- `bgecko-papers` — paper sources (LaTeX) and release PDFs
-
----
-
-## Active Projects
-
-A living list of current threads. Keep it short and high signal.
-
-- **[Project 1: Title]** — 1–2 lines: goal + what’s new.
-- **[Project 2: Title]** — 1–2 lines.
-- **[Project 3: Title]** — 1–2 lines.
-
-**Status legend:** `idea → draft → experiments → preprint → submitted → published`
-
----
-
-## Reproducibility Policy
-
-If a project includes experiments, the target standard is:
-
-- pinned dependencies (e.g., `requirements.txt` / `poetry.lock` / `environment.yml`)
-- deterministic seeds when feasible
-- runnable scripts and/or notebooks
-- a minimal reproduction path in the project README
-
-When a result is not reproducible yet, it should be labeled **WIP**.
-
----
-
-## How to Cite
-
-If you use or reference this work, cite the corresponding preprint/release page.
-
-**Preferred:** DOI-based citations (Zenodo/OSF) when available.
-
-Example (generic; replace when you have DOI):
-```bibtex
-@misc{bgecko2026_project,
-  author       = {BGecko Research},
-  title        = {<Project Title>},
-  year         = {2026},
-  howpublished = {\url{https://bgecko.org}},
-  note         = {Accessed: YYYY-MM-DD}
-}
+For more about BGecko’s research, visit [BGecko Research](https://bgecko.org/bgecko-research/).
