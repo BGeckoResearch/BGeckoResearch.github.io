@@ -15,6 +15,7 @@
   <link rel="stylesheet" href="task-family.css">
   <script defer src="circuit-studio.js?v=1"></script>
   <style>
+#markov .plot-legend li.plot-dashed::before { border-top-style:dashed; width:1.2rem; }
 .ctf .method .ctf-equation { max-width:78ch; box-sizing:border-box; overflow-x:auto; padding:.3rem .1rem .45rem; color:var(--ink); }
 .ctf .method math { font-size:1.06em; }
 .ctf .method .ctf-equation math { font-size:clamp(1rem, .9rem + .45vw, 1.25rem); }
@@ -77,7 +78,7 @@
   <script defer src="js/particles-init.js"></script>
   <script defer src="js/garden.js?v=cd7a642"></script>
   <script defer src="js/research-core.js"></script>
-  <script defer src="js/research-ui.js"></script>
+  <script defer src="js/research-ui.js?v=2"></script>
   <script defer src="js/task-family-core.js"></script>
   <script defer src="js/task-family-ui.js"></script>
 </head>
@@ -194,8 +195,8 @@
 </section>
 <section class="panel method" aria-labelledby="ctf-method-title">
 <h2 id="ctf-method-title">What is being tested?</h2>
-<p>Let <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>=</mo><mi>C</mi><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>S</mi><mn>1</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">A=C(S^1)</annotation></semantics></math> and let <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ϕ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\phi(x)</annotation></semantics></math> be a fixed five-component nonlinear feature map (including an intercept). The readout is</p>
-<div class="ctf-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>z</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mn>5</mn></munderover><msub><mi>ϕ</mi><mi>j</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mspace width="0.167em"></mspace><msub><mi>w</mi><mi>j</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>z</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">f(x,z)=\sum_{j=1}^{5}\phi_j(x)\,w_j(z).</annotation></semantics></math></div>
+<p>Let <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>=</mo><mi>C</mi><mrow><mo stretchy="false" form="prefix">(</mo><msup><mi>S</mi><mn>1</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">A=C(S^1)</annotation></semantics></math> and let <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ϕ</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\phi(x)</annotation></semantics></math> be a fixed five-component nonlinear feature map (including an intercept). The readout is</p>
+<div class="ctf-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo></mrow><mo>=</mo><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mn>5</mn></munderover><msub><mi>ϕ</mi><mi>j</mi></msub><mrow><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><mspace width="0.167em"></mspace><msub><mi>w</mi><mi>j</mi></msub><mrow><mo stretchy="false" form="prefix">(</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">f(x,z)=\sum_{j=1}^{5}\phi_j(x)\,w_j(z).</annotation></semantics></math></div>
 <p>Each weight <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>w</mi><mi>j</mi></msub><annotation encoding="application/x-tex">w_j</annotation></semantics></math> is represented by a truncated real Fourier series. This tests a small function-valued readout, not an end-to-end replication of the original network.</p>
 <p>The <strong>pooled control</strong> uses the same tensor-product features and ordinary ridge. The <strong>smooth readout</strong> uses the same features, optimizer, labels, and parameter count, but adds this first-derivative roughness penalty:</p>
 <div class="ctf-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mn>5</mn></munderover><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>K</mi></munderover><msup><mi>k</mi><mn>2</mn></msup><mo minsize="1.2" maxsize="1.2" stretchy="false" form="prefix">(</mo><msubsup><mi>a</mi><mrow><mi>j</mi><mi>k</mi></mrow><mn>2</mn></msubsup><mo>+</mo><msubsup><mi>b</mi><mrow><mi>j</mi><mi>k</mi></mrow><mn>2</mn></msubsup><mo minsize="1.2" maxsize="1.2" stretchy="false" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">\lambda\sum_{j=1}^{5}\sum_{k=1}^{K}k^2\bigl(a_{jk}^{2}+b_{jk}^{2}\bigr).</annotation></semantics></math></div>
