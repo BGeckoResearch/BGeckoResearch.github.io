@@ -1,0 +1,11 @@
+.garden-run-info{box-sizing:border-box;margin:.65rem 0 0;padding:.48rem .65rem;border:1px solid #b8d6e9;border-radius:5px;background:#f2f9fe;color:#183a51;font-size:.86rem}
+.garden-run-info summary{cursor:pointer;color:#145c8b;font-weight:650;line-height:1.4}
+.garden-run-info p{margin:.45rem 0;overflow-wrap:anywhere}
+.garden-run-info a{color:#095c96;text-decoration:underline}
+.garden-run-info .garden-run-note{color:#415c6f}
+.garden-run-actions{display:flex;flex-wrap:wrap;gap:.35rem .5rem;margin:.4rem 0}
+.garden-run-actions button{padding:.35rem .6rem;color:#17496c;background:#fbfdff;border:1px solid #a8c7db;border-radius:4px;min-height:36px;font:inherit;cursor:pointer}
+.garden-run-actions button:focus-visible,.garden-run-info summary:focus-visible{outline:2px solid #1977aa;outline-offset:2px}
+.garden-run-status:empty{display:none}
+.garden-run-info textarea{box-sizing:border-box;width:100%;font:inherit}
+.garden-run-info [hidden]{display:none!important}

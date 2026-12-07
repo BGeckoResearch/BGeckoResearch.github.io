@@ -8,6 +8,21 @@
   const presets={smooth:{...common,family:'smooth',lambda:.001},rapid:{...common,family:'rapid',lambda:.075},zero:{...common,family:'smooth',lambda:0}};
   const el=(n,t,c)=>{const e=document.createElement(n);if(t!=null)e.textContent=t;if(c)e.className=c;return e;};
   let state;
+  const adapters=window.GardenRunAdapters??(window.GardenRunAdapters={});
+  adapters['task-family']={
+    capture:()=>state?{...state.o,angle:Number($('angle').value)}:null,
+    restore:raw=>{
+      if(!raw||typeof raw!=='object'||Array.isArray(raw))throw Error('Invalid shared inputs.');
+      const angle=raw.angle;
+      if(!Number.isInteger(angle)||angle<0||angle>359)throw Error('Invalid shared task angle.');
+      if(fields.some(k=>!Object.hasOwn(raw,k)))throw Error('Missing shared Task Family settings.');
+      const settings=Object.fromEntries(fields.map(k=>[k,raw[k]]));
+      const result=window.TaskBench.run(settings);
+      for(const k of fields)$(k).value=settings[k];
+      $('angle').value=angle;
+      showRun(result);
+    }
+  };
   function chart(parent,opts){
     const fig=el('figure',null,'plot');fig.append(el('figcaption',opts.title));
     const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
@@ -67,7 +82,11 @@
   function run(){
     try{
       const o=Object.fromEntries(fields.map(k=>[k,k==='family'?$(k).value:Number($(k).value)]));
-      const r=state=window.TaskBench.run(o);
+      showRun(window.TaskBench.run(o));
+    }catch(e){$('form-status').textContent=e.message;$('export').disabled=true;}
+  }
+  function showRun(r){
+      state=r;
       const delta=r.holdout.regular-r.holdout.baseline;
       $('metrics').replaceChildren();
       for(const [caption,v] of [['Pooled control · RMSE',fmt(r.holdout.baseline)],['Smooth readout · RMSE',fmt(r.holdout.regular)],['Smooth minus pooled',(delta>0?'+':'')+fmt(delta)]]){
@@ -79,7 +98,6 @@
       $('form-status').textContent='Run complete.';
       $('export').disabled=false;
       details();
-    }catch(e){$('form-status').textContent=e.message;$('export').disabled=true;}
   }
   $('params').addEventListener('submit',e=>{e.preventDefault();run();});
   $('params').addEventListener('input',()=>{$('form-status').textContent='Settings changed. Run to update the results.';$('export').disabled=true;});
@@ -89,7 +107,11 @@
   $('export').addEventListener('click',()=>{
     const r=state, angle=Number($('angle').value);
     if(!r)return;
-    const data={version:'1.0',settings:r.o,baseRidge:r.baseRidge,arcDegrees:[r.left,r.right],parametersPerFit:r.d,
+    const meta=window.GardenProvenance?.meta('task-family')??{
+      toolVersion:'1.0.0',citationUrl:'https://bgeckoresearch.github.io/#task-family',
+      citation:'BGecko Research. Continuous Task Family (v1.0.0). BGecko Garden. https://bgeckoresearch.github.io/#task-family'
+    };
+    const data={version:'1.0',toolVersion:meta.toolVersion,citation:meta.citation,citationUrl:meta.citationUrl,settings:r.o,baseRidge:r.baseRidge,arcDegrees:[r.left,r.right],parametersPerFit:r.d,
       weights:r.weights, basis:'phi=[1,x,tanh(2*x),tanh(3*x-1.3),tanh(3*x+1.3)]; per phi: [1,sqrt(2)cos(k*z),sqrt(2)sin(k*z)] in ascending k; z in radians',
       training:r.training,evaluation:r.evalRows,holdout:r.holdout,outside:r.outside,inspectedTask:{angle,trace:r.trace(angle)}};
     const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));

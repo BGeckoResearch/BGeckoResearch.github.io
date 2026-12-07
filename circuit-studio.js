@@ -1,7 +1,12 @@
 // Circuit Studio: schematic model, export, and editor UI.
 ((r,f)=>{const a=f();if(typeof module==='object'&&module.exports)module.exports=a;else r.CircuitStudio=a;})(globalThis,()=>{
 'use strict';
-const W=960,H=540,GRID=10;
+const W=960,H=540,GRID=10, TOOL_TITLE='Circuit Studio', TOOL_VERSION='1.0.0', TOOL_URL='https://bgeckoresearch.github.io/#circuit';
+function provenance(){
+ const m=globalThis.GardenProvenance?.meta('circuit')||{};
+ const version=m.toolVersion||m.version||TOOL_VERSION, url=m.citationUrl||TOOL_URL, title=m.title||TOOL_TITLE;
+ return {id:'circuit',title,toolVersion:version,citationUrl:url,citation:m.citation||'BGecko Research. '+title+' (v'+version+'). BGecko Garden. '+url};
+}
 const path=(p,closed=false,fill=false)=>({kind:'path',p,closed,fill});
 const line=(...p)=>path(p);
 const circ=(x,y,r,fill=false)=>({kind:'circle',x,y,r,fill});
@@ -135,8 +140,10 @@ function primitives(sheet){
  return [...sheet.wires.map(w=>path(route(sheet,w))),...sheet.parts.flatMap(partPrimitives)];
 }
 function printable(d,s,index){
+ const p=provenance();
  return [rect(20,20,W-40,H-40),line([20,H-63],[W-20,H-63]),
   text(34,H-37,d.title,17,'start',true),text(W-35,H-37,s.name+'   |   Sheet '+(index+1)+' of '+d.sheets.length,13,'end'),
+  text(34,H-24,'BGecko Research | '+p.title+' v'+p.toolVersion+' | '+p.citationUrl,10,'start'),
   ...primitives(s).map(p=>{
    // Uniformly scale all geometry so drawing proportions survive printing.
    const point=([x,y])=>[92+x*.81,24+y*.81];
@@ -186,7 +193,7 @@ function pdfFile(d){
  s+='xref\n0 '+spec.length+'\n0000000000 65535 f \n'+off.slice(1).map(x=>String(x).padStart(10,'0')+' 00000 n \n').join('')+'trailer\n<< /Size '+spec.length+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF\n';
  return new TextEncoder().encode(s);
 }
-return {W,H,GRID,sym,safePos,snap,pin,route,elbows,blankSheet,blank,sample,freshPart,valid,netIndex,primitives,partPrimitives,svgItem,svgFile,pdfFile,id,esc};
+return {W,H,GRID,sym,safePos,snap,pin,route,elbows,blankSheet,blank,sample,freshPart,valid,netIndex,primitives,partPrimitives,svgItem,svgFile,pdfFile,provenance,id,esc};
 });
 
 // Keep the Other Utilities sidebar entry highlighted on the OEIS route.
@@ -200,12 +207,12 @@ window.addEventListener('garden:route', ({detail}) => {
 'use strict';
 const c=window.CircuitStudio,$=s=>document.getElementById('cs-'+s),board=$('board'),storeKey='bgecko-circuit-studio-v1';
 const clone=x=>JSON.parse(JSON.stringify(x)), e=c.esc;
-let doc=c.sample(),active=null,mode='select',adding=null,selection=null,start=null,corners=[],cursor=null,drag=null,scale=1,undo=[],redo=[];
+let fromShared=false,doc=c.sample(),active=null,mode='select',adding=null,selection=null,start=null,corners=[],cursor=null,drag=null,scale=1,undo=[],redo=[];
 try{const raw=JSON.parse(localStorage.getItem(storeKey));if(raw)doc=c.valid(raw);}catch{}
 active=doc.sheets[0].id;
 const sheet=()=>doc.sheets.find(s=>s.id===active)||doc.sheets[0], status=t=>{$('status').textContent=t;};
 const snapshot=()=>({doc:clone(doc),active});
-function saveLocal(){try{localStorage.setItem(storeKey,JSON.stringify(doc));}catch{}}
+function saveLocal(){if(fromShared)return;try{localStorage.setItem(storeKey,JSON.stringify(doc));}catch{}}
 function push(before=snapshot()){undo.push(before);if(undo.length>60)undo.shift();redo=[];saveLocal();}
 function clearMode(){start=null;corners=[];cursor=null;adding=null;mode='select';}
 function resetTransient(){clearMode();selection=null;drag=null;}
@@ -401,7 +408,7 @@ function download(blob,name){
  const url=URL.createObjectURL(blob),a=document.createElement('a');
  a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
 }
-$('save').onclick=()=>{download(new Blob([JSON.stringify(doc,null,2)],{type:'application/json'}),fileName(doc.title)+'.json');status('Saved an editable project file.');};
+$('save').onclick=()=>{download(new Blob([JSON.stringify({...doc,toolVersion:c.provenance().toolVersion,provenance:c.provenance()},null,2)],{type:'application/json'}),fileName(doc.title)+'.json');status('Saved an editable project file.');};
 $('pdf').onclick=()=>{download(new Blob([c.pdfFile(doc)],{type:'application/pdf'}),fileName(doc.title)+'.pdf');status('Exported '+doc.sheets.length+' sheet'+(doc.sheets.length===1?'':'s')+' as a vector PDF.');};
 $('jpg').onclick=async()=>{
  const idx=doc.sheets.indexOf(sheet()),name=fileName(doc.title+'-'+sheet().name),url=URL.createObjectURL(new Blob([c.svgFile(doc,idx)],{type:'image/svg+xml;charset=utf-8'}));
@@ -414,6 +421,22 @@ $('jpg').onclick=async()=>{
   download(blob,name+'.jpg');status('Exported current sheet as a 2880 × 1620 JPEG.');
  }catch{status('JPEG export failed in this browser. Try PDF.');}
  finally{URL.revokeObjectURL(url);$('jpg').disabled=false;}
+};
+const sharedProject=d=>{
+ const x=c.valid(d);
+ return {version:x.version,title:x.title,sheets:x.sheets.map(s=>({id:s.id,name:s.name,
+  parts:s.parts.map(({id,type,x,y,ref,value,rot})=>({id,type,x,y,ref,value,rot})),
+  wires:s.wires.map(({id,a,b,corners})=>({id,a:{id:a.id,i:a.i},b:{id:b.id,i:b.i},corners:corners.map(([x,y])=>[x,y])}))
+ }))};
+};
+(window.GardenRunAdapters??={}).circuit={
+ capture(){return {project:sharedProject(doc),activeSheet:active,zoom:scale};},
+ restore(state){
+  const d=sharedProject(state?.project);
+  if(!d.sheets.some(s=>s.id===state.activeSheet)||typeof state.zoom!=='number'||!Number.isFinite(state.zoom)||state.zoom<1||state.zoom>3)throw Error('Invalid Circuit Studio run.');
+  fromShared=true;doc=d;active=state.activeSheet;undo=[];redo=[];resetTransient();zoom(state.zoom);render();
+  status('Opened a shared project. Save an editable project file to keep your changes.');
+ }
 };
 zoom(1);render();
 })();
