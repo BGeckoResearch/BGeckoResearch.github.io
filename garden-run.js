@@ -3,19 +3,33 @@
   'use strict';
   const root = typeof window === 'object' ? window : globalThis;
   const CATALOG = Object.freeze({
-    markov: ['Markov Chain Workbench','1.0.0','#markov'],
-    'task-family': ['Continuous Task-Family Bench','1.0.0','#task-family'],
-    calibration: ['Probability Calibration Lab','1.0.0','#calibration'],
-    spiking: ['Spiking Neuron Workbench','1.0.0','#spiking'],
-    experiments: ['Design of Experiments Builder','1.0.0','#experiments'],
-    circuit: ['Circuit Studio','1.0.0','#circuit'],
-    space: ['Orbit Lab','1.0.0','orbit-lab.html'],
-    clocks: ['World Clocks','1.0.0','#clocks'],
-    sequences: ['OEIS Sequence Explorer','1.0.0','#sequences']
+    markov: ['Markov Chain Workbench','1.1.0','#markov'],
+    'task-family': ['Continuous Task-Family Bench','1.1.0','#task-family'],
+    calibration: ['Probability Calibration Lab','1.1.0','#calibration'],
+    spiking: ['Spiking Neuron Workbench','1.1.0','#spiking'],
+    experiments: ['Design of Experiments Builder','1.1.0','#experiments'],
+    circuit: ['Circuit Studio','1.1.0','#circuit'],
+    space: ['Orbit Lab','1.1.0','orbit-lab.html'],
+    clocks: ['World Clocks','1.1.0','#clocks'],
+    sequences: ['OEIS Sequence Explorer','1.1.0','#sequences']
   });
   const GARDEN = 'https://bgeckoresearch.github.io/';
-  // Archive entries are append-only. Publish both snapshot pages before registering a release.
-  const ARCHIVES = Object.freeze({'1.0.0': Object.freeze(['markov','task-family','calibration','spiking','experiments','circuit','space','clocks','sequences'])});
+  // Each release stores its publication year and optional DOI, independent of the browser's date.
+  const RELEASES = Object.freeze({
+    '1.0.0': Object.freeze({year:2026,doi:''}),
+    '1.1.0': Object.freeze({year:2026,doi:''})
+  });
+  // Append snapshots only. Register and ship the active pages and new snapshot together.
+  const ARCHIVES = Object.freeze({
+    '1.0.0': Object.freeze(['markov','task-family','calibration','spiking','experiments','circuit','space','clocks','sequences']),
+    '1.1.0': Object.freeze(['markov','task-family','calibration','spiking','experiments','circuit','space','sequences'])
+  });
+  function doiLink(doi) {
+    if (!doi) return null;
+    const label='doi.org/'+doi;
+    const url='https://doi.org/'+doi.split('/').map(part=>encodeURIComponent(part).replace(/[()]/g,c=>'%'+c.charCodeAt(0).toString(16))).join('/');
+    return {label,url};
+  }
   function archiveUrl(id, version, token, base=GARDEN) {
     if (!Object.hasOwn(ARCHIVES, version) || !ARCHIVES[version].includes(id)) return null;
     const orbit=id==='space';
@@ -27,7 +41,11 @@
   const meta = id => {
     if (!Object.hasOwn(CATALOG,id)) return undefined;
     const [title,toolVersion,route] = CATALOG[id], citationUrl = archiveUrl(id,toolVersion) || new URL(route,GARDEN).href;
-    return {id,title,toolVersion,citationUrl,citation:'BGecko Research. '+title+' (Version '+toolVersion+'). BGecko Garden. '+citationUrl};
+    const release=RELEASES[toolVersion];
+    const doi=doiLink(release.doi);
+    const citation='BGecko Research ('+release.year+'). '+title+' (Version '+toolVersion+'). BGecko Garden. '+citationUrl
+      +(doi?' ['+doi.label+']('+doi.url+')':'');
+    return {id,title,toolVersion,citationUrl,citation,year:release.year,doi};
   };
   root.GardenProvenance = Object.freeze({meta});
   root.GardenRunAdapters ||= Object.create(null);
@@ -90,7 +108,14 @@
     }
     return validate(JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes)));
   }
-  if(typeof module==='object'&&module.exports)module.exports={meta,envelope,encode,decode,validate,collect,archiveUrl};
+  function reportHref(m, runUrl) {
+    const subject=m.title+' v'+m.toolVersion;
+    const body='What did you expect?\r\n\r\nWhat happened?\r\n\r\nIf possible, paste a run link or attach a run file. Review the inputs before sharing.';
+    const base='mailto:research@bgecko.org?subject='+encodeURIComponent(subject)+'&body=';
+    const full=base+encodeURIComponent(body+(runUrl?'\r\n\r\nRun link: '+runUrl:''));
+    return full.length<=1800?full:base+encodeURIComponent(body);
+  }
+  if(typeof module==='object'&&module.exports)module.exports={meta,envelope,encode,decode,validate,collect,archiveUrl,reportHref,doiLink};
   if(typeof document==='undefined')return;
   const el=(tag,text,cls)=>{const node=document.createElement(tag);if(text!==undefined)node.textContent=text;if(cls)node.className=cls;return node;};
   const btn=(label,fn)=>{const b=el('button',label);b.type='button';b.addEventListener('click',fn);return b;};
@@ -180,7 +205,10 @@
     const summary=el('summary','Version '+m.toolVersion+' · Cite this tool'+(adapter?' and share':''));
     details.append(summary);
     const link=el('a',m.title);link.href=m.citationUrl;
-    const line=el('p');line.append('Cite this tool: BGecko Research. ',link,' (Version '+m.toolVersion+'). BGecko Garden.');
+    const line=el('p');line.append('Cite this tool: BGecko Research ('+m.year+'). ',link,' (Version '+m.toolVersion+'). BGecko Garden.');
+    if(m.doi) {
+      const doi=el('a',m.doi.label);doi.href=m.doi.url;line.append(' ',doi);
+    }
     const controls=el('div',undefined,'garden-run-actions');
     const status=el('p',undefined,'garden-run-status');status.setAttribute('role','status');
     const fallback=el('textarea');fallback.hidden=true;fallback.readOnly=true;fallback.rows=3;fallback.setAttribute('aria-label','Text to copy');
@@ -190,11 +218,37 @@
     const ui={details,status,recovery,revision:0};
     const history=el('a','Changelog and version archive');history.href='changelog.html';
     details.append(el('p'));
-    details.lastChild.append(history);
+    const report=el('a','Report a problem');
+    report.href=reportHref(m);
+    details.lastChild.append(history,' · ',report);
+    // Prepare a short draft when possible. The mail client opens a draft only; nothing is sent here.
+    let reportRevision=0;
+    async function prepareReport() {
+      const revision=++reportRevision;
+      report.href=reportHref(m);
+      let r;
+      try {r=selected(details,id);} catch {return;}
+      if(Object.values(r.inputs).some(v=>typeof v==='string'&&v.length>LINK_DECODE_LIMIT))return;
+      const bytes=new TextEncoder().encode(JSON.stringify(r));
+      if(bytes.length<1250)report.href=reportHref(m,navigateRun(id,'j1.'+to64(bytes)));
+      if(bytes.length<=LINK_DECODE_LIMIT) {
+        const token=await encode(r);
+        if(token&&revision===reportRevision)report.href=reportHref(m,navigateRun(id,token));
+      }
+    }
     if(adapter) {
+      details.addEventListener('toggle',()=>{if(details.open)void prepareReport();});
+      report.addEventListener('pointerenter',()=>void prepareReport());
+      report.addEventListener('focus',()=>void prepareReport());
+      report.addEventListener('click',e=>{
+        // Touch, keyboard and context links should work even when compression is still pending.
+        if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
+        e.preventDefault();
+        void prepareReport().then(()=>{location.href=report.href;},()=>{location.href=reportHref(m);});
+      });
       const hint=el('p','A run link contains the inputs. Only share data others are allowed to see. For large runs, use a run file instead.','garden-run-note');
       details.insertBefore(hint,controls);
-      controls.append(btn(id==='clocks'?'Copy snapshot link':'Copy run link',async()=>{
+      controls.append(btn('Copy run link',async()=>{
         fallback.hidden=true;status.textContent='';
         try{
           const r=selected(details,id),token=await encode(r),url=token&&navigateRun(id,token);
@@ -217,7 +271,6 @@
           if(await reopen(run,id,ui,null) && ui.revision===revision)status.textContent='Saved run reopened.';
         }catch(e){if(ui.revision===revision)status.textContent=e instanceof SyntaxError?'This run file is not valid JSON.':e.message;}
       });
-      if(id==='clocks' && typeof adapter.resume==='function') controls.append(btn('Resume live clocks',()=>{adapter.resume();status.textContent='Showing live clocks.';}));
     }
     const slot=panel.querySelector('[data-garden-run-slot]');
     // Keep provenance and sharing outside the main white tool card.
@@ -231,6 +284,14 @@
     for(const panel of panelState.values())clearRecovery(panel);
     if(!token)return;
     const ui=panelState.get(id);
+    if(id==='clocks') {
+      try {
+        const run=validate(await decode(token),'clocks');
+        const archived=archiveUrl(id,run.toolVersion,token,new URL('./',location.href));
+        if(archived&&version===linkGeneration)location.replace(archived);
+      } catch { /* Clocks no longer supports making new snapshots. */ }
+      return;
+    }
     if(!ui)return;
     ui.details.open=true;ui.status.textContent='Opening shared run…';
     try{
@@ -242,7 +303,7 @@
   function start(){
     for(const id of Object.keys(CATALOG)) {
       const solo=standalone(),panel=solo?(id===solo?document.body:null):document.getElementById(id);
-      if(panel)mount(id,panel);
+      if(panel&&id!=='clocks')mount(id,panel);
     }
     window.addEventListener('hashchange',openUrl);
     openUrl();

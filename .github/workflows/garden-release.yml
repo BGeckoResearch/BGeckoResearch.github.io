@@ -1,0 +1,28 @@
+name: Garden release checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  archive-and-regression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Protect published archive files
+        env:
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PUSH_BASE: ${{ github.event.before }}
+        run: node tests/check-archives.js "${PR_BASE:-$PUSH_BASE}" "$GITHUB_SHA"
+      - name: Run reproducibility regression tests
+        run: node --test tests/*.test.js

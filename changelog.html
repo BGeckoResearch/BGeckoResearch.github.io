@@ -16,11 +16,29 @@ body{background:#eaf6fe;color:#182f45} main{max-width:50rem;margin:2rem auto;pad
 <h1>Changelog and version archive</h1>
 <p>Versioned pages preserve the tool code used for a run. Shared run inputs stay in the link or in a run file you hold.</p>
 <article>
+<h2>Version 1.1.0 · Larger inputs and clearer citations</h2>
+<ul>
+<li>Citations now include the release year and support a DOI when assigned. Repository metadata supports citation and DOI registration.</li>
+<li>Report a problem from a tool or use the footer email. The draft includes the tool and version, and a run link when short enough.</li>
+<li>Markov Chains accepts up to 100 states (previously 15), still with up to 250 steps. Transition powers now use a more efficient implementation of the same worst-start calculation.</li>
+<li>AI Calibration accepts up to 200,000 rows (previously 10,000), including local CSV files up to 12 MiB. The seeded 500-resample paired bootstrap is unchanged. Heavy runs use background processing. Save large runs as run files instead of links.</li>
+<li>Experiment Design centers three or more coded levels at evenly spaced values from -1 to 1. Two-level and fractional designs are unchanged. Carried settings are flagged and can be cleared; wide tables indicate when more columns can be scrolled into view.</li>
+<li>Other Utilities groups Orbit Lab, OEIS, and World Clocks away from research tools. World Clocks no longer makes citations or share links; prior snapshot links open in the archive.</li>
+<li>Circuit Studio voltage-source labels clear their symbols. The Next step bar now says “Read the method.”</li>
+<li>Release checks protect existing archives and test fractional designs and run links.</li>
+</ul>
+<p>Calculation methods are unchanged except for DOE coding for factors with three or more levels.</p>
+<ul>
+<li><a href="garden-v1.1.0.html">Garden tools, version 1.1.0</a></li>
+<li><a href="orbit-lab-v1.1.0.html">Orbit Lab, version 1.1.0</a></li>
+</ul>
+</article>
+<article>
 <h2>December 7, 2026 (UTC) · Reproducibility update</h2>
 <ul>
 <li>New citations and share links point to the archived tool version. Existing links on the main site still work and, when needed, redirect to the matching archive.</li>
 <li>For an older run file, use the matching archive and reopen the file there. If a version is not archived, you can explicitly try the current version after a warning that the results may differ.</li>
-<li>No calculation changes. The tools remain at version 1.0.0.</li>
+<li>No calculations changed in that update.</li>
 </ul>
 </article>
 <article>
@@ -32,6 +50,7 @@ body{background:#eaf6fe;color:#182f45} main{max-width:50rem;margin:2rem auto;pad
 </ul>
 <p>Versioned exports, copyable citations, and shareable runs were introduced in this release. The archive pins code, not live external data. For example, an OEIS link reruns the saved query, but results can change if OEIS changes. Archive pages do not record likes.</p>
 </article>
+<footer><p>Report an error or suggest an improvement: <a href="mailto:research@bgecko.org">research@bgecko.org</a></p></footer>
 </main>
 </body>
 </html>

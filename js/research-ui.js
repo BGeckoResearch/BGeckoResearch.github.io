@@ -62,9 +62,53 @@
   const adapters=window.GardenRunAdapters??(window.GardenRunAdapters={});
   const lifNames=['rest','reset','thr','tau','res','current','ref','duration'];
   const numeric=Number.isFinite, string=s=>typeof s==='string';
+  function background(name,args,signal){
+    if(typeof Worker!=='function')return core.cooperative(name,args,signal);
+    return new Promise((resolve,reject)=>{
+      let url,worker;
+      try{
+        url=URL.createObjectURL(new Blob([core.workerSource()],{type:'text/javascript'}));
+        worker=new Worker(url);
+      }catch{
+        if(url)URL.revokeObjectURL(url);
+        core.cooperative(name,args,signal).then(resolve,reject);
+        return;
+      }
+      function cleanup(){
+        worker.terminate();URL.revokeObjectURL(url);
+        signal.removeEventListener('abort',abort);
+      }
+      function abort(){cleanup();reject(new DOMException('Run cancelled.','AbortError'));}
+      signal.addEventListener('abort',abort,{once:true});
+      worker.onmessage=({data:{result,error}})=>{
+        cleanup();if(error)reject(Error(error));else resolve(result);
+      };
+      worker.onerror=e=>{
+        // Some environments disallow Blob Workers; yield between small chunks instead.
+        e.preventDefault();cleanup();core.cooperative(name,args,signal).then(resolve,reject);
+      };
+      worker.postMessage({name,args});
+    });
+  }
   function bind(key, fields, calculate, draw, exports){
     const form=$(key+'-form'), output=$(key+'-results'), status=$(key+'-status');
-    let last=null;
+    let last=null, pending=null, revision=0, heldCsv=null;
+    const csvInput=key==='calibration'?$('calibration-input'):null;
+    const csvNote=csvInput?node('p',undefined,'span-all research-note'):null;
+    if(csvInput){
+      // Loaded CSVs can satisfy this field without laying out 200,000 editor rows.
+      csvInput.required=false;
+      csvNote.id='calibration-source-note';csvNote.hidden=true;
+      csvInput.setAttribute('aria-describedby',csvNote.id);
+      csvInput.parentElement.insertAdjacentElement('afterend',csvNote);
+    }
+    function showCsv(csv,source){
+      const large=csv.length>512*1024;
+      heldCsv=large?csv:null;
+      csvInput.value=large?'':csv;
+      csvNote.hidden=!large;
+      csvNote.textContent=large?source+' is loaded in this browser. Enter replacement CSV here to switch to the text box.':'';
+    }
     function normalize(raw){
       if(!raw||typeof raw!=='object'||Array.isArray(raw))throw Error('Invalid shared inputs.');
       return Object.fromEntries(fields.map(([name,,valid])=>{
@@ -74,33 +118,76 @@
     }
     function execute(raw, restore=false){
       const inputs=normalize(raw);
-      const result=calculate(inputs);
-      const fragment=document.createDocumentFragment();
-      draw(fragment,result,inputs);
-      if(restore)for(const [name,id] of fields)$(id).value=inputs[name];
-      output.replaceChildren(fragment);
-      last=inputs;
-      for(const id of exports)document.querySelector('[data-export="'+id+'"]').disabled=!data.has(id);
-      status.textContent='Results updated.';
+      const rev=++revision;
+      pending?.abort();
+      const controller=new AbortController();
+      pending=controller;
+      function done(result){
+        if(rev!==revision)throw new DOMException('Run cancelled.','AbortError');
+        const fragment=document.createDocumentFragment();
+        draw(fragment,result,inputs);
+        if(restore)for(const [name,id] of fields){
+          if(csvInput&&name==='input')showCsv(inputs[name],'The saved run data');
+          else $(id).value=inputs[name];
+        }
+        output.replaceChildren(fragment);
+        last=key==='calibration'?{...inputs,input:result.runInput}:inputs;
+        for(const id of exports)document.querySelector('[data-export="'+id+'"]').disabled=!data.has(id);
+        status.textContent='Results updated.';
+        pending=null;
+      }
+      const result=calculate(inputs,controller.signal);
+      if(result?.then){
+        status.textContent=key==='markov'?'Analyzing the chain. Large matrices can take a moment.':'Evaluating predictions. Large CSV files and paired bootstrap runs can take a moment.';
+        return result.then(done).catch(e=>{
+          if(rev===revision){pending=null;status.textContent=e.message;}
+          throw e;
+        });
+      }
+      done(result);
     }
     adapters[key]={capture:()=>last?{...last}:null,restore:raw=>execute(raw,true)};
-    form.addEventListener('input',()=>{
+    function changed(){
+      revision++; pending?.abort(); pending=null;
       // A result must not be mistaken for the newly edited parameters.
-      if(output.hasChildNodes())status.textContent='Inputs changed. Run again to update the results.';
+      status.textContent=output.hasChildNodes()?'Inputs changed. Run again to update the results.':'';
       for(const id of exports){data.delete(id);document.querySelector('[data-export="'+id+'"]').disabled=true;}
+    }
+    form.addEventListener('input',event=>{
+      if(event.target.type==='file')return;
+      if(event.target===csvInput){heldCsv=null;csvNote.hidden=true;csvNote.textContent='';}
+      changed();
     });
-    form.addEventListener('submit',event=>{
+    form.addEventListener('submit',async event=>{
       event.preventDefault();
       try{
-        execute(Object.fromEntries(fields.map(([name,id,valid])=>[name,valid===numeric?Number($(id).value):$(id).value])));
-      }catch(e){status.textContent=e.message;}
+        await execute(Object.fromEntries(fields.map(([name,id,valid])=>[name,valid===numeric?Number($(id).value):key==='calibration'&&name==='input'?(heldCsv??$(id).value):$(id).value])));
+      }catch(e){if(e.name!=='AbortError')status.textContent=e.message;}
     });
+    if(key==='calibration'){
+      const chooser=$('calibration-file');
+      chooser?.addEventListener('change',async ()=>{
+        const file=chooser.files?.[0];chooser.value='';if(!file)return;
+        const rev=++revision;
+        pending?.abort();pending=null;
+        try{
+          if(file.size>core.limits.calibrationChars)throw Error('Use a CSV file no larger than 12 MiB.');
+          status.textContent='Reading CSV locally…';
+          const csv=await file.text();
+          if(rev!==revision)return;
+          if(!csv.trim())throw Error('This CSV file is empty.');
+          showCsv(csv,'The selected CSV');
+          changed();
+          status.textContent='CSV loaded. Select Evaluate predictions to run it.';
+        }catch(e){if(rev===revision)status.textContent=e.message;}
+      });
+    }
   }
   for(const button of document.querySelectorAll('[data-export]')) button.addEventListener('click',()=>{
     const item=data.get(button.dataset.export);
     if(!item)return;
     const tool=button.dataset.export==='sweep'?'spiking':button.dataset.export;
-    const meta=window.GardenProvenance?.meta(tool)??{toolVersion:'1.0.0',citationUrl:'https://bgeckoresearch.github.io/#'+tool};
+    const meta=window.GardenProvenance?.meta(tool)??{toolVersion:'1.1.0',citationUrl:'https://bgeckoresearch.github.io/garden-v1.1.0.html#'+tool};
     const csvCell=x=>{const s=x==null?'':String(x);return /[,"\r\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;};
     const line=values=>values.map(csvCell).join(',');
     const provenance=[meta.toolVersion,meta.citationUrl];
@@ -110,22 +197,26 @@
     setTimeout(()=>URL.revokeObjectURL(url),30000);
   });
   bind('markov',[['matrix','markov-matrix',string],['initial','markov-initial',string],['steps','markov-steps',numeric]],
-    ({matrix,initial,steps})=>core.analyzeMarkov(matrix,initial,steps),(out,r,{steps})=>{
+    ({matrix,initial,steps},signal)=>background('markov',[matrix,initial,steps],signal),(out,r,{steps})=>{
     let summary=r.pi?'Unique stationary distribution.':'Stationary distributions are convex combinations of the closed-class distributions below.';
     if(r.pi) summary+=' Worst-start TV ≤ 0.25: '+(r.mixing===null?'not reached by step '+steps+'.':'first reached at step '+r.mixing+'.');
+    if(r.pi){
+      const start=r.rows.at(-1);
+      summary+=' At step '+steps+', the worst starting state is '+start.worstState+' (lowest state number in a numerical tie).';
+    }
     if(r.detailed!==null)summary+=' Maximum detailed-balance residual: '+format(r.detailed)+'.';
     out.append(node('p',summary,'research-note'));
     out.append(table(['States','Class type','Period','Stationary vector','TV residual'],r.classes.map(c=>[
-      c.members.map(i=>i+1).join(', '),c.closed?'Closed':'Transient',c.period||'—',c.pi?c.pi.map(format).join(', '):'—',c.residual]),'Communicating classes'));
+      c.members.map(i=>i+1).join(', '),c.closed?'Closed':'Transient',c.period||'N/A',c.pi?c.pi.map(format).join(', '):'N/A',c.residual]),'Communicating classes'));
     if(r.pi)out.append(plot('Distance to stationarity','Step','Total variation',[0,steps,0,1],[
       {label:'Your starting distribution',points:r.rows.map(x=>[x.t,x.tv]),color:colors[1],width:3},
       {label:'Worst starting state',points:r.rows.map(x=>[x.t,x.worst]),color:colors[0],width:4,dash:'8 6'}]));
     const final=r.rows.at(-1).dist;
     out.append(table(['State',...final.map((_,i)=>i+1)], [['Final probability',...final]], 'Distribution at step '+steps));
-    data.set('markov',{file:'bgecko-markov-trajectory.csv',header:['step',...final.map((_,i)=>'state_'+(i+1)),'tv_to_stationary','worst_start_tv'],rows:r.rows.map(x=>[x.t,...x.dist,x.tv,x.worst])});
+    data.set('markov',{file:'bgecko-markov-trajectory.csv',header:['step',...final.map((_,i)=>'state_'+(i+1)),'tv_to_stationary','worst_start_tv','worst_start_state'],rows:r.rows.map(x=>[x.t,...x.dist,x.tv,x.worst,x.worstState])});
   },['markov']);
   bind('calibration',[['input','calibration-input',string],['bins','calibration-bins',numeric],['seed','calibration-seed',numeric]],
-    ({input,bins,seed})=>core.calibration(input,bins,seed),(out,r)=>{
+    ({input,bins,seed},signal)=>background('calibration',[input,bins,seed],signal),(out,r)=>{
     const models=[['A',r.A],...(r.B?[['B',r.B]]:[])];
     out.append(table(['Model','Rows','Brier','Log loss','Binned error'],models.map(([name,m])=>[name,r.n,m.brier,m.losses,m.ece]),'Scores (lower is better)'));
     if(r.B)out.append(node('p','Paired Brier difference (B minus A): '+format(r.delta)+'. 95% percentile bootstrap interval: ['+r.ci.map(format).join(', ')+'].','research-note'));

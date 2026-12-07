@@ -1,9 +1,9 @@
 /* BGecko Garden research workbenches: numerical routines with no DOM dependencies. */
-(() => {
+(function initResearch(root){
   'use strict';
+  const limits = Object.freeze({states:100,matrixChars:1500000,initialChars:10000,steps:250,calibrationRows:200000,calibrationChars:12*1024*1024});
   const sum = x => x.reduce((a, b) => a + b, 0);
   const mean = x => sum(x) / x.length;
-  const tv = (a,b) => 0.5*sum(a.map((x,i) => Math.abs(x-b[i])));
   function numeric(s) {
     if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(s.trim()) || !Number.isFinite(Number(s))) throw Error('Use finite decimal numbers without empty entries.');
     return Number(s);
@@ -18,7 +18,25 @@
     if (x.some(v => v < 0 || v > 1) || Math.abs(z-1)>1e-8) throw Error('Every probability row must sum to 1, with entries between 0 and 1.');
     return x.map(p => p/z);
   }
-  const step = (p, P) => P[0].map((_,j) => sum(p.map((x,i) => x*P[i][j])));
+  function step(p, P) {
+    const next=new Float64Array(P.length);
+    // Skip zeros. Contributions to each destination still sum in source-state order.
+    for(let i=0;i<P.length;i++)if(p[i]!==0){
+      const {indices,weights}=P[i];
+      for(let k=0;k<indices.length;k++)next[indices[k]]+=p[i]*weights[k];
+    }
+    return next;
+  }
+  const graphMatrix = P => P.map(row=>{
+    const indices=[],weights=[];
+    for(let j=0;j<row.length;j++)if(row[j]!==0){indices.push(j);weights.push(row[j]);}
+    return {indices:Uint16Array.from(indices),weights:Float64Array.from(weights)};
+  });
+  const tvRows = (a,b) => {
+    let d=0;
+    for(let i=0;i<a.length;i++)d+=Math.abs(a[i]-b[i]);
+    return 0.5*d;
+  };
   const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
   function solve(A,b) {
     const m=A.map((r,i)=>[...r,b[i]]), n=b.length;
@@ -34,17 +52,18 @@
     }
     return m.map(r=>r[n]);
   }
-  function analyzeMarkov(matrix, initial, steps) {
-    if(matrix.length>8000 || initial.length>1000) throw Error('Input is too long.');
+  function* markovJob(matrix, initial, steps) {
+    if(matrix.length>limits.matrixChars || initial.length>limits.initialChars) throw Error('Input is too long.');
     const lines=matrix.trim().split(/\n|;/).filter(x=>x.trim()), n=lines.length;
-    if(n<2||n>15) throw Error('Enter a square matrix with 2 to 15 states.');
+    if(n<2||n>limits.states) throw Error('Enter a square matrix with 2 to '+limits.states+' states.');
     const P=lines.map(vec);
     if(P.some(r=>r.length!==n)) throw Error('The transition matrix must be square.');
     P.forEach((r,i)=>{P[i]=probability(r);});
     const p0=initial.trim()?probability(vec(initial)):P.map((_,i)=>i===0?1:0);
     if(p0.length!==n) throw Error('The starting distribution needs one entry per state.');
-    if(!Number.isInteger(steps)||steps<1||steps>250) throw Error('Use 1 to 250 steps.');
-    const edge=P.map(r=>r.flatMap((x,j)=>x>0?[j]:[]));
+    if(!Number.isInteger(steps)||steps<1||steps>limits.steps) throw Error('Use 1 to '+limits.steps+' steps.');
+    const weighted=graphMatrix(P), edge=weighted.map(r=>r.indices);
+    yield;
     const reached=edge.map((_,start)=>{
       const visited=new Set([start]), work=[start];
       for(let k=0;k<work.length;k++) for(const j of edge[work[k]]) if(!visited.has(j)){visited.add(j);work.push(j);}
@@ -67,7 +86,7 @@
         if(raw.some(v=>v< -1e-8)) throw Error('Stationary solve was unstable.');
         const nn=raw.map(v=>Math.max(0,v)); const z=sum(nn);
         pi=Array(n).fill(0); members.forEach((v,k)=>pi[v]=nn[k]/z);
-        residual=tv(pi,step(pi,P));
+        residual=tvRows(pi,step(pi,weighted));
         if(residual>1e-8) throw Error('Stationary residual exceeds numerical tolerance.');
       }
       classes.push({members,closed,period,pi,residual});
@@ -76,57 +95,78 @@
     const pi=closed.length===1?closed[0].pi:null;
     let detailed=null;
     if(pi && classes.length===1) detailed=Math.max(...P.flatMap((r,i)=>r.map((p,j)=>Math.abs(pi[i]*p-pi[j]*P[j][i]))));
-    let dist=p0, power=P.map((_,i)=>P.map((_,j)=>i===j?1:0));
+    let dist=p0, power=pi?P.map((_,i)=>P.map((_,j)=>i===j?1:0)):null;
     const rows=[];
     for(let t=0;t<=steps;t++){
-      rows.push({t,dist, tv:pi?tv(dist,pi):null, worst:pi?Math.max(...power.map(r=>tv(r,pi))):null});
-      if(t<steps){dist=step(dist,P);if(pi) power=power.map(r=>step(r,P));}
+      let worst=null,worstState=null;
+      if(pi) for(let i=0;i<n;i++){
+        const d=tvRows(power[i],pi);
+        if(worst===null||d>worst){worst=d;worstState=i+1;}
+      }
+      rows.push({t,dist:Array.from(dist),tv:pi?tvRows(dist,pi):null,worst,worstState});
+      if(t<steps){dist=step(dist,weighted);if(pi)power=power.map(r=>step(r,weighted));}
+      if((t&3)===3)yield;
     }
     return {classes,closed,pi,rows,detailed,mixing:pi?rows.find(r=>r.worst<=.25)?.t??null:null};
   }
 
-  function calibration(data, bins, seed) {
-    if(data.length>550000) throw Error('Input is too long.');
+  function* calibrationJob(data, bins, seed) {
+    if(data.length>limits.calibrationChars) throw Error('Input is too long.');
     if(!Number.isInteger(bins)||bins<2||bins>25) throw Error('Use 2 to 25 bins.');
     if(!Number.isInteger(seed)||seed<0||seed>4294967295) throw Error('Seed must be a 32-bit unsigned integer.');
     let rows=data.trim().split(/\r?\n/).filter(x=>x.trim());
     if(/^prob_a\s*,\s*label(?:\s*,\s*prob_b)?\s*$/i.test(rows[0]?.trim()??'')) rows=rows.slice(1);
-    if(rows.length<2||rows.length>10000) throw Error('Provide 2 to 10,000 rows.');
-    const pairs=rows.map((r,i)=>{
+    if(rows.length<2||rows.length>limits.calibrationRows) throw Error('Provide 2 to '+limits.calibrationRows.toLocaleString('en-US')+' rows.');
+    const pairs=[];
+    for(let i=0;i<rows.length;i++){
+      const r=rows[i];
       let v;
       try{v=vec(r);}catch{throw Error('Invalid number in data row '+(i+1)+'.');}
       if(![2,3].includes(v.length)||![0,1].includes(v[1])||v.some(x=>x<0||x>1)) throw Error('Row '+(i+1)+' must use probabilities in [0, 1] and a 0 or 1 label.');
-      return v;
-    });
+      pairs.push(v);
+      if((i&2047)===2047)yield;
+    }
     const paired=pairs[0].length===3;
     if(pairs.some(r=>r.length!==(paired?3:2))) throw Error('Use the same number of columns on every row.');
-    function assess(column){
+    function* assess(column){
       const items=Array.from({length:bins},(_,i)=>({lo:i/bins,hi:(i+1)/bins,n:0,p:0,y:0}));
       const brier=[], losses=[];
-      for(const r of pairs){
-        const p=r[column], y=r[1], b=items[Math.min(bins-1,Math.floor(p*bins))];
+      for(let i=0;i<pairs.length;i++){
+        const r=pairs[i], p=r[column], y=r[1], b=items[Math.min(bins-1,Math.floor(p*bins))];
         b.n++;b.p+=p;b.y+=y;
         brier.push((p-y)**2);
         losses.push(y?-Math.log(p):-Math.log1p(-p));
+        if((i&2047)===2047)yield;
       }
       const valid=items.filter(b=>b.n).map(b=>({...b,p:b.p/b.n,y:b.y/b.n}));
       return {valid, brier:mean(brier), losses:mean(losses), ece:sum(valid.map(b=>b.n*Math.abs(b.p-b.y)))/pairs.length, individual:brier};
     }
-    const A=assess(0), B=paired?assess(2):null;
+    const A=yield* assess(0), B=paired?(yield* assess(2)):null;
     let delta=null, ci=null;
     if(B){
-      const diff=B.individual.map((x,i)=>x-A.individual[i]);
+      const diff=Float64Array.from(B.individual,(x,i)=>x-A.individual[i]);
       delta=mean(diff);
       let state=seed>>>0;
-      const boot=Array.from({length:500},()=>{
+      const boot=new Float64Array(500);
+      for(let b=0;b<boot.length;b++){
         let acc=0; for(let i=0;i<diff.length;i++){
           state=(Math.imul(1664525,state)+1013904223)>>>0;
           acc+=diff[Math.floor((state/4294967296)*diff.length)];
-        } return acc/diff.length;
-      }).sort((a,b)=>a-b);
+        }
+        boot[b]=acc/diff.length;
+        if((b&3)===3)yield;
+      }
+      boot.sort();
       ci=[boot[12],boot[487]];
     }
-    return {n:pairs.length,A,B,delta,ci};
+    delete A.individual;
+    if(B)delete B.individual;
+    // Avoid JSON escaping inflating oversized raw whitespace. Decimal strings
+    // round-trip to the same IEEE-754 inputs, including signed zero.
+    const serialize=x=>Object.is(x,-0)?'-0':String(x);
+    const runInput=data.length>1024*1024
+      ? pairs.map(row=>row.map(serialize).join(',')).join('\n') : data;
+    return {n:pairs.length,A,B,delta,ci,runInput};
   }
 
   function lif(o) {
@@ -158,7 +198,30 @@
     });
     return {vInf,rheobase,first,rate:1000/period,spikes,trace,sweep};
   }
-  const api={analyzeMarkov,calibration,lif};
-  if(typeof module!=='undefined'&&module.exports) module.exports=api;
-  else window.GardenResearch=api;
-})();
+  const jobs={markov:markovJob,calibration:calibrationJob};
+  function complete(job){
+    for(let s=job.next();;s=job.next())if(s.done)return s.value;
+  }
+  async function cooperative(name,args,signal){
+    const job=jobs[name](...args);
+    for(;;){
+      await new Promise(resolve=>setTimeout(resolve,0));
+      if(signal?.aborted)throw new DOMException('Run cancelled.','AbortError');
+      const budget=Date.now()+8;
+      do{
+        const next=job.next();if(next.done)return next.value;
+      }while(Date.now()<budget);
+    }
+  }
+  // The worker source contains the same numerical implementation as the fallback,
+  // and uses no relative imports so archived file: and data-script pages work too.
+  function workerSource(){
+    return '('+initResearch.toString()+')(self); self.onmessage = ({data:{name,args}}) => {'+
+      'try { self.postMessage({result:self.GardenResearch.workerCalculate(name,args)}); }'+
+      'catch (e) { self.postMessage({error:e.message}); }};';
+  }
+  const api={limits,cooperative,workerSource,workerCalculate:(name,args)=>complete(jobs[name](...args)),
+    analyzeMarkov:(...args)=>complete(markovJob(...args)),calibration:(...args)=>complete(calibrationJob(...args)),lif};
+  if(typeof module!=='undefined'&&module.exports)module.exports=api;
+  else root.GardenResearch=api;
+})(globalThis);

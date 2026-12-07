@@ -128,7 +128,7 @@ button,input,select,textarea{font:inherit;color:inherit}button,select,input[type
   </section>
   <div data-garden-run-slot></div>
 </main>
-<footer><div class="wrap">BGecko Garden · Computes orbits in your browser</div></footer>
+<footer><div class="wrap">BGecko Garden · Computes orbits in your browser<p>Report an error or suggest an improvement: <a href="mailto:research@bgecko.org">research@bgecko.org</a></p></div></footer>
 <template id="third-party-licenses"><pre>assets/alegreya-OFL.txt
 Copyright 2011 The Alegreya Project Authors (https://github.com/huertatipografica/Alegreya)
 
@@ -917,10 +917,10 @@ SOFTWARE.
     return true;
   }
   (window.GardenRunAdapters??={}).space={capture:shareState,restore:restoreShare};
-  const fallbackCitationUrl='https://bgeckoresearch.github.io/orbit-lab.html';
+  const fallbackCitationUrl='https://bgeckoresearch.github.io/orbit-lab-v1.1.0.html';
   const metadata=()=>{
     const common=window.GardenProvenance?.meta('space');
-    const toolVersion=common?.toolVersion||'1.0.0',citationUrl=common?.citationUrl||fallbackCitationUrl;
+    const toolVersion=common?.toolVersion||'1.1.0',citationUrl=common?.citationUrl||fallbackCitationUrl;
     return {toolVersion,citationUrl,citation:common?.citation||'BGecko Research. Orbit Lab (v'+toolVersion+'). BGecko Garden. '+citationUrl};
   };
   const csvCell=s=>'"'+String(s).replaceAll('"','""')+'"';
@@ -948,6 +948,6 @@ SOFTWARE.
 })();
 
 </script>
-<script src="garden-run.js?v=archive1" defer></script>
+<script src="garden-run.js?v=110" defer></script>
 </body>
 </html>

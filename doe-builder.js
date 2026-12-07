@@ -111,6 +111,11 @@
     const rows=designRows(plan.counts,info);
     return plan.shuffle ? shuffleRows(rows,plan.seed) : rows;
   }
+  // Map level indices symmetrically to [-1, 1]; trim floating-point display noise.
+  function codedLevel(level, count) {
+    return Number(((2*level-(count-1))/(count-1)).toPrecision(12));
+  }
+
   // Quoted text cells use spreadsheet-safe escaping for possible formulas.
   function csvCell(v,text=false) {
     const s=String(v);
@@ -120,7 +125,7 @@
 
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = {fractionalInfo, aliases, word, popcount, designRows, levelsFor,
-      shuffleRows, validatePlan, matrixFor, csvCell};
+      shuffleRows, validatePlan, matrixFor, codedLevel, csvCell};
   }
   if (typeof document === 'undefined') return;
   const el = id => document.getElementById(id);
@@ -132,6 +137,7 @@
   const meta = el('doe-meta');
   const names = () => factorsInput.value.split(',').map(x => x.trim());
   const saved = new Map();
+  const settingOrigin = new Map();
   const html = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
   const n = (tag, value) => { const node=document.createElement(tag); if(value!==undefined) node.textContent=value; return node; };
   if (!form) return;
@@ -150,9 +156,39 @@
   seedLabel.append(seedInput);
   shuffle.closest('label').after(seedLabel);
   const updateSeed=()=>{ seedInput.disabled=!shuffle.checked; };
-  shuffle.addEventListener('change',updateSeed);
+  const designKey=()=>JSON.stringify([
+    names(), levelsInput.value.trim() ? levelsInput.value.split(',').map(v=>v.trim()) : names().map(()=> '2'),
+    el('doe-type').value, shuffle.checked, shuffle.checked ? seedInput.value : null
+  ]);
+  const notice=n('div');
+  notice.className='doe-carryover';
+  notice.hidden=true;
+  const noticeText=n('span');
+  noticeText.setAttribute('role','status');
+  const clear=n('button','Clear all settings');
+  clear.type='button';
+  notice.append(noticeText,clear);
+  el('doe-settings').before(notice);
+  function updateNotice() {
+    const key=designKey();
+    const carried=[...new Set(names())].filter(name=>saved.get(name)?.trim() && settingOrigin.get(name)!==key);
+    notice.hidden=!carried.length;
+    noticeText.textContent=carried.length ? 'Actual settings carried over for: '+carried.join(', ')+'. Review them before generating.' : '';
+  }
+  clear.addEventListener('click',()=>{
+    saved.clear();
+    settingOrigin.clear();
+    el('doe-settings').open=true;
+    showFields();
+    updateNotice();
+    el('doe-settings').querySelector('summary').focus();
+  });
+  shuffle.addEventListener('change',()=>{ updateSeed(); updateNotice(); });
+  [factorsInput, levelsInput, seedInput].forEach(input=>input.addEventListener('input',updateNotice));
+  el('doe-type').addEventListener('change',updateNotice);
   updateSeed();
   let lastRun=null;
+  let stopScrollWatch=()=>{};
 
   function showFields() {
     const fs = names().filter(Boolean);
@@ -172,7 +208,11 @@
     }));
   }
   fields.addEventListener('input', e => {
-    if (e.target.dataset.factor) saved.set(e.target.dataset.factor,e.target.value);
+    const factor=e.target.dataset.factor;
+    if (!factor) return;
+    saved.set(factor,e.target.value);
+    settingOrigin.set(factor,designKey());
+    updateNotice();
   });
   factorsInput.addEventListener('change',showFields);
   el('doe-settings').addEventListener('toggle', () => { if (el('doe-settings').open) showFields(); });
@@ -184,11 +224,16 @@
     el('doe-type').value='frac-1-2';
     seedInput.value='2026';
     saved.clear();
+    settingOrigin.clear();
     for (const [name, value] of Object.entries({
       Temperature:'20 °C, 40 °C', Pressure:'1 bar, 2 bar', Speed:'100 rpm, 200 rpm',
       Feed:'2 mm/s, 4 mm/s', Dwell:'5 s, 10 s'
-    })) saved.set(name,value);
+    })) {
+      saved.set(name,value);
+      settingOrigin.set(name,designKey());
+    }
     showFields();
+    updateNotice();
     el('doe-settings').open=true;
   };
 
@@ -242,8 +287,8 @@
 
   function saveMatrix(headers,body,plan) {
     const prov=window.GardenProvenance?.meta('experiments');
-    const version=prov?.toolVersion || '1.0.0';
-    const cite=prov?.citationUrl || 'https://bgeckoresearch.github.io/#experiments';
+    const version=prov?.toolVersion || '1.1.0';
+    const cite=prov?.citationUrl || 'https://bgeckoresearch.github.io/garden-v1.1.0.html#experiments';
     const extra=['tool_version','tool_url','shuffle_seed'];
     const lines=[
       [...headers,...extra].map(v=>csvCell(v,true)).join(','),
@@ -264,12 +309,32 @@
     setTimeout(()=>URL.revokeObjectURL(url),30000);
   }
 
+  function watchScroll(frame, wrap, hint) {
+    const sync=()=>{
+      const remaining=wrap.scrollWidth-wrap.clientWidth;
+      hint.hidden=remaining<=1;
+      frame.classList.toggle('has-more-columns', remaining-wrap.scrollLeft>1);
+    };
+    wrap.addEventListener('scroll',sync,{passive:true});
+    window.addEventListener('resize',sync);
+    const observer=typeof ResizeObserver==='function' ? new ResizeObserver(sync) : null;
+    observer?.observe(wrap);
+    observer?.observe(wrap.querySelector('table'));
+    sync();
+    return ()=>{
+      observer?.disconnect();
+      window.removeEventListener('resize',sync);
+      wrap.removeEventListener('scroll',sync);
+    };
+  }
+
   function renderPlan(plan,info) {
+    stopScrollWatch();
     const {factors,counts,seed,shuffle,actual}=plan;
     const rows=matrixFor(plan,info);
     const actualColumns=factors.map((_,i)=>i).filter(i=>actual[i]!==null);
     const headers=['Run',...factors.map(f=>f+' (coded)'),...actualColumns.map(i=>factors[i]+' (actual)')];
-    const body=rows.map((row,i)=>[i+1,...row.map((level,j)=>counts[j]===2 ? 2*level-1 : level),
+    const body=rows.map((row,i)=>[i+1,...row.map((level,j)=>codedLevel(level,counts[j])),
       ...actualColumns.map(j=>actual[j][row[j]])]);
     meta.textContent=(info
       ? rows.length+' runs of '+(2**factors.length)+' (Fraction 1/'+(2**info.p)+', Resolution '+info.resolution+').'
@@ -283,12 +348,22 @@
     download.addEventListener('click',()=>saveMatrix(headers,body,plan));
     results.replaceChildren(download);
     if (info) results.append(aliasBox(info,factors));
-    results.append(wrap);
+    const method=n('p','Coding method: Levels are evenly spaced from −1 to 1. Two levels use −1 and 1; three levels use −1, 0, and 1.');
+    method.className='doe-coding-method';
+    const hint=n('p','Scroll for more columns →');
+    hint.id='doe-scroll-hint';
+    hint.hidden=true;
+    const frame=n('div');
+    frame.className='doe-scroll-frame';
+    frame.append(wrap);
+    results.append(method,hint,frame);
+    stopScrollWatch=watchScroll(frame,wrap,hint);
     lastRun=structuredClone(plan);
   }
 
   // Called by the existing form submit handler.
   window.buildDOE = () => {
+    stopScrollWatch();
     results.replaceChildren();
     meta.textContent='';
     lastRun=null;
@@ -310,7 +385,13 @@
       seedInput.value=String(plan.seed);
       updateSeed();
       saved.clear();
-      plan.actual.forEach((values,i)=>{ if(values!==null) saved.set(plan.factors[i],values.join(', ')); });
+      settingOrigin.clear();
+      plan.actual.forEach((values,i)=>{
+        if(values===null) return;
+        saved.set(plan.factors[i],values.join(', '));
+        settingOrigin.set(plan.factors[i],designKey());
+      });
+      updateNotice();
       el('doe-settings').open=plan.actual.some(v=>v!==null);
       showFields();
       renderPlan(plan,info);

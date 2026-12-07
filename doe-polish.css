@@ -1,0 +1,33 @@
+#doe-config .doe-carryover {
+  width: 100%;
+  padding: .55rem .65rem;
+  border: 1px solid #48a8e8;
+  border-radius: 6px;
+  overflow-wrap: anywhere;
+}
+#doe-config .doe-carryover button {
+  margin-inline-start: .6rem;
+}
+#doe-results .doe-coding-method,
+#doe-scroll-hint {
+  margin: .5rem 0;
+  font-size: .9rem;
+}
+#doe-scroll-hint {
+  font-weight: 650;
+}
+#doe-results .doe-scroll-frame {
+  position: relative;
+}
+#doe-results .doe-scroll-frame.has-more-columns::after {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  width: 2.5rem;
+  background: linear-gradient(to right, transparent, rgb(16 46 68 / .30));
+  content: "";
+  pointer-events: none;
+}
+#doe-results .doe-matrix {
+  max-width: 100%;
+}
