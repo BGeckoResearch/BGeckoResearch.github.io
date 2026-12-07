@@ -46,8 +46,8 @@
     series.forEach((s,i)=>{
       const stroke=s.color??colors[i%3];
       if(s.points.length>1){
-        const poly=use('polyline',{points:s.points.map(([x,y])=>X(x).toFixed(2)+','+Y(y).toFixed(2)).join(' '),fill:'none',stroke,'stroke-width':2});
-        if(s.dash)poly.setAttribute('stroke-dasharray','5 4');
+        const poly=use('polyline',{points:s.points.map(([x,y])=>X(x).toFixed(2)+','+Y(y).toFixed(2)).join(' '),fill:'none',stroke,'stroke-width':s.width??2});
+        if(s.dash)poly.setAttribute('stroke-dasharray',typeof s.dash==='string'?s.dash:'5 4');
       }
       if(s.dots||s.points.length===1)for(const [x,y] of s.points) use('circle',{cx:X(x),cy:Y(y),r:3.4,fill:stroke,stroke:'#fff','stroke-width':1});
     });
@@ -55,7 +55,7 @@
     fig.append(node('figcaption',title),svg);
     const key=node('ul',undefined,'plot-legend');
     series.forEach((s,i)=>{
-      const li=node('li',s.label);li.style.setProperty('--series',s.color??colors[i%3]);key.append(li);
+      const li=node('li',s.label,s.dash?'plot-dashed':undefined);li.style.setProperty('--series',s.color??colors[i%3]);key.append(li);
     });
     fig.append(key);return fig;
   }
@@ -96,7 +96,8 @@
     out.append(table(['States','Class type','Period','Stationary vector','TV residual'],r.classes.map(c=>[
       c.members.map(i=>i+1).join(', '),c.closed?'Closed':'Transient',c.period||'—',c.pi?c.pi.map(format).join(', '):'—',c.residual]),'Communicating classes'));
     if(r.pi)out.append(plot('Distance to stationarity','Step','Total variation',[0,steps,0,1],[
-      {label:'Worst starting state',points:r.rows.map(x=>[x.t,x.worst])},{label:'Your starting distribution',points:r.rows.map(x=>[x.t,x.tv])}]));
+      {label:'Your starting distribution',points:r.rows.map(x=>[x.t,x.tv]),color:colors[1],width:3},
+      {label:'Worst starting state',points:r.rows.map(x=>[x.t,x.worst]),color:colors[0],width:4,dash:'8 6'}]));
     const final=r.rows.at(-1).dist;
     out.append(table(['State',...final.map((_,i)=>i+1)], [['Final probability',...final]], 'Distribution at step '+steps));
     data.set('markov',{file:'bgecko-markov-trajectory.csv',header:['step',...final.map((_,i)=>'state_'+(i+1)),'tv_to_stationary','worst_start_tv'],rows:r.rows.map(x=>[x.t,...x.dist,x.tv,x.worst])});
