@@ -4,7 +4,7 @@
   const links = [...document.querySelectorAll('[data-route]')];
   let prev = '';
   function render() {
-    const hash = location.hash.slice(1);
+    const hash = location.hash.slice(1).split('?',1)[0];
     const target = hash ? document.getElementById(hash) : null;
     const key = (panels.has(hash) && hash) || target?.closest('[data-panel]')?.dataset.panel || 'home';
     for (const [id, panel] of panels) panel.hidden = id !== key;

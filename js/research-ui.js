@@ -59,36 +59,58 @@
     });
     fig.append(key);return fig;
   }
-  function bind(key, run, exports){
-    $(key+'-form').addEventListener('input',()=>{
+  const adapters=window.GardenRunAdapters??(window.GardenRunAdapters={});
+  const lifNames=['rest','reset','thr','tau','res','current','ref','duration'];
+  const numeric=Number.isFinite, string=s=>typeof s==='string';
+  function bind(key, fields, calculate, draw, exports){
+    const form=$(key+'-form'), output=$(key+'-results'), status=$(key+'-status');
+    let last=null;
+    function normalize(raw){
+      if(!raw||typeof raw!=='object'||Array.isArray(raw))throw Error('Invalid shared inputs.');
+      return Object.fromEntries(fields.map(([name,,valid])=>{
+        if(!Object.hasOwn(raw,name)||!valid(raw[name]))throw Error('Invalid shared input: '+name+'.');
+        return [name,raw[name]];
+      }));
+    }
+    function execute(raw, restore=false){
+      const inputs=normalize(raw);
+      const result=calculate(inputs);
+      const fragment=document.createDocumentFragment();
+      draw(fragment,result,inputs);
+      if(restore)for(const [name,id] of fields)$(id).value=inputs[name];
+      output.replaceChildren(fragment);
+      last=inputs;
+      for(const id of exports)document.querySelector('[data-export="'+id+'"]').disabled=!data.has(id);
+      status.textContent='Results updated.';
+    }
+    adapters[key]={capture:()=>last?{...last}:null,restore:raw=>execute(raw,true)};
+    form.addEventListener('input',()=>{
       // A result must not be mistaken for the newly edited parameters.
-      if ($(key+'-results').hasChildNodes()) $(key+'-status').textContent='Inputs changed. Run again to update the results.';
+      if(output.hasChildNodes())status.textContent='Inputs changed. Run again to update the results.';
       for(const id of exports){data.delete(id);document.querySelector('[data-export="'+id+'"]').disabled=true;}
     });
-    $(key+'-form').addEventListener('submit',event=>{
+    form.addEventListener('submit',event=>{
       event.preventDefault();
-      $(key+'-results').replaceChildren();
-      $(key+'-status').textContent='';
-      for(const id of exports){data.delete(id);document.querySelector('[data-export="'+id+'"]').disabled=true;}
       try{
-        run($(key+'-results'));
-        for(const id of exports) document.querySelector('[data-export="'+id+'"]').disabled=!data.has(id);
-        $(key+'-status').textContent='Results updated.';
-      }catch(e){$(key+'-status').textContent=e.message;}
+        execute(Object.fromEntries(fields.map(([name,id,valid])=>[name,valid===numeric?Number($(id).value):$(id).value])));
+      }catch(e){status.textContent=e.message;}
     });
   }
   for(const button of document.querySelectorAll('[data-export]')) button.addEventListener('click',()=>{
     const item=data.get(button.dataset.export);
     if(!item)return;
-    const line=values=>values.map(x=>x==null?'':String(x)).join(',');
-    const blob=new Blob([[item.header,...item.rows].map(line).join('\n')+'\n'],{type:'text/csv;charset=utf-8'});
+    const tool=button.dataset.export==='sweep'?'spiking':button.dataset.export;
+    const meta=window.GardenProvenance?.meta(tool)??{toolVersion:'1.0.0',citationUrl:'https://bgeckoresearch.github.io/#'+tool};
+    const csvCell=x=>{const s=x==null?'':String(x);return /[,"\r\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;};
+    const line=values=>values.map(csvCell).join(',');
+    const provenance=[meta.toolVersion,meta.citationUrl];
+    const blob=new Blob([line([...item.header,'tool_version','tool_citation_url'])+'\n',...item.rows.map(row=>line([...row,...provenance])+'\n')],{type:'text/csv;charset=utf-8'});
     const url=URL.createObjectURL(blob), a=node('a');
     a.href=url; a.download=item.file; document.body.append(a); a.click(); a.remove();
     setTimeout(()=>URL.revokeObjectURL(url),30000);
   });
-  bind('markov', out=>{
-    const steps=Number($('markov-steps').value);
-    const r=core.analyzeMarkov($('markov-matrix').value,$('markov-initial').value,steps);
+  bind('markov',[['matrix','markov-matrix',string],['initial','markov-initial',string],['steps','markov-steps',numeric]],
+    ({matrix,initial,steps})=>core.analyzeMarkov(matrix,initial,steps),(out,r,{steps})=>{
     let summary=r.pi?'Unique stationary distribution.':'Stationary distributions are convex combinations of the closed-class distributions below.';
     if(r.pi) summary+=' Worst-start TV ≤ 0.25: '+(r.mixing===null?'not reached by step '+steps+'.':'first reached at step '+r.mixing+'.');
     if(r.detailed!==null)summary+=' Maximum detailed-balance residual: '+format(r.detailed)+'.';
@@ -102,8 +124,8 @@
     out.append(table(['State',...final.map((_,i)=>i+1)], [['Final probability',...final]], 'Distribution at step '+steps));
     data.set('markov',{file:'bgecko-markov-trajectory.csv',header:['step',...final.map((_,i)=>'state_'+(i+1)),'tv_to_stationary','worst_start_tv'],rows:r.rows.map(x=>[x.t,...x.dist,x.tv,x.worst])});
   },['markov']);
-  bind('calibration', out=>{
-    const r=core.calibration($('calibration-input').value,Number($('calibration-bins').value),Number($('calibration-seed').value));
+  bind('calibration',[['input','calibration-input',string],['bins','calibration-bins',numeric],['seed','calibration-seed',numeric]],
+    ({input,bins,seed})=>core.calibration(input,bins,seed),(out,r)=>{
     const models=[['A',r.A],...(r.B?[['B',r.B]]:[])];
     out.append(table(['Model','Rows','Brier','Log loss','Binned error'],models.map(([name,m])=>[name,r.n,m.brier,m.losses,m.ece]),'Scores (lower is better)'));
     if(r.B)out.append(node('p','Paired Brier difference (B minus A): '+format(r.delta)+'. 95% percentile bootstrap interval: ['+r.ci.map(format).join(', ')+'].','research-note'));
@@ -113,10 +135,8 @@
     out.append(table(['Model','Bin start','Bin end','Count','Mean forecast','Positive fraction'],rows,'Nonempty reliability bins'));
     data.set('calibration',{file:'bgecko-calibration-bins.csv',header:['model','bin_start','bin_end','count','mean_forecast','positive_fraction'],rows});
   },['calibration']);
-  bind('spiking', out=>{
-    const names=['rest','reset','thr','tau','res','current','ref','duration'];
-    const opts=Object.fromEntries(names.map(k=>[k,Number($('lif-'+k).value)]));
-    const r=core.lif(opts);
+  bind('spiking',lifNames.map(k=>[k,'lif-'+k,numeric]),opts=>core.lif(opts),(out,r,opts)=>{
+    const names=lifNames;
     out.append(table(['Rheobase (nA)','Steady rate (Hz)','First spike in window (ms)','Spikes in window','Equilibrium voltage (mV)'],[[r.rheobase,r.rate,r.spikes[0]??'None',r.spikes.length,r.vInf]],'Analytic reference values'));
     const values=[...r.trace.map(x=>x.v),opts.thr], lo=Math.min(...values)-3, hi=Math.max(...values)+3;
     out.append(plot('Membrane voltage and spike times','Time (ms)','Voltage (mV)',[0,opts.duration,lo,hi],[
