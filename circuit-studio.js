@@ -14,21 +14,21 @@ const rect=(x,y,w,h)=>path([[x,y],[x+w,y],[x+w,y+h],[x,y+h]],true);
 const text=(x,y,value,size=15,align='middle',bold=false)=>({kind:'text',x,y,value,size,align,bold});
 const through=[[-40,0],[40,0]];
 const sym={
-  resistor:{name:'Resistor',prefix:'R',value:'10 kΩ',pins:through,draw:[line([-40,0],[-20,0],[-15,-8],[-9,8],[-3,-8],[3,8],[9,-8],[15,8],[20,0],[40,0])]},
-  capacitor:{name:'Capacitor',prefix:'C',value:'100 nF',pins:through,draw:[line([-40,0],[-6,0]),line([-6,-15],[-6,15]),line([6,-15],[6,15]),line([6,0],[40,0])]},
-  inductor:{name:'Inductor',prefix:'L',value:'10 µH',pins:through,draw:[line([-40,0],[-20,0],...Array.from({length:21},(_,i)=>[-20+2*i,-8*Math.abs(Math.sin(Math.PI*i/5))]),[40,0])]},
-  diode:{name:'Diode',prefix:'D',value:'1N4148',pins:through,draw:[line([-40,0],[-12,0]),path([[-12,-13],[-12,13],[12,0]],true),line([12,-13],[12,13]),line([12,0],[40,0])]},
-  led:{name:'LED',prefix:'D',value:'LED',pins:through,draw:[line([-40,0],[-12,0]),path([[-12,-13],[-12,13],[12,0]],true),line([12,-13],[12,13]),line([12,0],[40,0]),line([0,-14],[12,-26],[6,-26]),line([12,-26],[12,-20]),line([10,-12],[22,-24],[16,-24]),line([22,-24],[22,-18])]},
-  memristor:{name:'Memristor',prefix:'M',value:'Device under test',pins:through,draw:[line([-40,0],[-21,0]),rect(-21,-11,42,22),line([21,0],[40,0]),line([-17,5],[-12,5],[-12,-5],[-7,-5],[-7,5],[-2,5],[-2,-5],[3,-5],[3,5],[8,5],[8,-5],[13,-5],[13,5],[17,5])]},
-  source:{name:'Voltage source',prefix:'V',value:'Excitation',pins:[[0,-40],[0,40]],draw:[circ(0,0,20),line([0,-40],[0,-20]),line([0,20],[0,40]),line([-5,-7],[5,-7]),line([0,-12],[0,-2]),line([-5,8],[5,8])]},
-  gnd:{name:'Ground',prefix:'GND',value:'',pins:[[0,-20]],draw:[line([0,-20],[0,0]),line([-13,0],[13,0]),line([-8,5],[8,5]),line([-3,10],[3,10])]},
-  net:{name:'Net label',prefix:'NET',value:'',pins:[[-30,0]],draw:[line([-30,0],[-12,0]),path([[-12,0],[-4,-7],[12,-7],[12,7],[-4,7]],true)]},
-  junction:{name:'Junction',prefix:'J',value:'',pins:[[0,0]],draw:[circ(0,0,4,true)]},
-  opamp:{name:'Op-amp',prefix:'U',value:'Ideal op-amp',pins:[[-50,-20],[-50,20],[50,0],[0,-40],[0,40]],draw:[path([[-25,-35],[-25,35],[35,0]],true),line([-50,-20],[-25,-20]),line([-50,20],[-25,20]),line([35,0],[50,0]),line([0,-40],[0,-21]),line([0,21],[0,40]),line([-20,-20],[-10,-20]),line([-15,-25],[-15,-15]),line([-20,20],[-10,20])]},
-  npn:{name:'NPN transistor',prefix:'Q',value:'2N3904',pins:[[-40,0],[20,-40],[20,40]],draw:[circ(0,0,22),line([-40,0],[-9,0]),line([-9,-14],[-9,14]),line([-9,-8],[20,-27],[20,-40]),line([-9,8],[20,27],[20,40]),path([[13,22],[8,14],[4,21]],true,true)]},
-  nmos:{name:'NMOS',prefix:'Q',value:'NMOS',pins:[[-40,0],[20,-40],[20,40]],draw:[line([-40,0],[-12,0]),line([-12,-17],[-12,17]),line([-5,-16],[-5,-9]),line([-5,-4],[-5,4]),line([-5,9],[-5,16]),line([-5,-13],[20,-13],[20,-40]),line([-5,13],[20,13],[20,40]),line([-5,0],[11,0],[11,13]),path([[0,0],[7,-4],[7,4]],true,true)]},
-  port:{name:'Connector',prefix:'P',value:'',pins:[[-40,0]],draw:[line([-40,0],[-8,0]),circ(0,0,8)]},
-  note:{name:'Text note',prefix:'Note',value:'',pins:[],draw:[]}
+  resistor:{name:'Resistor',description:'Opposes current flow. Use it to limit current or divide a voltage.',prefix:'R',value:'10 kΩ',pins:through,draw:[line([-40,0],[-20,0],[-15,-8],[-9,8],[-3,-8],[3,8],[9,-8],[15,8],[20,0],[40,0])]},
+  capacitor:{name:'Capacitor',description:'Stores energy in an electric field and opposes sudden changes in voltage.',prefix:'C',value:'100 nF',pins:through,draw:[line([-40,0],[-6,0]),line([-6,-15],[-6,15]),line([6,-15],[6,15]),line([6,0],[40,0])]},
+  inductor:{name:'Inductor',description:'Stores energy in a magnetic field and opposes sudden changes in current.',prefix:'L',value:'10 µH',pins:through,draw:[line([-40,0],[-20,0],...Array.from({length:21},(_,i)=>[-20+2*i,-8*Math.abs(Math.sin(Math.PI*i/5))]),[40,0])]},
+  diode:{name:'Diode',description:'Conducts mainly in one direction. The bar marks the cathode.',prefix:'D',value:'1N4148',pins:through,draw:[line([-40,0],[-12,0]),path([[-12,-13],[-12,13],[12,0]],true),line([12,-13],[12,13]),line([12,0],[40,0])]},
+  led:{name:'LED',description:'A light-emitting diode. The outward arrows show light leaving the device.',prefix:'D',value:'LED',pins:through,draw:[line([-40,0],[-12,0]),path([[-12,-13],[-12,13],[12,0]],true),line([12,-13],[12,13]),line([12,0],[40,0]),line([0,-14],[12,-26],[6,-26]),line([12,-26],[12,-20]),line([10,-12],[22,-24],[16,-24]),line([22,-24],[22,-18])]},
+  memristor:{name:'Memristor',description:'A two-terminal device whose resistance depends on its electrical history. This drawing uses an illustrative symbol.',prefix:'M',value:'Device under test',pins:through,draw:[line([-40,0],[-21,0]),rect(-21,-11,42,22),line([21,0],[40,0]),line([-17,5],[-12,5],[-12,-5],[-7,-5],[-7,5],[-2,5],[-2,-5],[3,-5],[3,5],[8,5],[8,-5],[13,-5],[13,5],[17,5])]},
+  source:{name:'Voltage source',description:'Sets the voltage difference between its two terminals. The plus and minus signs show its polarity.',prefix:'V',value:'Excitation',pins:[[0,-40],[0,40]],draw:[circ(0,0,20),line([0,-40],[0,-20]),line([0,20],[0,40]),line([-5,-7],[5,-7]),line([0,-12],[0,-2]),line([-5,8],[5,8])]},
+  gnd:{name:'Ground',description:'Marks the circuit’s zero-volt reference. It does not necessarily connect to earth.',prefix:'GND',value:'',pins:[[0,-20]],draw:[line([0,-20],[0,0]),line([-13,0],[13,0]),line([-8,5],[8,5]),line([-3,10],[3,10])]},
+  net:{name:'Net label',description:'Names an electrical connection. Matching labels identify the same signal, even on different sheets.',prefix:'NET',value:'',pins:[[-30,0]],draw:[line([-30,0],[-12,0]),path([[-12,0],[-4,-7],[12,-7],[12,7],[-4,7]],true)]},
+  junction:{name:'Junction',description:'Marks where wires electrically join. Use it to branch a connection.',prefix:'J',value:'',pins:[[0,0]],draw:[circ(0,0,4,true)]},
+  opamp:{name:'Op-amp',description:'An amplifier that responds to the voltage difference between its two inputs, marked + and −.',prefix:'U',value:'Ideal op-amp',pins:[[-50,-20],[-50,20],[50,0],[0,-40],[0,40]],draw:[path([[-25,-35],[-25,35],[35,0]],true),line([-50,-20],[-25,-20]),line([-50,20],[-25,20]),line([35,0],[50,0]),line([0,-40],[0,-21]),line([0,21],[0,40]),line([-20,-20],[-10,-20]),line([-15,-25],[-15,-15]),line([-20,20],[-10,20])]},
+  npn:{name:'NPN transistor',description:'A bipolar transistor. Base current controls the larger collector-to-emitter current.',prefix:'Q',value:'2N3904',pins:[[-40,0],[20,-40],[20,40]],draw:[circ(0,0,22),line([-40,0],[-9,0]),line([-9,-14],[-9,14]),line([-9,-8],[20,-27],[20,-40]),line([-9,8],[20,27],[20,40]),path([[13,22],[8,14],[4,21]],true,true)]},
+  nmos:{name:'NMOS',description:'A field-effect transistor. Gate-to-source voltage controls conduction between drain and source.',prefix:'Q',value:'NMOS',pins:[[-40,0],[20,-40],[20,40]],draw:[line([-40,0],[-12,0]),line([-12,-17],[-12,17]),line([-5,-16],[-5,-9]),line([-5,-4],[-5,4]),line([-5,9],[-5,16]),line([-5,-13],[20,-13],[20,-40]),line([-5,13],[20,13],[20,40]),line([-5,0],[11,0],[11,13]),path([[0,0],[7,-4],[7,4]],true,true)]},
+  port:{name:'Connector',description:'Marks a terminal where a signal can enter or leave the circuit.',prefix:'P',value:'',pins:[[-40,0]],draw:[line([-40,0],[-8,0]),circ(0,0,8)]},
+  note:{name:'Text note',description:'Adds an annotation to the drawing without making an electrical connection.',prefix:'Note',value:'',pins:[],draw:[]}
 };
 const clamp=(x,min,max)=>Math.max(min,Math.min(max,x)), snap=x=>Math.round(x/GRID)*GRID;
 const safePos=(x,y)=>[clamp(snap(x),60,W-60),clamp(snap(y),60,H-60)];
@@ -291,9 +291,65 @@ function render(){
  }):[document.createTextNode('Add a net label to name a connection.')]));
  renderBoard();
 }
+const symbolHelp=$('symbol-help'), symbolDescriptions=$('symbol-descriptions'), symbolGuide=$('symbol-guide');
+let hoveredSymbol=null, focusedSymbol=null, describedSymbol=null, helpTimer;
+function positionSymbolHelp(){
+ if(!describedSymbol||symbolHelp.hidden)return;
+ const rect=describedSymbol.getBoundingClientRect(), margin=8;
+ if(rect.bottom<0||rect.top>innerHeight||!rect.width){symbolHelp.hidden=true;return;}
+ const width=symbolHelp.offsetWidth, height=symbolHelp.offsetHeight;
+ const left=Math.max(margin,Math.min(rect.left,innerWidth-width-margin));
+ const top=rect.top-height-margin>=margin?rect.top-height-margin:Math.min(rect.bottom+margin,innerHeight-height-margin);
+ symbolHelp.style.left=left+'px';symbolHelp.style.top=Math.max(margin,top)+'px';
+}
+function showSymbolHelp(button){
+ clearTimeout(helpTimer);
+ describedSymbol=button;
+ symbolHelp.hidden=!button;
+ if(!button)return;
+ const symbol=c.sym[button.dataset.symbol];
+ symbolHelp.firstElementChild.textContent=symbol.name;
+ symbolHelp.lastElementChild.textContent=symbol.description;
+ positionSymbolHelp();
+}
+function leaveSymbolHelp(){
+ clearTimeout(helpTimer);
+ helpTimer=setTimeout(()=>showSymbolHelp(hoveredSymbol||focusedSymbol),180);
+}
+symbolHelp.addEventListener('pointerenter',()=>clearTimeout(helpTimer));
+symbolHelp.addEventListener('pointerleave',leaveSymbolHelp);
+document.addEventListener('keydown',ev=>{
+ if(ev.key==='Escape'&&!symbolHelp.hidden){
+  hoveredSymbol=focusedSymbol=null;
+  showSymbolHelp(null);
+ }
+});
+window.addEventListener('scroll',positionSymbolHelp,true);
+window.addEventListener('resize',positionSymbolHelp);
 for(const [type,s] of Object.entries(c.sym)){
  const b=document.createElement('button');b.type='button';b.dataset.symbol=type;
+ const descriptionId='cs-description-'+type;
  b.innerHTML='<span>'+e(s.prefix)+'</span>'+e(s.name);b.setAttribute('aria-label','Place '+s.name);
+ b.setAttribute('aria-describedby',descriptionId);
+ const description=document.createElement('span');
+ description.id=descriptionId;description.textContent=s.description;
+ symbolDescriptions.append(description);
+ const term=document.createElement('dt'), detail=document.createElement('dd');
+ term.textContent=s.name;detail.textContent=s.description;symbolGuide.append(term,detail);
+ b.addEventListener('pointerenter',ev=>{
+  if(ev.pointerType==='touch')return;
+  hoveredSymbol=b;showSymbolHelp(b);
+ });
+ b.addEventListener('pointerleave',()=>{
+  if(hoveredSymbol===b){hoveredSymbol=null;leaveSymbolHelp();}
+ });
+ b.addEventListener('focus',()=>{
+  if(!b.matches(':focus-visible'))return;
+  focusedSymbol=b;showSymbolHelp(b);
+ });
+ b.addEventListener('blur',()=>{
+  if(focusedSymbol===b){focusedSymbol=null;leaveSymbolHelp();}
+ });
  $('palette').append(b);
 }
 $('palette').addEventListener('click',ev=>{

@@ -15,7 +15,7 @@
   <script defer src="garden-likes.js?v=2"></script>
   <link rel="stylesheet" href="task-family.css">
   <link rel="stylesheet" href="doe-polish.css?v=110">
-  <script defer src="circuit-studio.js?v=110"></script>
+  <script defer src="circuit-studio.js?v=110-symbol-help"></script>
   <style>
 #markov .plot-legend li.plot-dashed::before { border-top-style:dashed; width:1.2rem; }
 .ctf .method .ctf-equation { max-width:78ch; box-sizing:border-box; overflow-x:auto; padding:.3rem .1rem .45rem; color:var(--ink); }
@@ -61,6 +61,14 @@
 #cs-board [data-part]:focus,#cs-board [data-wire]:focus,#cs-board [data-pin]:focus{outline:none;filter:drop-shadow(0 0 2px #129bea)}
 .cs-hint{min-height:2.25rem;display:flex;gap:.4rem 1rem;flex-wrap:wrap;justify-content:space-between;padding:.4rem .55rem;background:#f0f7fc;border-top:1px solid #d0e2ef;font-size:.78rem;color:#335972}
 .cs-side{padding:.68rem;background:#fbfdff}
+.cs-symbol-help{position:fixed;z-index:1000;max-width:min(16rem,calc(100vw - 16px));padding:.55rem .7rem;box-sizing:border-box;border:1px solid #b4d8f0;border-radius:6px;background:#f3f9fd;color:#163c56;box-shadow:0 5px 18px #163c5633;font:normal .88rem/1.4 var(--sans)}
+.cs-symbol-help strong,.cs-symbol-help span{display:block}
+.cs-symbol-guide{display:none;margin:.45rem 0 .75rem;color:#163c56;font:normal .88rem/1.4 var(--sans)}
+.cs-symbol-guide summary{cursor:pointer;font-weight:700}
+.cs-symbol-guide dl{margin:.5rem 0 0}
+.cs-symbol-guide dt{font-weight:700}
+.cs-symbol-guide dd{margin:0 0 .5rem}
+@media (any-pointer:coarse),(hover:none){.cs-symbol-guide{display:block}}
 .cs-side h3{font:700 .92rem/1.2 var(--sans);letter-spacing:0;margin:.1rem 0 .5rem}
 .cs-side h3:not(:first-child),.cs-netbox{margin-top:.95rem}
 .cs-palette{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.3rem}
@@ -287,6 +295,9 @@
           <aside class="cs-side" aria-label="Circuit editor controls">
             <h3>Symbols</h3>
             <div class="cs-palette" id="cs-palette"></div>
+            <div id="cs-symbol-descriptions" hidden></div>
+            <div id="cs-symbol-help" class="cs-symbol-help" aria-hidden="true" hidden><strong></strong><span></span></div>
+            <details class="cs-symbol-guide"><summary>Symbol meanings</summary><dl id="cs-symbol-guide"></dl></details>
             <h3>Selection</h3>
             <p id="cs-inspect" class="cs-muted">Select a symbol or a wire.</p>
             <div id="cs-properties" hidden>
