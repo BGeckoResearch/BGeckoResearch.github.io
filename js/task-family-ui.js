@@ -108,8 +108,8 @@
     const r=state, angle=Number($('angle').value);
     if(!r)return;
     const meta=window.GardenProvenance?.meta('task-family')??{
-      toolVersion:'1.0.0',citationUrl:'https://bgeckoresearch.github.io/#task-family',
-      citation:'BGecko Research. Continuous Task Family (v1.0.0). BGecko Garden. https://bgeckoresearch.github.io/#task-family'
+      toolVersion:'1.1.0',citationUrl:'https://bgeckoresearch.github.io/garden-v1.1.0.html#task-family',
+      citation:'BGecko Research (2026). Continuous Task-Family Bench (Version 1.1.0). BGecko Garden. https://bgeckoresearch.github.io/garden-v1.1.0.html#task-family'
     };
     const data={version:'1.0',toolVersion:meta.toolVersion,citation:meta.citation,citationUrl:meta.citationUrl,settings:r.o,baseRidge:r.baseRidge,arcDegrees:[r.left,r.right],parametersPerFit:r.d,
       weights:r.weights, basis:'phi=[1,x,tanh(2*x),tanh(3*x-1.3),tanh(3*x+1.3)]; per phi: [1,sqrt(2)cos(k*z),sqrt(2)sin(k*z)] in ascending k; z in radians',
