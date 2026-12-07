@@ -1,5 +1,7 @@
 # BGecko Garden
 
+[Changelog and runnable version archive](https://bgeckoresearch.github.io/changelog.html)
+
 The [BGecko Garden](https://bgeckoresearch.github.io/) is BGecko Research’s public collection of interactive workbenches for mathematics, artificial intelligence, and neuromorphic computing. The Garden runs in your browser without an account.
 
 ## Research tools
@@ -29,3 +31,14 @@ From the repository root, run `python3 -m http.server 8000` and open [localhost:
 `index.html` contains the Garden shell. `style.css` and `js/` hold shared styles and workbench code; `circuit-studio.js` and `orbit-lab.html` contain the standalone tool implementations. Shared reaction counts are served separately.
 
 For more about BGecko’s research, visit [BGecko Research](https://bgecko.org/bgecko-research/).
+
+## Reproducibility releases
+
+Run links store inputs in the URL fragment. Run files store them in local JSON. Neither uses a database. Cite the versioned page and, where appropriate, include a run file and the numerical output. OEIS queries use a live external catalog, so also preserve any returned sequence data cited in a paper.
+
+Before releasing a new calculation or changing an input format:
+
+1. Keep all previous archive pages unchanged. Bump the tool versions together in the Garden catalog for the next snapshot.
+2. From the repository, run `python3 build-garden-archive.py VERSION COMMIT` against the exact commit containing the new tool code. Review both generated pages. Add the version and its tool IDs to the archive registry in `garden-run.js` and update `changelog.html`.
+3. Publish the new archive and active pages in the same release. Confirm that an old unversioned link (both Garden and Orbit Lab), a pinned link, and an old run file still open correctly. Verify that reopening an unavailable version requires an explicit choice.
+4. Do not replace files at a published versioned address. Publish a new version for corrections.

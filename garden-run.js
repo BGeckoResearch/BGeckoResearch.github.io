@@ -14,10 +14,19 @@
     sequences: ['OEIS Sequence Explorer','1.0.0','#sequences']
   });
   const GARDEN = 'https://bgeckoresearch.github.io/';
+  // Archive entries are append-only. Publish both snapshot pages before registering a release.
+  const ARCHIVES = Object.freeze({'1.0.0': Object.freeze(['markov','task-family','calibration','spiking','experiments','circuit','space','clocks','sequences'])});
+  function archiveUrl(id, version, token, base=GARDEN) {
+    if (!Object.hasOwn(ARCHIVES, version) || !ARCHIVES[version].includes(id)) return null;
+    const orbit=id==='space';
+    const url=new URL((orbit?'orbit-lab-v':'garden-v')+version+'.html',base);
+    url.hash=orbit ? (token?'run='+token:'') : id+(token?'?run='+token:'');
+    return url.href;
+  }
   const URL_LIMIT = 7500, LINK_DECODE_LIMIT = 1024*1024, FILE_LIMIT = 12*1024*1024;
   const meta = id => {
     if (!Object.hasOwn(CATALOG,id)) return undefined;
-    const [title,toolVersion,route] = CATALOG[id], citationUrl = new URL(route,GARDEN).href;
+    const [title,toolVersion,route] = CATALOG[id], citationUrl = archiveUrl(id,toolVersion) || new URL(route,GARDEN).href;
     return {id,title,toolVersion,citationUrl,citation:'BGecko Research. '+title+' (Version '+toolVersion+'). BGecko Garden. '+citationUrl};
   };
   root.GardenProvenance = Object.freeze({meta});
@@ -29,8 +38,9 @@
       throw new Error('This is not a supported Garden run.');
     }
     if(expected && run.tool!==expected) throw new Error('This run belongs to '+meta(run.tool).title+'. Open it from that tool.');
-    if(run.toolVersion!==meta(run.tool).toolVersion) {
-      throw new Error('This uses tool version '+String(run.toolVersion).slice(0,24)+'. The current version is '+meta(run.tool).toolVersion+'. No run was changed.');
+    if (typeof run.toolVersion!=='string' || run.toolVersion.length>24 ||
+        !/^(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)$/.test(run.toolVersion)) {
+      throw new Error('This run has no valid tool version.');
     }
     return run;
   }
@@ -80,7 +90,7 @@
     }
     return validate(JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes)));
   }
-  if(typeof module==='object'&&module.exports)module.exports={meta,envelope,encode,decode,validate,collect};
+  if(typeof module==='object'&&module.exports)module.exports={meta,envelope,encode,decode,validate,collect,archiveUrl};
   if(typeof document==='undefined')return;
   const el=(tag,text,cls)=>{const node=document.createElement(tag);if(text!==undefined)node.textContent=text;if(cls)node.className=cls;return node;};
   const btn=(label,fn)=>{const b=el('button',label);b.type='button';b.addEventListener('click',fn);return b;};
@@ -94,10 +104,8 @@
     return {id:q<0?h:h.slice(0,q),token:q<0?null:new URLSearchParams(h.slice(q+1)).get('run')};
   }
   function navigateRun(id,token) {
-    const u=new URL(location.href);
-    u.search='';
-    u.hash=(standalone()?'':id+'?')+'run='+token;
-    return u.href;
+    return archiveUrl(id,meta(id).toolVersion,token) ||
+      new URL((standalone()?'orbit-lab.html#':'#'+id+'?')+'run='+token,GARDEN).href;
   }
   function selected(parent,id) {
     const a=root.GardenRunAdapters[id], inputs=a?.capture();
@@ -117,6 +125,43 @@
     if(!adapter)throw new Error('This tool does not reopen saved inputs here.');
     const result=await adapter.restore(r.inputs);
     if(result===false)throw new Error('The tool could not restore these inputs.');
+  }
+  function clearRecovery(ui) {
+    ui.recovery.replaceChildren();
+    ++ui.revision;
+  }
+  async function reopen(run,id,ui,token) {
+    const r=validate(run,id), current=meta(id).toolVersion;
+    if(r.toolVersion===current) {
+      await restore(r,id);
+      return true;
+    }
+    const archived=archiveUrl(id,r.toolVersion,token,new URL('./',location.href));
+    if(archived && token) {
+      location.replace(archived);
+      ui.status.textContent='Opening the original tool version '+r.toolVersion+'…';
+      return false;
+    }
+    ui.status.textContent=archived
+      ? 'This run was saved with version '+r.toolVersion+'. Open the archived tool, then select this file there.'
+      : 'Version '+r.toolVersion+' is not archived. You can try version '+current+', but results may differ.';
+    if(archived) {
+      const link=el('a','Open version '+r.toolVersion);link.href=archived;
+      ui.recovery.append(link);
+    }
+    const revision=ui.revision;
+    ui.recovery.append(btn('Try current version '+current+' (results may differ)',async e=>{
+      if(ui.revision!==revision)return;
+      e.currentTarget.disabled=true;
+      try{
+        await restore(r,id);
+        if(ui.revision===revision) {
+          ui.status.textContent='Re-run with version '+current+' (original '+r.toolVersion+'). Results may differ.';
+          clearRecovery(ui);
+        }
+      }catch(err){if(ui.revision===revision)ui.status.textContent='These inputs could not be reopened with version '+current+': '+err.message;}
+    }));
+    return false;
   }
   async function copyText(text,fallback,status,label) {
     fallback.hidden=true;
@@ -140,7 +185,12 @@
     const status=el('p',undefined,'garden-run-status');status.setAttribute('role','status');
     const fallback=el('textarea');fallback.hidden=true;fallback.readOnly=true;fallback.rows=3;fallback.setAttribute('aria-label','Text to copy');
     controls.append(btn('Copy citation',()=>copyText(m.citation,fallback,status,'Citation copied.')));
-    details.append(line,controls,status,fallback);
+    const recovery=el('div',undefined,'garden-run-actions');
+    details.append(line,controls,status,recovery,fallback);
+    const ui={details,status,recovery,revision:0};
+    const history=el('a','Changelog and version archive');history.href='changelog.html';
+    details.append(el('p'));
+    details.lastChild.append(history);
     if(adapter) {
       const hint=el('p','A run link contains the inputs. Only share data others are allowed to see. For large runs, use a run file instead.','garden-run-note');
       details.insertBefore(hint,controls);
@@ -158,10 +208,14 @@
       controls.append(btn('Open run file',()=>chooser.click()),chooser);
       chooser.addEventListener('change',async()=>{
         const file=chooser.files?.[0];chooser.value='';if(!file)return;
+        ++linkGeneration; clearRecovery(ui);
+        const revision=ui.revision;
         try{
           if(file.size>FILE_LIMIT)throw new Error('This run file is too large.');
-          await restore(JSON.parse(await file.text()),id);status.textContent='Saved run reopened.';
-        }catch(e){status.textContent=e instanceof SyntaxError?'This run file is not valid JSON.':e.message;}
+          const run=JSON.parse(await file.text());
+          if(ui.revision!==revision)return;
+          if(await reopen(run,id,ui,null) && ui.revision===revision)status.textContent='Saved run reopened.';
+        }catch(e){if(ui.revision===revision)status.textContent=e instanceof SyntaxError?'This run file is not valid JSON.':e.message;}
       });
       if(id==='clocks' && typeof adapter.resume==='function') controls.append(btn('Resume live clocks',()=>{adapter.resume();status.textContent='Showing live clocks.';}));
     }
@@ -169,11 +223,12 @@
     // Keep provenance and sharing outside the main white tool card.
     if(slot)slot.append(details);
     else panel.append(details);
-    panelState.set(id,{details,status});
+    panelState.set(id,ui);
   }
   async function openUrl() {
     const version=++linkGeneration;
     const {id,token}=currentFragment();
+    for(const panel of panelState.values())clearRecovery(panel);
     if(!token)return;
     const ui=panelState.get(id);
     if(!ui)return;
@@ -181,8 +236,7 @@
     try{
       const run=await decode(token);
       if(version!==linkGeneration)return;
-      await restore(run,id);
-      if(version===linkGeneration)ui.status.textContent='Shared run reopened.';
+      if(await reopen(run,id,ui,token) && version===linkGeneration)ui.status.textContent='Shared run reopened.';
     }catch(e){if(version===linkGeneration)ui.status.textContent=e instanceof SyntaxError?'This run link is not valid.':e.message;}
   }
   function start(){
