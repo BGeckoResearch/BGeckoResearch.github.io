@@ -7,13 +7,14 @@
   <title>BGecko Garden | Interactive research tools</title>
   <link rel="icon" href="img/bgecko-mark.png" type="image/png">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="garden-run.css?v=2">
   <meta name="garden-likes-api" content="https://bgecko-garden-reactions.bgeckoresearch.workers.dev/v1/reactions">
   <link rel="stylesheet" href="garden-likes.css?v=2">
   <link rel="stylesheet" href="garden-ux.css?v=2">
   <script defer src="garden-ux.js?v=2"></script>
   <script defer src="garden-likes.js?v=2"></script>
   <link rel="stylesheet" href="task-family.css">
-  <script defer src="circuit-studio.js?v=1"></script>
+  <script defer src="circuit-studio.js?v=runs1"></script>
   <style>
 #markov .plot-legend li.plot-dashed::before { border-top-style:dashed; width:1.2rem; }
 .ctf .method .ctf-equation { max-width:78ch; box-sizing:border-box; overflow-x:auto; padding:.3rem .1rem .45rem; color:var(--ink); }
@@ -74,13 +75,14 @@
 @media(max-width:940px){.cs-workbench{grid-template-columns:minmax(0,1fr)}.cs-palette{grid-template-columns:repeat(5,minmax(0,1fr))}}
 @media(max-width:560px){#circuit.frame{width:calc(100% - .85rem)}.cs-palette{grid-template-columns:repeat(3,minmax(0,1fr))}.cs-project label{width:100%}.cs-export{margin-left:0}.cs-workbench{gap:.5rem}.cs-tools button{padding-inline:.44rem}}
   </style>
+  <script defer src="garden-run.js?v=2"></script>
   <script defer src="js/particles.min.js"></script>
   <script defer src="js/particles-init.js"></script>
-  <script defer src="js/garden.js?v=cd7a642"></script>
+  <script defer src="js/garden.js?v=runs1"></script>
   <script defer src="js/research-core.js"></script>
-  <script defer src="js/research-ui.js?v=2"></script>
+  <script defer src="js/research-ui.js?v=runs1"></script>
   <script defer src="js/task-family-core.js"></script>
-  <script defer src="js/task-family-ui.js"></script>
+  <script defer src="js/task-family-ui.js?v=runs1"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -302,6 +304,7 @@
                     <input
                         type="text"
                         id="oeis-input"
+                        maxlength="256"
                         placeholder="e.g. A000045, primes, partition numbers"
                         autocomplete="off"
                         aria-label="OEIS search"
@@ -565,7 +568,7 @@
   </footer>
   </div>
 <script>
-        function drawClock(ctx, date) {
+        function drawClock(ctx, time) {
             const r = ctx.canvas.height/2;
             ctx.clearRect(0,0,ctx.canvas.width,ctx.canvas.height);
             ctx.save(); ctx.translate(r,r);
@@ -591,9 +594,9 @@
                 ctx.rotate(-ang);
             }
             // hands
-            const h = date.getHours()%12,
-                  m = date.getMinutes(),
-                  s = date.getSeconds(),
+            const h = time.hour%12,
+                  m = time.minute,
+                  s = time.second,
                   hAng = (h*Math.PI/6) + (m*Math.PI/360),
                   mAng = (m*Math.PI/30) + (s*Math.PI/1800),
                   sAng = s*Math.PI/30;
@@ -608,17 +611,40 @@
             ctx.lineTo(0, -r*0.9); ctx.stroke(); ctx.rotate(-sAng);
             ctx.restore();
         }
+        let frozenClockTime = null, displayedClockTime = null;
+        const clockFormats = new Map();
         function updateClocks() {
+            const time = new Date(frozenClockTime ?? Math.floor(Date.now()/1000)*1000);
+            displayedClockTime = time.getTime();
             document.querySelectorAll('.test-clock').forEach(clock => {
                 const tz = clock.dataset.tz;
-                const now = new Date(
-                    new Date().toLocaleString('en-US',{timeZone:tz})
-                );
-                clock.querySelector('.digital').textContent =
-                    now.toLocaleTimeString('en-US',{hour12:false});
-                drawClock(clock.querySelector('canvas').getContext('2d'), now);
+                if (!clockFormats.has(tz)) clockFormats.set(tz, new Intl.DateTimeFormat('en-GB',{
+                    timeZone:tz, hour:'2-digit', minute:'2-digit', second:'2-digit', hourCycle:'h23'
+                }));
+                const f=clockFormats.get(tz);
+                const t=Object.fromEntries(f.formatToParts(time).filter(x=>x.type!=='literal').map(x=>[x.type,Number(x.value)]));
+                clock.querySelector('.digital').textContent = f.format(time);
+                drawClock(clock.querySelector('canvas').getContext('2d'), t);
             });
+            let note=document.getElementById('clock-snapshot');
+            if(!note){
+                note=document.createElement('p');note.id='clock-snapshot';note.className='tool-summary';
+                const clocks=document.getElementById('clocks-container');
+                clocks.before(note);
+            }
+            note.hidden=frozenClockTime===null;
+            note.textContent=frozenClockTime===null?'':'Snapshot at '+time.toISOString()+' UTC';
         }
+        (window.GardenRunAdapters??={}).clocks={
+            capture:()=>({utc:new Date(displayedClockTime??Date.now()).toISOString()}),
+            restore:(state)=>{
+                const value=typeof state?.utc==='string'&&state.utc.length===24?Date.parse(state.utc):NaN;
+                if(!Number.isFinite(value)||new Date(value).toISOString()!==state.utc)throw new Error('Invalid clock snapshot.');
+                frozenClockTime=value;
+                updateClocks();
+            },
+            resume:()=>{frozenClockTime=null;updateClocks();}
+        };
         document.addEventListener('DOMContentLoaded', () => {
             updateClocks();
             setInterval(updateClocks, 1000);
@@ -627,6 +653,15 @@
 
     <script>
         // --- OEIS Explorer Logic ---
+        let sharedOEISQuery = null;
+        (window.GardenRunAdapters??={}).sequences={
+            capture:()=>sharedOEISQuery?{query:sharedOEISQuery}:null,
+            restore:(state)=>{
+                if(typeof state?.query!=='string'||!state.query.trim()||state.query.length>256)throw new Error('Invalid OEIS search.');
+                document.getElementById('oeis-input').value=state.query;
+                loadOEIS();
+            }
+        };
         function loadOEIS() {
             const inputEl = document.getElementById('oeis-input');
             const feedback = document.getElementById('oeis-feedback');
@@ -638,6 +673,7 @@
                 return;
             }
             
+            sharedOEISQuery=raw;
             // Recognize canonical OEIS ID: A + 6 digits
             const isID = /^A\d{6}$/i.test(raw);
             const query = isID ? raw.toUpperCase() : encodeURIComponent(raw);
@@ -660,6 +696,7 @@
         }
         
         function clearOEIS() {
+            sharedOEISQuery=null;
             document.getElementById("oeis-direct").hidden = true;
             document.getElementById('oeis-input').value = "";
             document.getElementById('oeis-frame').src = "about:blank";
@@ -667,6 +704,6 @@
         }
     </script>
     
-    <script src="doe-builder.js?v=1" defer></script>
+    <script src="doe-builder.js?v=runs1" defer></script>
 </body>
 </html>

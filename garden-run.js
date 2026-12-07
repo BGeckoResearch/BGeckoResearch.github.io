@@ -1,0 +1,198 @@
+/* Garden provenance and opt-in, client-side reproducibility links. */
+(() => {
+  'use strict';
+  const root = typeof window === 'object' ? window : globalThis;
+  const CATALOG = Object.freeze({
+    markov: ['Markov Chain Workbench','1.0.0','#markov'],
+    'task-family': ['Continuous Task-Family Bench','1.0.0','#task-family'],
+    calibration: ['Probability Calibration Lab','1.0.0','#calibration'],
+    spiking: ['Spiking Neuron Workbench','1.0.0','#spiking'],
+    experiments: ['Design of Experiments Builder','1.0.0','#experiments'],
+    circuit: ['Circuit Studio','1.0.0','#circuit'],
+    space: ['Orbit Lab','1.0.0','orbit-lab.html'],
+    clocks: ['World Clocks','1.0.0','#clocks'],
+    sequences: ['OEIS Sequence Explorer','1.0.0','#sequences']
+  });
+  const GARDEN = 'https://bgeckoresearch.github.io/';
+  const URL_LIMIT = 7500, LINK_DECODE_LIMIT = 1024*1024, FILE_LIMIT = 12*1024*1024;
+  const meta = id => {
+    if (!Object.hasOwn(CATALOG,id)) return undefined;
+    const [title,toolVersion,route] = CATALOG[id], citationUrl = new URL(route,GARDEN).href;
+    return {id,title,toolVersion,citationUrl,citation:'BGecko Research. '+title+' (Version '+toolVersion+'). BGecko Garden. '+citationUrl};
+  };
+  root.GardenProvenance = Object.freeze({meta});
+  root.GardenRunAdapters ||= Object.create(null);
+  const envelope=(tool,inputs) => ({schema:1,tool,toolVersion:meta(tool).toolVersion,citation:meta(tool).citation,inputs});
+  function validate(run,expected) {
+    if (!run || run.schema!==1 || !Object.hasOwn(CATALOG,run.tool) ||
+        !Object.hasOwn(run,'inputs') || !run.inputs || typeof run.inputs!=='object' || Array.isArray(run.inputs)) {
+      throw new Error('This is not a supported Garden run.');
+    }
+    if(expected && run.tool!==expected) throw new Error('This run belongs to '+meta(run.tool).title+'. Open it from that tool.');
+    if(run.toolVersion!==meta(run.tool).toolVersion) {
+      throw new Error('This uses tool version '+String(run.toolVersion).slice(0,24)+'. The current version is '+meta(run.tool).toolVersion+'. No run was changed.');
+    }
+    return run;
+  }
+  function to64(bytes) {
+    let binary='';
+    for(let i=0;i<bytes.length;i+=8192) binary+=String.fromCharCode(...bytes.subarray(i,i+8192));
+    return btoa(binary).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+  }
+  function from64(s) {
+    if(!s || s.length>URL_LIMIT || !/^[A-Za-z0-9_-]+$/.test(s)) throw new Error('This run link is invalid or too long.');
+    return Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+  }
+  async function collect(stream,max) {
+    const chunks=[]; let size=0; const reader=stream.getReader();
+    try {
+      for(;;) {
+        const {done,value}=await reader.read();
+        if(done) break;
+        size+=value.length;
+        if(size>max) { await reader.cancel(); throw new Error('This run exceeds the safe link size. Use a run file instead.'); }
+        chunks.push(value);
+      }
+    } finally {reader.releaseLock();}
+    const out=new Uint8Array(size);
+    let offset=0;for(const c of chunks){out.set(c,offset);offset+=c.length;}
+    return out;
+  }
+  async function encode(run) {
+    const bytes=new TextEncoder().encode(JSON.stringify(run));
+    if(bytes.length>LINK_DECODE_LIMIT)return null;
+    let token=bytes.length<URL_LIMIT ? 'j1.'+to64(bytes):null;
+    if(typeof CompressionStream==='function') {
+      try {
+        const zipped=await collect(new Blob([bytes]).stream().pipeThrough(new CompressionStream('gzip')),URL_LIMIT);
+        const z='z1.'+to64(zipped);
+        if(!token||z.length<token.length)token=z;
+      } catch { /* Uncompressed link or file fallback. */ }
+    }
+    return token&&token.length<=URL_LIMIT ? token:null;
+  }
+  async function decode(token) {
+    if(typeof token!=='string' || token.length>URL_LIMIT || !/^(?:j1|z1)\./.test(token))throw new Error('This run link is invalid or too long.');
+    let bytes=from64(token.slice(3));
+    if(token.startsWith('z1.')) {
+      if(typeof DecompressionStream!=='function')throw new Error('This browser cannot open compressed run links. Ask for the run file.');
+      bytes=await collect(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip')),LINK_DECODE_LIMIT);
+    }
+    return validate(JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes)));
+  }
+  if(typeof module==='object'&&module.exports)module.exports={meta,envelope,encode,decode,validate,collect};
+  if(typeof document==='undefined')return;
+  const el=(tag,text,cls)=>{const node=document.createElement(tag);if(text!==undefined)node.textContent=text;if(cls)node.className=cls;return node;};
+  const btn=(label,fn)=>{const b=el('button',label);b.type='button';b.addEventListener('click',fn);return b;};
+  const panelState=new Map();
+  const standalone=()=>document.body.dataset.gardenTool||'';
+  let linkGeneration=0;
+  function currentFragment() {
+    const h=location.hash.slice(1);
+    if(standalone())return {id:standalone(),token:new URLSearchParams(h).get('run')};
+    const q=h.indexOf('?');
+    return {id:q<0?h:h.slice(0,q),token:q<0?null:new URLSearchParams(h.slice(q+1)).get('run')};
+  }
+  function navigateRun(id,token) {
+    const u=new URL(location.href);
+    u.search='';
+    u.hash=(standalone()?'':id+'?')+'run='+token;
+    return u.href;
+  }
+  function selected(parent,id) {
+    const a=root.GardenRunAdapters[id], inputs=a?.capture();
+    if(!inputs)throw new Error(parent.dataset.noRun||'Run the tool first, then share the result.');
+    return envelope(id,inputs);
+  }
+  function download(run) {
+    const json=JSON.stringify(run);
+    const blob=new Blob([json],{type:'application/json;charset=utf-8'});
+    if(blob.size>FILE_LIMIT)throw new Error('This run is too large for a single run file. Reduce the inputs or use the tool’s own export.');
+    const href=URL.createObjectURL(blob),a=el('a');
+    a.href=href;a.download='bgecko-'+run.tool+'-v'+run.toolVersion+'.garden-run.json';
+    document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(href),30000);
+  }
+  async function restore(run,id) {
+    const r=validate(run,id), adapter=root.GardenRunAdapters[id];
+    if(!adapter)throw new Error('This tool does not reopen saved inputs here.');
+    const result=await adapter.restore(r.inputs);
+    if(result===false)throw new Error('The tool could not restore these inputs.');
+  }
+  async function copyText(text,fallback,status,label) {
+    fallback.hidden=true;
+    try {
+      if(!navigator.clipboard?.writeText)throw new Error('Clipboard unavailable');
+      await navigator.clipboard.writeText(text);
+      status.textContent=label;
+    } catch {
+      fallback.value=text;fallback.hidden=false;fallback.focus();fallback.select();
+      status.textContent='Copy the selected text.';
+    }
+  }
+  function mount(id,panel) {
+    const m=meta(id),adapter=root.GardenRunAdapters[id];
+    const details=el('details',undefined,'garden-run-info');
+    const summary=el('summary','Version '+m.toolVersion+' · Cite this tool'+(adapter?' and share':''));
+    details.append(summary);
+    const link=el('a',m.title);link.href=m.citationUrl;
+    const line=el('p');line.append('Cite this tool: BGecko Research. ',link,' (Version '+m.toolVersion+'). BGecko Garden.');
+    const controls=el('div',undefined,'garden-run-actions');
+    const status=el('p',undefined,'garden-run-status');status.setAttribute('role','status');
+    const fallback=el('textarea');fallback.hidden=true;fallback.readOnly=true;fallback.rows=3;fallback.setAttribute('aria-label','Text to copy');
+    controls.append(btn('Copy citation',()=>copyText(m.citation,fallback,status,'Citation copied.')));
+    details.append(line,controls,status,fallback);
+    if(adapter) {
+      const hint=el('p','A run link contains the inputs. Only share data others are allowed to see. For large runs, use a run file instead.','garden-run-note');
+      details.insertBefore(hint,controls);
+      controls.append(btn(id==='clocks'?'Copy snapshot link':'Copy run link',async()=>{
+        fallback.hidden=true;status.textContent='';
+        try{
+          const r=selected(details,id),token=await encode(r),url=token&&navigateRun(id,token);
+          if(!url||url.length>URL_LIMIT){status.textContent='This run is too large for a link. Use Save run file instead.';return;}
+          await copyText(url,fallback,status,'Run link copied.');
+        }catch(e){status.textContent=e.message;}
+      }),btn('Save run file',()=>{
+        try{download(selected(details,id));status.textContent='The run file includes the inputs, tool version and citation.';}catch(e){status.textContent=e.message;}
+      }));
+      const chooser=el('input');chooser.type='file';chooser.accept='.json,application/json';chooser.hidden=true;
+      controls.append(btn('Open run file',()=>chooser.click()),chooser);
+      chooser.addEventListener('change',async()=>{
+        const file=chooser.files?.[0];chooser.value='';if(!file)return;
+        try{
+          if(file.size>FILE_LIMIT)throw new Error('This run file is too large.');
+          await restore(JSON.parse(await file.text()),id);status.textContent='Saved run reopened.';
+        }catch(e){status.textContent=e instanceof SyntaxError?'This run file is not valid JSON.':e.message;}
+      });
+      if(id==='clocks' && typeof adapter.resume==='function') controls.append(btn('Resume live clocks',()=>{adapter.resume();status.textContent='Showing live clocks.';}));
+    }
+    const slot=panel.querySelector('[data-garden-run-slot]');
+    // Keep provenance and sharing outside the main white tool card.
+    if(slot)slot.append(details);
+    else panel.append(details);
+    panelState.set(id,{details,status});
+  }
+  async function openUrl() {
+    const version=++linkGeneration;
+    const {id,token}=currentFragment();
+    if(!token)return;
+    const ui=panelState.get(id);
+    if(!ui)return;
+    ui.details.open=true;ui.status.textContent='Opening shared run…';
+    try{
+      const run=await decode(token);
+      if(version!==linkGeneration)return;
+      await restore(run,id);
+      if(version===linkGeneration)ui.status.textContent='Shared run reopened.';
+    }catch(e){if(version===linkGeneration)ui.status.textContent=e instanceof SyntaxError?'This run link is not valid.':e.message;}
+  }
+  function start(){
+    for(const id of Object.keys(CATALOG)) {
+      const solo=standalone(),panel=solo?(id===solo?document.body:null):document.getElementById(id);
+      if(panel)mount(id,panel);
+    }
+    window.addEventListener('hashchange',openUrl);
+    openUrl();
+  }
+  if(document.readyState==='loading'||document.readyState==='interactive') document.addEventListener('DOMContentLoaded',start,{once:true});
+  else queueMicrotask(start);
+})();
