@@ -35,7 +35,14 @@ test('a link and a local run file round-trip inputs without changing a Markov re
   assert.deepEqual(runs.validate(JSON.parse(JSON.stringify(run)),'markov').inputs,inputs);
   const calculate=({matrix,initial,steps})=>core.analyzeMarkov(matrix,initial,steps);
   assert.deepEqual(calculate(restored.inputs),calculate(inputs));
-  assert.equal(run.toolVersion,'1.1.0');
+  assert.equal(run.toolVersion,'1.1.1');
+  assert.match(run.citation,/garden-v1\.1\.1\.html#markov$/);
+  assert.equal(new URL(runs.archiveUrl('markov',run.toolVersion,token)).hash,'#markov?run='+token);
+  assert.match(runs.archiveUrl('markov','1.1.0',token),/garden-v1\.1\.0\.html#markov\?run=/);
+  for(const id of ['task-family','calibration','spiking','experiments','circuit','space','clocks','sequences']) {
+    assert.equal(runs.meta(id).toolVersion,'1.1.0');
+    assert.equal(runs.archiveUrl(id,'1.1.1',token),null);
+  }
   assert.match(run.citation,/^BGecko Research \(2026\)\./);
 });
 test('oversized run falls back to a file and report targets never exceed the mailto limit',async()=>{
