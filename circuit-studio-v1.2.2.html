@@ -1,0 +1,848 @@
+<!doctype html>
+<html lang="en" data-circuit-archive>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore BGecko’s interactive research tools, from integer sequences to experimental design and satellite tracking.">
+  <title>BGecko Garden | Interactive research tools</title>
+  <link rel="icon" href="img/bgecko-mark.png" type="image/png">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="garden-run.css?v=2">
+  <link rel="stylesheet" href="garden-ux.css?v=2">
+  <script defer src="circuit-v1.2.2/garden-ux.js?v=122"></script>
+  <link rel="stylesheet" href="task-family.css">
+  <link rel="stylesheet" href="doe-polish.css?v=110">
+  <script defer src="circuit-v1.2.2/circuit-preview-model.js?v=122"></script>
+  <script defer src="circuit-v1.2.2/circuit-lab-model.js?v=122"></script>
+  <script defer src="circuit-v1.2.2/circuit-draft-store.js?v=122"></script>
+  <script defer src="circuit-v1.2.2/circuit-studio.js?v=122"></script>
+  <link rel="stylesheet" href="circuit-v1.2.2/circuit-preview.css?v=122">
+  <style>
+#markov .plot-legend li.plot-dashed::before { border-top-style:dashed; width:1.2rem; }
+.ctf .method .ctf-equation { max-width:78ch; box-sizing:border-box; overflow-x:auto; padding:.3rem .1rem .45rem; color:var(--ink); }
+.ctf .method math { font-size:1.06em; }
+.ctf .method .ctf-equation math { font-size:clamp(1rem, .9rem + .45vw, 1.25rem); }
+#doe-settings{flex-basis:100%;width:100%;margin-top:.45rem}
+#doe-settings summary,.alias-box summary{cursor:pointer;color:#075f96;font-weight:650}
+#doe-settings-help{margin:.45rem 0}
+#doe-setting-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:.45rem}
+#doe-setting-fields label{display:grid;min-width:0}
+#doe-config #doe-setting-fields input:not([type=checkbox]){width:100%;box-sizing:border-box}
+#doe-results .doe-matrix{overflow-x:auto}
+#doe-results .alias-box ul{padding-left:1.25rem}
+#doe-results .alias-box p{margin:.45rem 0}
+#doe-results .alias-order{max-height:32rem;overflow:auto}
+
+#circuit.frame{width:min(100% - 1.6rem,82rem)}
+.circuit-studio{padding:clamp(.85rem,2vw,1.55rem)}
+.cs-head,.cs-bar{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.cs-head{justify-content:space-between;align-items:flex-start}
+.cs-head .tool-summary{margin-bottom:.78rem}
+.cs-project{margin-block:.5rem .9rem}
+.cs-project label{display:flex;align-items:center;gap:.4rem;font-weight:660;font-size:.86rem}
+.cs-project input{width:clamp(11rem,22vw,15rem)}
+.circuit-studio button{font-size:.84rem;padding:.44rem .65rem;border-radius:6px;min-height:38px}
+.circuit-studio .cs-light,.cs-palette button,.cs-sheets button{color:#163c56;background:#f3f9fd;border-color:#cbddeb}
+.circuit-studio .cs-light:hover:not(:disabled),.cs-palette button:hover,.cs-sheets button:hover{background:#dff2ff}
+.circuit-studio .cs-danger{color:#942f37;background:#fff0f1;border-color:#f1c8cc}
+.circuit-studio .cs-danger:hover:not(:disabled){background:#ffe1e3}
+.cs-export,.cs-zoom{display:flex;gap:.4rem;margin-left:auto}
+.cs-sheets{border-top:1px solid #dbe9f3;padding-top:.7rem;margin-bottom:.65rem}
+#cs-sheet-tabs{display:flex;flex-wrap:wrap;gap:.32rem;min-width:0}
+#cs-sheet-tabs button{overflow-wrap:anywhere;max-width:13rem}
+.circuit-studio button[aria-pressed="true"]{background:#0e4269;color:white;border-color:#0e4269}
+.cs-workbench{display:grid;grid-template-columns:minmax(0,1fr) minmax(11.25rem,15rem);gap:.65rem;align-items:start}
+.cs-canvas-side,.cs-side{border:1px solid #bfd5e4;border-radius:9px;min-width:0;overflow:hidden}
+.cs-tools{padding:.5rem;background:#eaf5fd;border-bottom:1px solid #c9deed}
+.cs-scroll{overflow:auto;position:relative;background:#f9fcff;max-height:68vh;min-height:0}
+#cs-board{display:block;min-width:100%;width:100%;height:auto;user-select:none}
+#cs-board [data-part],#cs-board [data-pin]{touch-action:none;cursor:grab}
+#cs-board.cs-wiring [data-pin],#cs-board.cs-wiring{cursor:crosshair}
+#cs-board [data-wire]{cursor:pointer}
+#cs-board [data-part]:focus,#cs-board [data-wire]:focus,#cs-board [data-pin]:focus{outline:none;filter:drop-shadow(0 0 2px #129bea)}
+.cs-hint{min-height:2.25rem;display:flex;gap:.4rem 1rem;flex-wrap:wrap;justify-content:space-between;padding:.4rem .55rem;background:#f0f7fc;border-top:1px solid #d0e2ef;font-size:.78rem;color:#335972}
+.cs-side{padding:.68rem;background:#fbfdff}
+.cs-symbol-help{position:fixed;z-index:1000;max-width:min(16rem,calc(100vw - 16px));padding:.55rem .7rem;box-sizing:border-box;border:1px solid #b4d8f0;border-radius:6px;background:#f3f9fd;color:#163c56;box-shadow:0 5px 18px #163c5633;font:normal .88rem/1.4 var(--sans)}
+.cs-symbol-help strong,.cs-symbol-help span{display:block}
+.cs-symbol-guide{display:none;margin:.45rem 0 .75rem;color:#163c56;font:normal .88rem/1.4 var(--sans)}
+.cs-symbol-guide summary{cursor:pointer;font-weight:700}
+.cs-symbol-guide dl{margin:.5rem 0 0}
+.cs-symbol-guide dt{font-weight:700}
+.cs-symbol-guide dd{margin:0 0 .5rem}
+@media (any-pointer:coarse),(hover:none){.cs-symbol-guide{display:block}}
+.cs-side h3{font:700 .92rem/1.2 var(--sans);letter-spacing:0;margin:.1rem 0 .5rem}
+.cs-side h3:not(:first-child),.cs-netbox{margin-top:.95rem}
+.cs-palette{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.3rem}
+.cs-palette button{text-align:left;font-size:.76rem;padding:.35rem .4rem;line-height:1.15;min-height:34px}
+.cs-palette button span{display:block;font:700 .64rem/1.25 var(--mono);color:#36769e}
+.cs-palette button[aria-pressed="true"] span{color:#caf0ff}
+.cs-muted{font-size:.78rem;color:#4a677a;margin:0;overflow-wrap:anywhere}
+#cs-properties label{display:grid;gap:.1rem;margin:.36rem 0;font-size:.78rem;color:#234c65}
+#cs-properties input{width:100%;font-size:.82rem}
+.cs-netbox{border-top:1px solid #dbe9f3;padding-top:.65rem}
+.cs-nrow{display:block;padding:.13rem 0}
+.cs-ins-buttons{gap:.26rem}
+@media(max-width:940px){.cs-workbench{grid-template-columns:minmax(0,1fr)}.cs-palette{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:560px){#circuit.frame{width:calc(100% - .85rem)}.cs-palette{grid-template-columns:repeat(3,minmax(0,1fr))}.cs-project label{width:100%}.cs-export{margin-left:0}.cs-workbench{gap:.5rem}.cs-tools button{padding-inline:.44rem}}
+  </style>
+  <script defer src="circuit-v1.2.2/garden-run.js?v=122"></script>
+  <script defer src="js/particles.min.js"></script>
+  <script defer src="js/particles-init.js"></script>
+  <script defer src="js/garden.js?v=runs1"></script>
+  <script defer src="js/research-core.js?v=110-diagram1"></script>
+  <link rel="stylesheet" href="markov-diagram.css">
+  <script defer src="js/markov-diagram.js"></script>
+  <script defer src="js/research-ui.js?v=110-diagram1"></script>
+  <script defer src="js/task-family-core.js"></script>
+  <script defer src="js/task-family-ui.js?v=110"></script>
+  <meta name="robots" content="noindex">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <aside class="sidebar" aria-label="BGecko Garden">
+    <div class="sidebar-inner">
+      <a class="brand" href="#home"><img src="img/bgecko-mark.png" alt="" width="220" height="192"><span>BGecko</span><small>Garden</small></a>
+      <nav class="nav" aria-label="Garden sections">
+        <div class="nav-inner">
+          <a href="#home" data-route="home">Overview</a>
+          <span class="nav-group">Research tools</span>
+          <a href="#markov" data-route="markov">Markov Chains</a>
+          <a href="#task-family" data-route="task-family">Continuous Task Family</a>
+          <a href="#calibration" data-route="calibration">AI Calibration</a>
+          <a href="#spiking" data-route="spiking">Spiking Neuron</a>
+          <a href="#experiments" data-route="experiments">Experiment Design</a>
+          <a href="#circuit" data-route="circuit">Circuit Studio</a>
+          <span class="nav-group">Resources</span>
+          <a href="#files" data-route="files">Research Files</a>
+          <a href="#utilities" data-route="utilities">Other Utilities</a>
+        </div>
+  </nav>
+      <a class="parent-link" href="https://bgecko.org/">HOME</a>
+    </div>
+  </aside>
+  <div class="page-content">
+  <header class="brand-strip">
+    <div class="frame strip-inner" style="justify-content:flex-end">
+      <span lang="zh">格物致知</span>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <section id="home" data-panel="home" aria-labelledby="garden-title">
+      <div class="hero">
+        <div id="particles-js" aria-hidden="true"></div>
+        <div class="frame hero-inner">
+          <img class="hero-mark" src="img/bgecko-mark.png" width="220" height="192" alt="">
+          <h1 id="garden-title">BGecko Garden</h1>
+          <p class="hero-tagline">Learn how to see.</p>
+          <!-- EDIT GARDEN SUMMARY: change the paragraph below. -->
+          <p class="intro">Research workbenches for mathematics, artificial intelligence, and neuromorphic computing.</p>
+        </div>
+      </div>
+      <section class="frame garden-overview" aria-labelledby="overview-title">
+        <div class="overview-copy">
+          <h2 id="overview-title">Garden Overview</h2>
+          <p style="text-align:center;margin-bottom:1.1rem">Run an experiment in your browser. Share the exact setup.</p>
+          <video aria-label="BGecko Garden video demo" controls playsinline preload="none" width="774" height="720"
+            poster="garden-demo-poster.jpg"
+            style="display:block;width:100%;max-width:35rem;height:auto;margin:0 auto;border-radius:10px;background:#232c34">
+            <source src="garden-demo.mp4" type="video/mp4">
+            <a href="garden-demo.mp4">Watch the BGecko Garden demo</a>
+          </video>
+        </div>
+      </section>
+    </section>
+    <section class="frame workspace" id="markov" data-panel="markov">
+      <div class="section research-tool">
+        <h2>Markov Chain Workbench</h2>
+        <!-- EDIT TOOL SUMMARY -->
+        <p class="tool-summary">Check conjectures on finite chains with up to 100 states. Compute communicating classes, stationary distributions, class periods, and distance to stationarity from both your starting distribution and the worst starting state.</p>
+        <form id="markov-form" class="research-form">
+          <label class="span-all">Row-stochastic matrix, one row per line (2–100 states)<textarea id="markov-matrix" rows="4" maxlength="1500000" required spellcheck="false">0.80, 0.20, 0
+0.10, 0.75, 0.15
+0, 0.30, 0.70</textarea></label>
+          <label>Initial distribution (blank starts in state 1)<input id="markov-initial" maxlength="10000" value="1, 0, 0"></label>
+          <label>Number of steps (1–250)<input required type="number" id="markov-steps" min="1" max="250" value="50"></label>
+          <div class="span-all research-actions"><button type="submit">Analyze chain</button><button type="button" data-export="markov" disabled>Export trajectory CSV</button></div>
+        </form>
+        <p class="research-status" id="markov-status" role="status"></p>
+        <div id="markov-results"></div>
+        <details class="tool-method"><summary>Method and limits</summary><p>Positive entries define the directed transition graph. Each closed class contributes one extremal stationary distribution. The numerical solve reports a residual. Mixing refers to the first observed step at which the worst starting state's total variation distance is at most 0.25, and is only evaluated for a unique stationary law. The worst starting state can change with the step. Supports 2 to 100 states and up to 250 steps. Periodic chains may not mix. <a href="https://pages.uoregon.edu/dlevin/MARKOV/">Reference: Levin and Peres</a>.</p></details>
+      </div>
+    </section>
+    <section class="frame workspace" id="task-family" data-panel="task-family">
+      <div class="section research-tool">
+        <h2>Continuous Task-Family Bench</h2>
+        <p class="tool-summary">Compare two regression fits across a circle of related tasks. Hold out an entire arc and test whether smoothness in the task-dependent readout helps predict unseen tasks.</p>
+        <div class="ctf">
+<div class="workbench" id="ctf-experiment">
+<section class="panel settings" aria-labelledby="ctf-settings-title">
+<h2 id="ctf-settings-title">Set up the run</h2>
+<div class="presets" aria-label="Example settings">
+<button type="button" data-preset="smooth">Smooth transfer</button>
+<button type="button" data-preset="rapid">Oversmoothing stress test</button>
+<button type="button" data-preset="zero">No-penalty control</button>
+</div>
+<form id="ctf-params">
+<label class="span">Synthetic task family<select id="ctf-family"><option value="smooth">Smooth Fourier family</option><option value="rapid">Rapidly varying family</option><option value="local">Localized change near the gap</option></select></label>
+<label>Task grid size<input id="ctf-tasks" type="number" min="12" max="60" required value="30"></label>
+<label>Samples per training task<input id="ctf-samples" type="number" min="2" max="30" required value="4"></label>
+<label>Holdout arc (degrees)<input id="ctf-gap" type="number" min="30" max="170" required value="100"></label>
+<label>Fourier modes<input id="ctf-modes" type="number" min="1" max="6" required value="5"></label>
+<label>Smoothness penalty λ<input id="ctf-lambda" type="number" min="0" max=".5" step="any" required value=".001"></label>
+<label>Noise SD<input id="ctf-noise" type="number" min="0" max=".75" step="any" required value=".16"></label>
+<label class="span">Reproducibility seed<input id="ctf-seed" type="number" min="0" max="4294967295" required value="2026"></label>
+<button class="run span" type="submit">Run experiment</button>
+</form>
+<p id="ctf-form-status" class="form-status" role="status"></p>
+</section>
+<section class="panel report" aria-labelledby="ctf-results-title">
+<div class="result-head"><div><h2 id="ctf-results-title">Held-out arc</h2></div><button id="ctf-export" type="button" disabled>Export run JSON</button></div>
+<div class="metrics" id="ctf-metrics"></div>
+<p id="ctf-interpretation" class="interpretation"></p>
+<div id="ctf-error-chart"></div>
+<p id="ctf-run-meta" class="caption"></p>
+</section>
+</div>
+<section class="panel detail" aria-labelledby="ctf-detail-title">
+<div class="result-head"><div><h2 id="ctf-detail-title">Prediction versus truth</h2></div><span id="ctf-task-badge" class="badge"></span></div>
+<label class="slider">Task angle <output id="ctf-angle-out" for="ctf-angle">180°</output><input id="ctf-angle" type="range" min="0" max="359" value="180"></label>
+<div id="ctf-trace-chart"></div>
+<p id="ctf-task-meta" class="caption"></p>
+<details><summary>Readout coefficients at this angle</summary><div id="ctf-coefficients"></div></details>
+</section>
+<section class="panel method" aria-labelledby="ctf-method-title">
+<h2 id="ctf-method-title">What is being tested?</h2>
+<p>Let <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>=</mo><mi>C</mi><mrow><mo stretchy="false" form="prefix">(</mo><msup><mi>S</mi><mn>1</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">A=C(S^1)</annotation></semantics></math> and let <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ϕ</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\phi(x)</annotation></semantics></math> be a fixed five-component nonlinear feature map (including an intercept). The readout is</p>
+<div class="ctf-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo></mrow><mo>=</mo><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mn>5</mn></munderover><msub><mi>ϕ</mi><mi>j</mi></msub><mrow><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><mspace width="0.167em"></mspace><msub><mi>w</mi><mi>j</mi></msub><mrow><mo stretchy="false" form="prefix">(</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">f(x,z)=\sum_{j=1}^{5}\phi_j(x)\,w_j(z).</annotation></semantics></math></div>
+<p>Each weight <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>w</mi><mi>j</mi></msub><annotation encoding="application/x-tex">w_j</annotation></semantics></math> is represented by a truncated real Fourier series. This tests a small function-valued readout, not an end-to-end replication of the original network.</p>
+<p>The <strong>pooled control</strong> uses the same tensor-product features and ordinary ridge. The <strong>smooth readout</strong> uses the same features, optimizer, labels, and parameter count, but adds this first-derivative roughness penalty:</p>
+<div class="ctf-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mn>5</mn></munderover><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>K</mi></munderover><msup><mi>k</mi><mn>2</mn></msup><mo minsize="1.2" maxsize="1.2" stretchy="false" form="prefix">(</mo><msubsup><mi>a</mi><mrow><mi>j</mi><mi>k</mi></mrow><mn>2</mn></msubsup><mo>+</mo><msubsup><mi>b</mi><mrow><mi>j</mi><mi>k</mi></mrow><mn>2</mn></msubsup><mo minsize="1.2" maxsize="1.2" stretchy="false" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">\lambda\sum_{j=1}^{5}\sum_{k=1}^{K}k^2\bigl(a_{jk}^{2}+b_{jk}^{2}\bigr).</annotation></semantics></math></div>
+<p>Here <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math> is the number of Fourier modes and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>a</mi><mrow><mi>j</mi><mi>k</mi></mrow></msub><annotation encoding="application/x-tex">a_{jk}</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>b</mi><mrow><mi>j</mi><mi>k</mi></mrow></msub><annotation encoding="application/x-tex">b_{jk}</annotation></semantics></math> are coefficients in an orthonormal real Fourier basis. Set <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\lambda=0</annotation></semantics></math> and both fits must agree: function-valued weights here are a different view of the same hypothesis class.</p>
+<p>Training labels are noisy. Evaluation uses the same noiseless target on a grid of new <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math> values at 180 task angles (2° spacing, offset by 1°); no training task comes from the shaded arc. Outside-arc RMSE uses the entire complement of that arc, not just the grid points used for training. A single seed on synthetic data is a diagnostic, not a performance guarantee.</p>
+<p><a href="https://proceedings.mlr.press/v162/hashimoto22a.html">Inspiration: Hashimoto, Wang &amp; Matsui (ICML 2022)</a>. The three synthetic families and the matched-control experiment are specific to this prototype.</p>
+</section>
+        </div>
+      </div>
+    </section>
+    <section class="frame workspace" id="calibration" data-panel="calibration">
+      <div class="section research-tool">
+        <h2>Probability Calibration Lab</h2>
+        <!-- EDIT TOOL SUMMARY -->
+        <p class="tool-summary">Evaluate held-out binary probability predictions. Plot reliability, report Brier score, log loss and binned calibration error, or compare two models on the same examples with a seeded paired bootstrap.</p>
+        <form id="calibration-form" class="research-form">
+          <label class="span-all">CSV rows: probability A, true label (0 or 1), optional probability B (2–200,000 data rows)<textarea id="calibration-input" maxlength="12582912" spellcheck="false" rows="9" required>prob_a,label,prob_b
+0.02,0,0.12
+0.12,0,0.21
+0.16,0,0.18
+0.25,1,0.42
+0.39,0,0.28
+0.44,1,0.48
+0.72,0,0.55
+0.81,1,0.65
+0.95,1,0.88
+0.97,1,0.84</textarea></label>
+          <label class="span-all">Load CSV file (up to 12 MiB)<input type="file" id="calibration-file" accept=".csv,text/csv,text/plain"></label>
+          <label>Equal-width bins (2–25)<input required type="number" id="calibration-bins" min="2" max="25" value="5"></label>
+          <label>Bootstrap seed<input required type="number" id="calibration-seed" min="0" max="4294967295" value="2026"></label>
+          <div class="span-all research-actions"><button type="submit">Evaluate predictions</button><button type="button" data-export="calibration" disabled>Export reliability CSV</button></div>
+        </form>
+        <p class="research-status" id="calibration-status" role="status"></p>
+        <div id="calibration-results"></div>
+        <details class="tool-method"><summary>Method and limits</summary><p>Binary event probabilities, not top-class confidence. Calibration error depends on binning; inspect counts before interpreting sparse bins. A probability of 0 or 1 contradicted by the observed label yields infinite log loss. The percentile interval uses 500 paired resamples of held-out rows and assumes independent observations; it is not a clustered or time-series interval. Supports 2 to 200,000 rows. Inputs stay in this browser. For a large run, use Save run file instead of Copy run link. <a href="https://proceedings.mlr.press/v70/guo17a.html">Reference: Guo et al.</a></p></details>
+      </div>
+    </section>
+    <section class="frame workspace" id="spiking" data-panel="spiking">
+      <div class="section research-tool">
+        <h2>Integrate-and-Fire Bench</h2>
+        <!-- EDIT TOOL SUMMARY -->
+        <p class="tool-summary">Use a current-driven leaky integrate-and-fire neuron as a reference for checking numerical simulators. Compare the voltage trace, exact threshold crossings and firing-rate curve as you vary the membrane parameters.</p>
+        <form id="spiking-form" class="research-form">
+          <label>Resting voltage (mV)<input type="number" required step="any" id="lif-rest" value="-65"></label>
+          <label>Reset voltage (mV)<input type="number" required step="any" id="lif-reset" value="-65"></label>
+          <label>Threshold voltage (mV)<input type="number" required step="any" id="lif-thr" value="-50"></label>
+          <label>Membrane time constant, 0.1–1000 ms<input type="number" required min=".1" max="1000" step="any" id="lif-tau" value="20"></label>
+          <label>Resistance, 1–2000 MΩ<input type="number" required min="1" max="2000" step="any" id="lif-res" value="100"></label>
+          <label>Constant current, −10 to 10 nA<input type="number" required min="-10" max="10" step="any" id="lif-current" value="0.25"></label>
+          <label>Refractory time, 0–500 ms<input type="number" required min="0" max="500" step="any" id="lif-ref" value="2"></label>
+          <label>Duration, 1–2000 ms<input type="number" required min="1" max="2000" step="any" id="lif-duration" value="200"></label>
+          <div class="span-all research-actions"><button type="submit">Simulate neuron</button><button type="button" data-export="spiking" disabled>Export voltage and spike CSV</button><button type="button" data-export="sweep" disabled>Export rate sweep CSV</button></div>
+        </form>
+        <p class="research-status" id="spiking-status" role="status"></p>
+        <div id="spiking-results"></div>
+        <details class="tool-method"><summary>Method and limits</summary><p>Single deterministic neuron, with a constant input step starting at the resting potential. Between events, voltage follows its analytic exponential solution. Threshold crossings trigger an instantaneous reset, held for the absolute refractory time. The sweep reports steady firing rate, not the finite-window spike count divided by duration. No synapses, conductance dynamics or hardware calibration. <a href="https://neuronaldynamics.epfl.ch/online/Ch1.S3.html">Reference: Gerstner et al.</a></p></details>
+      </div>
+    </section>
+    <section class="frame workspace" id="circuit" data-panel="circuit" data-no-next>
+      <div class="section circuit-studio">
+        <div class="cs-head"><div><h2>Circuit Studio</h2><p class="tool-summary">Draw multi-sheet schematics, analyze supported circuits, and export vector PDFs.</p></div></div>
+        <div class="cs-bar cs-project">
+          <label>Project <input id="cs-title" maxlength="64" value="Memristive readout"></label>
+          <button type="button" id="cs-new" class="cs-light">New project</button>
+          <button type="button" id="cs-open" class="cs-light">Open project</button><input type="file" hidden id="cs-file" accept=".json,application/json">
+          <button type="button" id="cs-save" class="cs-light">Save project</button>
+          <span id="cs-copy-run-slot"></span>
+          <details class="cs-recent" id="cs-recent"><summary>Recent drafts</summary>
+            <ul id="cs-recent-list"></ul><p class="cs-muted" id="cs-recent-empty">No replaced projects are saved in this browser yet.</p>
+          </details>
+          <div class="cs-export"><button type="button" id="cs-jpg">JPEG</button><button type="button" id="cs-pdf">PDF</button></div>
+        </div>
+        <details class="cs-preview-kit cs-lab-expand">
+          <summary>Examples and prewired blocks</summary>
+          <div class="cs-bar cs-example-actions">
+            <button type="button" id="cs-strain-example">Load 7-sheet strain-gauge example</button>
+            <button type="button" id="cs-example" class="cs-light">Load memristive readout</button>
+            <button type="button" id="cs-bridge-example" class="cs-light">Load quarter bridge</button>
+            <button type="button" id="cs-optical-bench" class="cs-light">Load optical receiver</button>
+            <button type="button" id="cs-lif-bench" class="cs-light">Load LIF cell</button>
+          </div>
+          <div class="cs-bar cs-preview-block">
+            <label>Prewired block <select id="cs-block-type"><option value="bridge">Strain-gauge bridge</option><option value="divider">RC low-pass</option></select></label>
+            <button type="button" id="cs-insert-block" class="cs-light">Add as a sheet</button>
+          </div>
+        </details>
+        <details id="cs-project-import" class="cs-inline-details">
+            <summary>Paste project JSON instead</summary>
+            <label for="cs-paste-json">Project JSON</label>
+            <textarea id="cs-paste-json" rows="4" spellcheck="false" placeholder="Paste JSON here"></textarea>
+            <button type="button" id="cs-open-paste" class="cs-light">Open pasted project</button>
+        </details>
+        <p class="cs-preview-status cs-project-notice" id="cs-preview-status" role="status"></p>
+        <p class="cs-preview-status cs-project-notice" id="cs-share-status" role="status"></p>
+        <div class="cs-storage-notice" id="cs-storage-notice" hidden>
+          <p id="cs-storage-status" role="status" aria-live="polite"></p>
+          <button type="button" class="cs-light" id="cs-open-stored" hidden>Open saved draft</button>
+          <button type="button" class="cs-light" id="cs-download-memory">Download current project</button>
+        </div>
+        <dialog id="cs-replace-dialog" aria-labelledby="cs-replace-title" aria-describedby="cs-replace-desc">
+          <h3 id="cs-replace-title">Switch projects?</h3>
+          <p id="cs-replace-desc"></p>
+          <p class="cs-preview-status" id="cs-backup-status" role="status"></p>
+          <form method="dialog" class="cs-bar">
+            <button type="submit" value="save">Save and switch</button>
+            <button type="submit" value="backup" class="cs-light">Switch without downloading</button>
+            <button type="submit" value="discard" class="cs-danger" id="cs-switch-no-backup" hidden>Switch without backup</button>
+            <button type="submit" value="cancel" class="cs-light" autofocus>Cancel</button>
+          </form>
+        </dialog>
+        <div class="cs-bar cs-sheets"><div id="cs-sheet-tabs" role="group" aria-label="Sheets"></div><button type="button" id="cs-addsheet" class="cs-light">+ Sheet</button><button type="button" id="cs-dupesheet" class="cs-light">Duplicate sheet</button><button type="button" id="cs-renamesheet" class="cs-light">Rename</button></div>
+        <div class="cs-workbench">
+          <div class="cs-canvas-side">
+            <div class="cs-bar cs-tools">
+              <button type="button" id="cs-select" aria-pressed="true">Select</button><button type="button" id="cs-wire" aria-pressed="false">Wire</button>
+              <button type="button" id="cs-undo" class="cs-light">Undo</button><button type="button" id="cs-redo" class="cs-light">Redo</button>
+              <div class="cs-zoom">
+                <button type="button" id="cs-fit" class="cs-light">Fit</button>
+                <button type="button" id="cs-zoom-out" class="cs-light">Zoom out</button>
+                <button type="button" id="cs-zoom" class="cs-light">Zoom in</button>
+                <button type="button" id="cs-zoom-selection" class="cs-light" disabled>Zoom to selection</button>
+              </div>
+              <label class="cs-mobile-symbol">Place symbol <select id="cs-mobile-symbol"><option value="">Choose a symbol</option></select></label>
+            </div>
+            <details class="cs-pin-connect">
+              <summary>Connect by pin name</summary>
+              <div class="cs-preview-selects">
+                <label>Start pin <select id="cs-pin-start"></select></label>
+                <label>End pin <select id="cs-pin-end"></select></label>
+                <button type="button" id="cs-pin-connect" class="cs-light">Connect pins</button>
+              </div>
+            </details>
+            <div class="cs-scroll" id="cs-scroll"><svg id="cs-board" viewBox="0 0 960 540" aria-label="Schematic canvas" role="group"></svg></div>
+            <div class="cs-hint"><span id="cs-status" role="status">Drag a symbol to move it. Choose Wire to connect pins.</span><span id="cs-count"></span></div>
+          </div>
+          <aside class="cs-side" aria-label="Circuit editor controls">
+            <h3>Symbols</h3>
+            <div class="cs-palette" id="cs-palette"></div>
+            <div id="cs-symbol-descriptions" hidden></div>
+            <div id="cs-symbol-help" class="cs-symbol-help" aria-hidden="true" hidden><strong></strong><span></span></div>
+            <details class="cs-symbol-guide"><summary>Symbol meanings</summary><dl id="cs-symbol-guide"></dl></details>
+            <h3>Selection</h3>
+            <p id="cs-inspect" class="cs-muted">Select a symbol or a wire.</p>
+            <div id="cs-properties" hidden>
+              <label id="cs-ref-label">Reference <input id="cs-ref" maxlength="32"></label>
+              <label id="cs-value-label">Value <input id="cs-value" maxlength="40"></label>
+              <div class="cs-bar cs-ins-buttons"><button type="button" id="cs-rotate" class="cs-light">Rotate</button><button type="button" id="cs-copy" class="cs-light">Duplicate</button><button type="button" id="cs-delete" class="cs-danger">Delete</button></div>
+            </div>
+            <details id="cs-label-controls" class="cs-label-controls" hidden>
+              <summary>Adjust label placement</summary>
+              <p class="cs-muted">Offsets in canvas units, from the default position. Positive Y moves down.</p>
+              <label>Label <select id="cs-label-kind"><option value="ref">Reference</option><option value="value">Value</option></select></label>
+              <div class="cs-inline-inputs">
+                <label>X offset <input id="cs-label-x" type="number" min="-400" max="400" step="1" value="0"></label>
+                <label>Y offset <input id="cs-label-y" type="number" min="-400" max="400" step="1" value="0"></label>
+              </div>
+              <div class="cs-bar"><button type="button" id="cs-label-apply" class="cs-light">Move label</button><button type="button" id="cs-label-reset" class="cs-light">Restore auto</button></div>
+            </details>
+            <div class="cs-netbox"><h3>Named nets</h3><div id="cs-nets" class="cs-muted"></div></div>
+          </aside>
+        </div>
+        <section class="cs-preview-kit cs-preview-analysis" aria-labelledby="cs-analysis-title">
+          <div class="cs-preview-top"><h3 id="cs-analysis-title">DC operating point</h3></div>
+          <p>Measure steady-state node voltages, branch currents, and power across connected sheets.</p>
+          <div class="cs-bar cs-preview-block">
+            <label>Gauge ΔR (Ω, for tagged resistors) <input id="cs-delta" type="number" step="any" value="0.35"></label>
+            <button type="button" id="cs-simulate">Run DC analysis</button>
+          </div>
+          <p class="cs-preview-status" id="cs-simulation-status" role="status"></p>
+          <button type="button" class="cs-light" id="cs-go-lif" hidden>Open LIF transient</button>
+          <div id="cs-dc-probe" class="cs-lab-feature" hidden>
+            <h4>Two-node voltage probe</h4>
+            <div class="cs-lab-fields">
+              <label>Positive node <select id="cs-probe-plus"></select></label>
+              <label>Negative node <select id="cs-probe-minus"></select></label>
+            </div>
+            <output id="cs-probe-result" class="cs-preview-result" aria-live="polite"></output>
+          </div>
+          <div id="cs-simulation-results"></div>
+          <details><summary>Model and limits</summary>
+            <p>Uses modified nodal analysis with ideal DC sources, resistors, open capacitors, shorted inductors, and ideal linear op-amps. Matching net labels connect sheets; wire crossings alone do not. Pin order sets the sign of voltage and current; negative power means delivery. ΔR applies only to resistors labeled “nominal Ω + ΔR”.</p>
+            <p>Unwired terminals, unsupported parts, and circuits with no unique solution are reported. Results outside an op-amp’s supply rails are flagged, not clipped. This does not test stability, start-up, transient response, hardware ratings, or nonlinear failure modes.</p>
+          </details>
+        </section>
+        <details class="cs-preview-kit cs-lab-expand" id="cs-ac-panel">
+          <summary>Small-signal AC and resistor noise</summary>
+          <p>Drive one built-in voltage source at 1 V AC and measure a differential voltage between named nets. Other independent voltage sources have zero AC amplitude. Set the shared op-amp gain-bandwidth product.</p>
+          <div class="cs-lab-fields">
+            <label>Drive source <select id="cs-ac-drive"></select></label>
+            <label>AC positive node <select id="cs-ac-plus"></select></label>
+            <label>AC negative node <select id="cs-ac-minus"></select></label>
+            <label>Start (Hz) <input id="cs-ac-start" type="number" min=".001" step="any" value="100"></label>
+            <label>Stop (Hz) <input id="cs-ac-stop" type="number" min=".001" step="any" value="10000000"></label>
+            <label>Op-amp GBW (MHz) <input id="cs-ac-gbw" type="number" min=".000001" step="any" value="20"></label>
+          </div>
+          <label class="cs-lab-check"><input type="checkbox" id="cs-ac-noise" checked> Include resistor thermal noise at 300 K</label>
+          <div class="cs-bar"><button type="button" id="cs-ac-run">Run AC sweep</button><button type="button" id="cs-ac-csv" class="cs-light" disabled>Download AC data</button></div>
+          <p id="cs-ac-status" class="cs-preview-status" role="status"></p>
+          <div id="cs-ac-result" class="cs-lab-plot"></div>
+          <details><summary>AC model and limits</summary><p>Linear RLC and single-pole op-amps with DC open-loop gain of 100,000. The sweep does not check bias or saturation; inspect the DC operating point separately. The noise estimate includes independent resistor noise only, including any emulator resistors. No photodiode device or shot-noise model, active-device noise, or ADC sample-and-hold.</p><p><a href="https://www.ti.com/lit/an/sboa122/sboa122.pdf">Reference: Texas Instruments, transimpedance compensation</a></p></details>
+        </details>
+        <details class="cs-preview-kit cs-lab-expand" id="cs-lif-panel">
+          <summary>LIF transient and refractory timing</summary>
+          <p>Simulate the LIF example’s membrane, threshold, and reset. The model reads component values from the schematic and treats the reset switch as a finite on-resistance. The membrane starts at 0 V.</p>
+          <div class="cs-lab-fields">
+            <label>Refractory hold (ms) <input id="cs-lif-hold" type="number" min=".001" step="any" value=".8"></label>
+            <label>Reset on-resistance (Ω) <input id="cs-lif-ron" type="number" min=".001" step="any" value="1000"></label>
+            <label>Duration (ms) <input id="cs-lif-duration" type="number" min=".1" step="any" value="35"></label>
+          </div>
+          <button type="button" id="cs-lif-run">Run LIF transient</button>
+          <p id="cs-lif-status" class="cs-preview-status" role="status"></p>
+          <div id="cs-lif-result" class="cs-lab-plot"></div>
+          <details><summary>Transient model and limits</summary><p>Exact exponential evolution between threshold and reset events with an ideal one-shot hold. The orange line denotes threshold and points mark spikes. Supports the LIF example topology. This model excludes device parasitics and comparator propagation delay.</p></details>
+        </details>
+        <details class="tool-method"><summary>How to use Circuit Studio</summary><p>Pick a symbol, then tap the board to place it. In Wire mode, tap near a blue pin to snap to it, or choose both pins by name. Add optional corners by tapping the grid. Add a Junction symbol to branch a connection. Use matching net labels on different sheets to show a shared signal. Projects autosave in this browser; save a project file to move it elsewhere.</p><p>JPEG exports the current sheet; PDF includes every sheet as vector drawings. The DC panel models only supported components. The memristive drawing example contains an illustrative symbol, not a device model.</p></details>
+      </div>
+    </section>
+    <section class="frame workspace" id="sequences" data-panel="sequences">
+      <div class="section" id="oeis-explorer">
+                <h2>OEIS Sequence Explorer</h2>
+                <!-- EDIT TOOL SUMMARY -->
+                <p class="tool-summary">Find an integer sequence by keyword or by its ID, such as <code>A000045</code>. Data courtesy of <a href="https://oeis.org">OEIS®</a> (CC BY-NC 3.0).</p>
+                
+                <form id="oeis-form" onsubmit="event.preventDefault(); loadOEIS();">
+                    <input
+                        type="text"
+                        id="oeis-input"
+                        maxlength="256"
+                        placeholder="e.g. A000045, primes, partition numbers"
+                        autocomplete="off"
+                        aria-label="OEIS search"
+                    >
+                    <button type="submit">Search</button>
+                    <button type="button" id="oeis-clear" onclick="clearOEIS()">Clear</button>
+                </form>
+                <a id="oeis-direct" target="_blank" rel="noopener" hidden>Open results on OEIS</a>
+                
+                <div id="oeis-feedback" aria-live="polite"></div>
+                <div id="oeis-frame-wrapper">
+                    <iframe id="oeis-frame" title="OEIS Result" loading="lazy"></iframe>
+                </div>
+            </div>
+    </section>
+    <section class="frame workspace" id="experiments" data-panel="experiments">
+      <div class="section" id="doe-tool">
+                <h2>Design of Experiments (DOE) Builder</h2>
+                <!-- EDIT TOOL SUMMARY -->
+                <p class="tool-summary">Plan a full factorial experiment or use a published two-level fraction to reduce the run count. See which effects are aliased and optionally enter real settings for each factor.</p>
+                
+                <form id="doe-config" onsubmit="event.preventDefault(); buildDOE();">
+                    <label>Factors (comma-separated):
+                        <input type="text" id="doe-factors" placeholder="A,B,C,D" value="A,B,C">
+                    </label>
+                    <label>Levels per factor (blank means two):
+                        <input type="text" id="doe-levels" placeholder="2,2,2">
+                    </label>
+                    <label>Design Type:
+                        <select id="doe-type">
+                            <option value="full">Full Factorial</option>
+                            <option value="frac-1-2">2^k Half Fraction (1/2)</option>
+                            <option value="frac-1-4">2^k Quarter Fraction (1/4)</option>
+                            <option value="frac-1-8">2^k Eighth Fraction (1/8)</option>
+                        </select>
+                    </label>
+                    <label style="display:inline-block;">
+                        Randomize:
+                        <input type="checkbox" id="doe-rand" checked>
+                    </label>
+                    <button type="submit">Generate</button>
+                    <button type="button" onclick="loadDOEExample()">Example</button>
+                    <details id="doe-settings">
+                        <summary>Actual factor settings (optional)</summary>
+                        <p id="doe-settings-help">Enter a comma-separated list in level order for each factor. For two levels, enter low then high, such as 20 °C, 40 °C. Blank factors show coded values only.</p>
+                        <div id="doe-setting-fields"></div>
+                    </details>
+                </form>
+                
+                <div id="doe-meta" role="status" style="margin-top:0.8rem;font-size:0.85rem;"></div>
+                <div id="doe-results" style="margin-top:1rem; overflow-x:auto;"></div>
+            </div>
+    </section>
+    <section class="frame workspace" id="utilities" data-panel="utilities">
+      <div class="section">
+        <h2>Other Utilities</h2>
+        <p class="tool-summary">Tools for BGecko’s broader work, separate from the core research workbenches.</p>
+        <ul><li><a href="#space">Orbit Lab</a><p>Replay one satellite or compare two by NORAD catalog ID.</p></li>
+        <li><a href="#clocks">World Clocks</a><p>Compare local times across 14 reference zones.</p></li><li><a href="#sequences">OEIS Sequence Explorer</a><p>Find published integer sequences.</p></li></ul>
+      </div>
+    </section>
+    <section class="frame workspace" id="space" data-panel="space">
+      <div class="section">
+        <h2>Orbit Lab</h2>
+        <!-- EDIT TOOL SUMMARY -->
+        <p class="tool-summary">Enter one NORAD catalog ID or two separated by a comma. Compare their ground tracks, altitude, speed, and modeled distance on one UTC clock.</p>
+        <div class="space-actions">
+          <button id="load-dashboard" type="button" hidden>Load Orbit Lab here</button>
+          <a id="orbit-lab-link" href="orbit-lab.html">Open full Orbit Lab</a>
+        </div>
+        <div id="space-frame-wrap"></div>
+      </div>
+    </section>
+    <section class="frame workspace" id="files" data-panel="files">
+      <div class="section" id="pdf-manager">
+                <h2>Research Files</h2>
+                <!-- EDIT TOOL SUMMARY -->
+                <p class="tool-summary">Browse public research files hosted in BGecko’s <a href="https://github.com/BGeckoResearch/PUBLIC_DATA">PUBLIC_DATA</a> repository.</p>
+                
+                <table id="pdfTable">
+                    <thead>
+                        <tr><th>Filename</th><th>Download</th></tr>
+                    </thead>
+                    
+                    <tbody>
+                        <!-- rows appended here -->
+                    </tbody>
+                </table>
+            </div>
+            
+            <script>
+                
+                // ---------- CONFIG ----------
+                const PUBLIC_OWNER  = 'BGeckoResearch';
+                const PUBLIC_REPO   = 'PUBLIC_DATA';
+                // ---------- LIST FILES FROM PUBLIC_DATA ----------
+                async function loadVaultFiles() {
+                    const tableBody = document.querySelector('#pdfTable tbody');
+                    tableBody.innerHTML = '';
+                    
+                    function showMessage(msg) {
+                        const row = document.createElement('tr');
+                        const cell = document.createElement('td');
+                        cell.colSpan = 2;
+                        cell.textContent = msg;
+                        row.appendChild(cell);
+                        tableBody.appendChild(row);
+                    }
+
+                    try {
+                        const res = await fetch(
+                            'https://api.github.com/repos/' +
+                            PUBLIC_OWNER + '/' + PUBLIC_REPO + '/contents/'
+                        );
+
+                        if (!res.ok) {
+                            showMessage('Could not load files from PUBLIC_DATA.');
+                            console.error('GitHub API error:', res.status, await res.text());
+                            return;
+                        }
+
+                        const items = await res.json();
+
+                        // Allowed extensions: pdf, zip, jpg, jpeg, png
+                        const allowed = items.filter(item => {
+                            if (item.type !== 'file') return false;
+                            const n = item.name.toLowerCase();
+                            return (
+                                n.endsWith('.pdf') ||
+                                n.endsWith('.zip') ||
+                                n.endsWith('.jpg') ||
+                                n.endsWith('.jpeg') ||
+                                n.endsWith('.png')
+                            
+                            );
+                        
+                        });
+
+                        if (!allowed.length) {
+                            showMessage('No files found in PUBLIC_DATA yet.');
+                            return;
+                        }
+                        
+                        allowed.forEach(file => {
+                            
+                            const row = document.createElement('tr');
+                            
+                            const nameCell = document.createElement('td');
+                            nameCell.textContent = file.name;
+
+                            const linkCell = document.createElement('td');
+                            const a = document.createElement('a');
+                            a.href = file.download_url;   // direct download URL
+                            a.textContent = 'Download';
+                            a.target = '_blank';
+                            a.rel = 'noopener';
+
+                            linkCell.appendChild(a);
+                            row.appendChild(nameCell);
+                            row.appendChild(linkCell);
+                            tableBody.appendChild(row);
+                        });
+                    } catch (err) {
+                        console.error(err);
+                        showMessage('Error loading files from PUBLIC_DATA.');
+                    }
+                }
+
+                document.addEventListener('DOMContentLoaded', loadVaultFiles);
+            </script>
+    </section>
+    <section class="frame workspace" id="clocks" data-panel="clocks">
+      <div class="section"><h2>World Clocks</h2>
+      <!-- EDIT TOOL SUMMARY -->
+      <p class="tool-summary">Compare local times in San Antonio, London, Tokyo, and other locations alongside UTC.</p>
+<div class="bottom-clock-bar">
+        <div id="clocks-container">
+            <div class="test-clock" data-tz="America/Los_Angeles">
+                <div class="time-title">Los Angeles</div>
+                <div class="digital">--:--:--</div>
+                <canvas width="100" height="100"></canvas>
+            </div>
+            <div class="test-clock" data-tz="America/Denver">
+                <div class="time-title">Denver</div>
+                <div class="digital">--:--:--</div>
+                <canvas width="100" height="100"></canvas>
+            </div>
+            <div class="test-clock" data-tz="America/Chicago">
+                <div class="time-title">San Antonio</div>
+                <div class="digital">--:--:--</div>
+                <canvas width="100" height="100"></canvas>
+            </div>
+            <div class="test-clock" data-tz="America/New_York">
+                <div class="time-title">New York</div>
+                <div class="digital">--:--:--</div>
+                <canvas width="100" height="100"></canvas>
+            </div>
+            <div class="test-clock" data-tz="UTC">
+                <div class="time-title">UTC</div>
+                <div class="digital">--:--:--</div>
+                <canvas width="100" height="100"></canvas>
+            </div>
+            <div class="test-clock" data-tz="Europe/London">
+                <div class="time-title">London</div>
+                <div class="digital">--:--:--</div>
+                <canvas width="100" height="100"></canvas>
+            </div>
+            <div class="test-clock" data-tz="Europe/Zurich">
+                <div class="time-title">Zurich</div>
+                <div class="digital">--:--:--</div>
+                <canvas width="100" height="100"></canvas>
+            </div>
+            <div class="test-clock" data-tz="Africa/Johannesburg">
+                <div class="time-title">Johannesburg</div>
+                <div class="digital">--:--:--</div>
+                <canvas width="100" height="100"></canvas>
+            </div>
+            <div class="test-clock" data-tz="Asia/Dubai">
+                <div class="time-title">Dubai</div>
+                <div class="digital">--:--:--</div>
+                <canvas width="100" height="100"></canvas>
+            </div>
+            <div class="test-clock" data-tz="Asia/Kolkata">
+                <div class="time-title">Bangalore</div>
+                <div class="digital">--:--:--</div>
+                <canvas width="100" height="100"></canvas>
+            </div>
+            <div class="test-clock" data-tz="Asia/Bangkok">
+                <div class="time-title">Bangkok</div>
+                <div class="digital">--:--:--</div>
+                <canvas width="100" height="100"></canvas>
+            </div>
+            <div class="test-clock" data-tz="Asia/Shanghai">
+                <div class="time-title">Beijing</div>
+                <div class="digital">--:--:--</div>
+                <canvas width="100" height="100"></canvas>
+            </div>
+            <div class="test-clock" data-tz="Asia/Tokyo">
+                <div class="time-title">Tokyo</div>
+                <div class="digital">--:--:--</div>
+                <canvas width="100" height="100"></canvas>
+            </div>
+            <div class="test-clock" data-tz="Australia/Sydney">
+                <div class="time-title">Sydney</div>
+                <div class="digital">--:--:--</div>
+                <canvas width="100" height="100"></canvas>
+            </div>
+        </div>
+    </div></div>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="frame footer-inner">
+      <p>BGecko Garden <span>· Learn how to see.</span></p>
+      <nav aria-label="More from BGecko" class="footer-links">
+        <a href="https://bgecko.org/bgecko-research/">Research</a>
+        <a href="https://bgecko.org/polytechnic/">Polytechnic</a>
+        <a href="changelog.html">Changelog</a>
+        <a href="https://github.com/BGeckoResearch/BGeckoResearch.github.io#readme">Garden source</a>
+      </nav>
+      <p>Report an error or suggest an improvement: <a href="mailto:research@bgecko.org">research@bgecko.org</a></p>
+    </div>
+  </footer>
+  </div>
+<script>
+        function drawClock(ctx, time) {
+            const r = ctx.canvas.height/2;
+            ctx.clearRect(0,0,ctx.canvas.width,ctx.canvas.height);
+            ctx.save(); ctx.translate(r,r);
+            // outer
+            ctx.beginPath();
+            ctx.arc(0,0,r-2,0,2*Math.PI);
+            ctx.fillStyle = '#fff';
+            ctx.fill();
+            ctx.lineWidth = 2;
+            ctx.strokeStyle = '#00BFFF';
+            ctx.stroke();
+            // numbers
+            for(let num=1; num<=12; num++){
+                const ang = num * Math.PI/6;
+                ctx.rotate(ang);
+                ctx.translate(0, -r+12);
+                ctx.rotate(-ang);
+                ctx.fillStyle = '#222';
+                ctx.font = '10px sans-serif';
+                ctx.fillText(num.toString(), -5, 4);
+                ctx.rotate(ang);
+                ctx.translate(0, r-12);
+                ctx.rotate(-ang);
+            }
+            // hands
+            const h = time.hour%12,
+                  m = time.minute,
+                  s = time.second,
+                  hAng = (h*Math.PI/6) + (m*Math.PI/360),
+                  mAng = (m*Math.PI/30) + (s*Math.PI/1800),
+                  sAng = s*Math.PI/30;
+            ctx.strokeStyle = '#000'; ctx.lineWidth = 4;
+            ctx.beginPath(); ctx.moveTo(0,0); ctx.rotate(hAng);
+            ctx.lineTo(0, -r*0.5); ctx.stroke(); ctx.rotate(-hAng);
+            ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.moveTo(0,0); ctx.rotate(mAng);
+            ctx.lineTo(0, -r*0.75); ctx.stroke(); ctx.rotate(-mAng);
+            ctx.strokeStyle = '#FF3333'; ctx.lineWidth=1;
+            ctx.beginPath(); ctx.moveTo(0,0); ctx.rotate(sAng);
+            ctx.lineTo(0, -r*0.9); ctx.stroke(); ctx.rotate(-sAng);
+            ctx.restore();
+        }
+        let frozenClockTime = null, displayedClockTime = null;
+        const clockFormats = new Map();
+        function updateClocks() {
+            const time = new Date(frozenClockTime ?? Math.floor(Date.now()/1000)*1000);
+            displayedClockTime = time.getTime();
+            document.querySelectorAll('.test-clock').forEach(clock => {
+                const tz = clock.dataset.tz;
+                if (!clockFormats.has(tz)) clockFormats.set(tz, new Intl.DateTimeFormat('en-GB',{
+                    timeZone:tz, hour:'2-digit', minute:'2-digit', second:'2-digit', hourCycle:'h23'
+                }));
+                const f=clockFormats.get(tz);
+                const t=Object.fromEntries(f.formatToParts(time).filter(x=>x.type!=='literal').map(x=>[x.type,Number(x.value)]));
+                clock.querySelector('.digital').textContent = f.format(time);
+                drawClock(clock.querySelector('canvas').getContext('2d'), t);
+            });
+            let note=document.getElementById('clock-snapshot');
+            if(!note){
+                note=document.createElement('p');note.id='clock-snapshot';note.className='tool-summary';
+                const clocks=document.getElementById('clocks-container');
+                clocks.before(note);
+            }
+            note.hidden=frozenClockTime===null;
+            note.textContent=frozenClockTime===null?'':'Snapshot at '+time.toISOString()+' UTC';
+        }
+        (window.GardenRunAdapters??={}).clocks={
+            capture:()=>({utc:new Date(displayedClockTime??Date.now()).toISOString()}),
+            restore:(state)=>{
+                const value=typeof state?.utc==='string'&&state.utc.length===24?Date.parse(state.utc):NaN;
+                if(!Number.isFinite(value)||new Date(value).toISOString()!==state.utc)throw new Error('Invalid clock snapshot.');
+                frozenClockTime=value;
+                updateClocks();
+            },
+            resume:()=>{frozenClockTime=null;updateClocks();}
+        };
+        document.addEventListener('DOMContentLoaded', () => {
+            updateClocks();
+            setInterval(updateClocks, 1000);
+        });
+    </script>
+
+    <script>
+        // --- OEIS Explorer Logic ---
+        let sharedOEISQuery = null;
+        (window.GardenRunAdapters??={}).sequences={
+            capture:()=>sharedOEISQuery?{query:sharedOEISQuery}:null,
+            restore:(state)=>{
+                if(typeof state?.query!=='string'||!state.query.trim()||state.query.length>256)throw new Error('Invalid OEIS search.');
+                document.getElementById('oeis-input').value=state.query;
+                loadOEIS();
+            }
+        };
+        function loadOEIS() {
+            const inputEl = document.getElementById('oeis-input');
+            const feedback = document.getElementById('oeis-feedback');
+            const frame = document.getElementById('oeis-frame');
+            const raw = inputEl.value.trim();
+            
+            if (!raw) {
+                feedback.textContent = "Enter a keyword or sequence ID.";
+                return;
+            }
+            
+            sharedOEISQuery=raw;
+            // Recognize canonical OEIS ID: A + 6 digits
+            const isID = /^A\d{6}$/i.test(raw);
+            const query = isID ? raw.toUpperCase() : encodeURIComponent(raw);
+            
+            // Build URL: direct sequence page if ID, else search results page.
+            const url = isID ? `https://oeis.org/${query}` : `https://oeis.org/search?q=${query}`;
+            
+            feedback.textContent = "Loading...";
+            frame.src = url;
+            const direct = document.getElementById("oeis-direct");
+            direct.href = url;
+            direct.hidden = false;
+            
+            // Give minimal UX signal when load completes
+            frame.onload = () => {
+                feedback.textContent = isID
+                    ? `Loaded sequence ${query}.`
+                    : `Search results for “${raw}”.`;
+            };
+        }
+        
+        function clearOEIS() {
+            sharedOEISQuery=null;
+            document.getElementById("oeis-direct").hidden = true;
+            document.getElementById('oeis-input').value = "";
+            document.getElementById('oeis-frame').src = "about:blank";
+            document.getElementById('oeis-feedback').textContent = "";
+        }
+    </script>
+    
+    <script src="doe-builder.js?v=110" defer></script>
+</body>
+</html>

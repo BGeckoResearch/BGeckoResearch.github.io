@@ -1,0 +1,884 @@
+{
+  "version": 1,
+  "title": "Conductance-mode LIF with refractory clamp",
+  "sheets": [
+    {
+      "id": "bias",
+      "name": "01 | Drive and references",
+      "parts": [
+        {
+          "id": "head",
+          "type": "note",
+          "x": 480,
+          "y": 55,
+          "ref": "Stimulus and reference rails",
+          "value": "Ideal bench supplies. Magnitudes are set for the initial tonic test.",
+          "rot": 0
+        },
+        {
+          "id": "ve",
+          "type": "source",
+          "x": 140,
+          "y": 250,
+          "ref": "VE1",
+          "value": "1.8 V",
+          "rot": 0
+        },
+        {
+          "id": "vex",
+          "type": "net",
+          "x": 235,
+          "y": 135,
+          "ref": "V_EX",
+          "value": "",
+          "rot": 0
+        },
+        {
+          "id": "gve",
+          "type": "gnd",
+          "x": 140,
+          "y": 340,
+          "ref": "GND",
+          "value": "",
+          "rot": 0
+        },
+        {
+          "id": "vi",
+          "type": "source",
+          "x": 365,
+          "y": 250,
+          "ref": "VI1",
+          "value": "0.2 V",
+          "rot": 0
+        },
+        {
+          "id": "vin",
+          "type": "net",
+          "x": 465,
+          "y": 135,
+          "ref": "V_INH",
+          "value": "",
+          "rot": 0
+        },
+        {
+          "id": "gvi",
+          "type": "gnd",
+          "x": 365,
+          "y": 340,
+          "ref": "GND",
+          "value": "",
+          "rot": 0
+        },
+        {
+          "id": "vl",
+          "type": "source",
+          "x": 585,
+          "y": 250,
+          "ref": "VL1",
+          "value": "0.4 V",
+          "rot": 0
+        },
+        {
+          "id": "vleak",
+          "type": "net",
+          "x": 685,
+          "y": 135,
+          "ref": "V_LEAK",
+          "value": "",
+          "rot": 0
+        },
+        {
+          "id": "gvl",
+          "type": "gnd",
+          "x": 585,
+          "y": 340,
+          "ref": "GND",
+          "value": "",
+          "rot": 0
+        },
+        {
+          "id": "vt",
+          "type": "source",
+          "x": 800,
+          "y": 250,
+          "ref": "VT1",
+          "value": "0.9 V",
+          "rot": 0
+        },
+        {
+          "id": "vthr",
+          "type": "net",
+          "x": 895,
+          "y": 135,
+          "ref": "V_TH",
+          "value": "",
+          "rot": 0
+        },
+        {
+          "id": "gvt",
+          "type": "gnd",
+          "x": 800,
+          "y": 340,
+          "ref": "GND",
+          "value": "",
+          "rot": 0
+        },
+        {
+          "id": "footer",
+          "type": "note",
+          "x": 480,
+          "y": 425,
+          "ref": "Reset clamps to circuit ground",
+          "value": "0.8 ms target reset window; membrane decays through the enabled NMOS.",
+          "rot": 0
+        }
+      ],
+      "wires": [
+        {
+          "id": "W1",
+          "a": {
+            "id": "ve",
+            "i": 0
+          },
+          "b": {
+            "id": "vex",
+            "i": 0
+          },
+          "corners": [
+            [
+              140,
+              135
+            ]
+          ]
+        },
+        {
+          "id": "W2",
+          "a": {
+            "id": "ve",
+            "i": 1
+          },
+          "b": {
+            "id": "gve",
+            "i": 0
+          },
+          "corners": []
+        },
+        {
+          "id": "W3",
+          "a": {
+            "id": "vi",
+            "i": 0
+          },
+          "b": {
+            "id": "vin",
+            "i": 0
+          },
+          "corners": [
+            [
+              365,
+              135
+            ]
+          ]
+        },
+        {
+          "id": "W4",
+          "a": {
+            "id": "vi",
+            "i": 1
+          },
+          "b": {
+            "id": "gvi",
+            "i": 0
+          },
+          "corners": []
+        },
+        {
+          "id": "W5",
+          "a": {
+            "id": "vl",
+            "i": 0
+          },
+          "b": {
+            "id": "vleak",
+            "i": 0
+          },
+          "corners": [
+            [
+              585,
+              135
+            ]
+          ]
+        },
+        {
+          "id": "W6",
+          "a": {
+            "id": "vl",
+            "i": 1
+          },
+          "b": {
+            "id": "gvl",
+            "i": 0
+          },
+          "corners": []
+        },
+        {
+          "id": "W7",
+          "a": {
+            "id": "vt",
+            "i": 0
+          },
+          "b": {
+            "id": "vthr",
+            "i": 0
+          },
+          "corners": [
+            [
+              800,
+              135
+            ]
+          ]
+        },
+        {
+          "id": "W8",
+          "a": {
+            "id": "vt",
+            "i": 1
+          },
+          "b": {
+            "id": "gvt",
+            "i": 0
+          },
+          "corners": []
+        }
+      ]
+    },
+    {
+      "id": "membrane",
+      "name": "02 | Membrane and reset",
+      "parts": [
+        {
+          "id": "head",
+          "type": "note",
+          "x": 480,
+          "y": 54,
+          "ref": "Conductance-summing membrane",
+          "value": "Branches sum at V_MEM. The capacitor is open in the DC companion.",
+          "rot": 0
+        },
+        {
+          "id": "nex",
+          "type": "net",
+          "x": 165,
+          "y": 145,
+          "ref": "V_EX",
+          "value": "",
+          "rot": 180
+        },
+        {
+          "id": "rex",
+          "type": "resistor",
+          "x": 400,
+          "y": 145,
+          "ref": "RE",
+          "value": "4.7 MΩ",
+          "rot": 0
+        },
+        {
+          "id": "jt",
+          "type": "junction",
+          "x": 565,
+          "y": 145,
+          "ref": "J",
+          "value": "",
+          "rot": 0
+        },
+        {
+          "id": "ninh",
+          "type": "net",
+          "x": 165,
+          "y": 220,
+          "ref": "V_INH",
+          "value": "",
+          "rot": 180
+        },
+        {
+          "id": "ri",
+          "type": "resistor",
+          "x": 400,
+          "y": 220,
+          "ref": "RI",
+          "value": "10 MΩ",
+          "rot": 0
+        },
+        {
+          "id": "jm",
+          "type": "junction",
+          "x": 565,
+          "y": 220,
+          "ref": "J",
+          "value": "",
+          "rot": 0
+        },
+        {
+          "id": "nvm",
+          "type": "net",
+          "x": 725,
+          "y": 220,
+          "ref": "V_MEM",
+          "value": "",
+          "rot": 0
+        },
+        {
+          "id": "nl",
+          "type": "net",
+          "x": 165,
+          "y": 295,
+          "ref": "V_LEAK",
+          "value": "",
+          "rot": 180
+        },
+        {
+          "id": "rl",
+          "type": "resistor",
+          "x": 400,
+          "y": 295,
+          "ref": "RL",
+          "value": "10 MΩ",
+          "rot": 0
+        },
+        {
+          "id": "jb",
+          "type": "junction",
+          "x": 565,
+          "y": 295,
+          "ref": "J",
+          "value": "",
+          "rot": 0
+        },
+        {
+          "id": "cm",
+          "type": "capacitor",
+          "x": 495,
+          "y": 385,
+          "ref": "CM",
+          "value": "1 nF",
+          "rot": 0
+        },
+        {
+          "id": "gc",
+          "type": "gnd",
+          "x": 565,
+          "y": 460,
+          "ref": "GND",
+          "value": "",
+          "rot": 0
+        },
+        {
+          "id": "qreset",
+          "type": "nmos",
+          "x": 802,
+          "y": 384,
+          "ref": "QRESET",
+          "value": "Reset clamp",
+          "rot": 0
+        },
+        {
+          "id": "nreset",
+          "type": "net",
+          "x": 680,
+          "y": 385,
+          "ref": "RESET_H",
+          "value": "",
+          "rot": 180
+        },
+        {
+          "id": "gq",
+          "type": "gnd",
+          "x": 822,
+          "y": 460,
+          "ref": "GND",
+          "value": "",
+          "rot": 0
+        }
+      ],
+      "wires": [
+        {
+          "id": "W1",
+          "a": {
+            "id": "nex",
+            "i": 0
+          },
+          "b": {
+            "id": "rex",
+            "i": 0
+          },
+          "corners": []
+        },
+        {
+          "id": "W2",
+          "a": {
+            "id": "rex",
+            "i": 1
+          },
+          "b": {
+            "id": "jt",
+            "i": 0
+          },
+          "corners": []
+        },
+        {
+          "id": "W3",
+          "a": {
+            "id": "ninh",
+            "i": 0
+          },
+          "b": {
+            "id": "ri",
+            "i": 0
+          },
+          "corners": []
+        },
+        {
+          "id": "W4",
+          "a": {
+            "id": "ri",
+            "i": 1
+          },
+          "b": {
+            "id": "jm",
+            "i": 0
+          },
+          "corners": []
+        },
+        {
+          "id": "W5",
+          "a": {
+            "id": "nl",
+            "i": 0
+          },
+          "b": {
+            "id": "rl",
+            "i": 0
+          },
+          "corners": []
+        },
+        {
+          "id": "W6",
+          "a": {
+            "id": "rl",
+            "i": 1
+          },
+          "b": {
+            "id": "jb",
+            "i": 0
+          },
+          "corners": []
+        },
+        {
+          "id": "W7",
+          "a": {
+            "id": "jt",
+            "i": 0
+          },
+          "b": {
+            "id": "jm",
+            "i": 0
+          },
+          "corners": []
+        },
+        {
+          "id": "W8",
+          "a": {
+            "id": "jm",
+            "i": 0
+          },
+          "b": {
+            "id": "jb",
+            "i": 0
+          },
+          "corners": []
+        },
+        {
+          "id": "W9",
+          "a": {
+            "id": "jb",
+            "i": 0
+          },
+          "b": {
+            "id": "cm",
+            "i": 0
+          },
+          "corners": [
+            [
+              565,
+              350
+            ],
+            [
+              455,
+              350
+            ]
+          ]
+        },
+        {
+          "id": "W10",
+          "a": {
+            "id": "cm",
+            "i": 1
+          },
+          "b": {
+            "id": "gc",
+            "i": 0
+          },
+          "corners": [
+            [
+              565,
+              385
+            ]
+          ]
+        },
+        {
+          "id": "W11",
+          "a": {
+            "id": "jm",
+            "i": 0
+          },
+          "b": {
+            "id": "nvm",
+            "i": 0
+          },
+          "corners": []
+        },
+        {
+          "id": "W12",
+          "a": {
+            "id": "nreset",
+            "i": 0
+          },
+          "b": {
+            "id": "qreset",
+            "i": 0
+          },
+          "corners": []
+        },
+        {
+          "id": "W13",
+          "a": {
+            "id": "jb",
+            "i": 0
+          },
+          "b": {
+            "id": "qreset",
+            "i": 1
+          },
+          "corners": [
+            [
+              822,
+              295
+            ]
+          ]
+        },
+        {
+          "id": "W14",
+          "a": {
+            "id": "qreset",
+            "i": 2
+          },
+          "b": {
+            "id": "gq",
+            "i": 0
+          },
+          "corners": []
+        }
+      ]
+    },
+    {
+      "id": "event",
+      "name": "03 | Event and refractory logic",
+      "parts": [
+        {
+          "id": "head",
+          "type": "note",
+          "x": 480,
+          "y": 50,
+          "ref": "Event and refractory controller",
+          "value": "Behavioral block. Comparators and stateful logic are not modeled in Circuit Studio.",
+          "rot": 0
+        },
+        {
+          "id": "np",
+          "type": "net",
+          "x": 135,
+          "y": 182,
+          "ref": "V_MEM",
+          "value": "",
+          "rot": 180
+        },
+        {
+          "id": "nn",
+          "type": "net",
+          "x": 135,
+          "y": 274,
+          "ref": "V_TH",
+          "value": "",
+          "rot": 180
+        },
+        {
+          "id": "uc",
+          "type": "opamp",
+          "x": 364,
+          "y": 214,
+          "ref": "UC1",
+          "value": "Comparator proxy only",
+          "rot": 0
+        },
+        {
+          "id": "edge",
+          "type": "net",
+          "x": 580,
+          "y": 215,
+          "ref": "CMP_EDGE",
+          "value": "",
+          "rot": 0
+        },
+        {
+          "id": "edge2",
+          "type": "net",
+          "x": 650,
+          "y": 215,
+          "ref": "CMP_EDGE",
+          "value": "",
+          "rot": 180
+        },
+        {
+          "id": "in",
+          "type": "port",
+          "x": 775,
+          "y": 215,
+          "ref": "TRIG",
+          "value": "One-shot input",
+          "rot": 0
+        },
+        {
+          "id": "vdd",
+          "type": "net",
+          "x": 286,
+          "y": 110,
+          "ref": "V_CTRL",
+          "value": "",
+          "rot": 180
+        },
+        {
+          "id": "gu",
+          "type": "gnd",
+          "x": 349,
+          "y": 348,
+          "ref": "GND",
+          "value": "",
+          "rot": 0
+        },
+        {
+          "id": "vc",
+          "type": "source",
+          "x": 160,
+          "y": 413,
+          "ref": "VC1",
+          "value": "1.8 V",
+          "rot": 0
+        },
+        {
+          "id": "gv",
+          "type": "gnd",
+          "x": 160,
+          "y": 489,
+          "ref": "GND",
+          "value": "",
+          "rot": 0
+        },
+        {
+          "id": "vcnet",
+          "type": "net",
+          "x": 280,
+          "y": 362,
+          "ref": "V_CTRL",
+          "value": "",
+          "rot": 0
+        },
+        {
+          "id": "out",
+          "type": "port",
+          "x": 690,
+          "y": 388,
+          "ref": "Q",
+          "value": "One-shot output",
+          "rot": 180
+        },
+        {
+          "id": "nout",
+          "type": "net",
+          "x": 860,
+          "y": 388,
+          "ref": "RESET_H",
+          "value": "",
+          "rot": 0
+        },
+        {
+          "id": "block",
+          "type": "note",
+          "x": 720,
+          "y": 307,
+          "ref": "Nonretriggerable one-shot",
+          "value": "On rising compare: emit one event and hold reset high for 0.8 ms.",
+          "rot": 0
+        },
+        {
+          "id": "logic",
+          "type": "note",
+          "x": 570,
+          "y": 465,
+          "ref": "Rearm only after reset release",
+          "value": "Logic/clock and switch timing are behavioral assumptions.",
+          "rot": 0
+        }
+      ],
+      "wires": [
+        {
+          "id": "W1",
+          "a": {
+            "id": "np",
+            "i": 0
+          },
+          "b": {
+            "id": "uc",
+            "i": 0
+          },
+          "corners": [
+            [
+              290,
+              194
+            ]
+          ]
+        },
+        {
+          "id": "W2",
+          "a": {
+            "id": "nn",
+            "i": 0
+          },
+          "b": {
+            "id": "uc",
+            "i": 1
+          },
+          "corners": [
+            [
+              290,
+              234
+            ]
+          ]
+        },
+        {
+          "id": "W3",
+          "a": {
+            "id": "uc",
+            "i": 2
+          },
+          "b": {
+            "id": "edge",
+            "i": 0
+          },
+          "corners": []
+        },
+        {
+          "id": "W4",
+          "a": {
+            "id": "edge2",
+            "i": 0
+          },
+          "b": {
+            "id": "in",
+            "i": 0
+          },
+          "corners": []
+        },
+        {
+          "id": "W5",
+          "a": {
+            "id": "vdd",
+            "i": 0
+          },
+          "b": {
+            "id": "uc",
+            "i": 3
+          },
+          "corners": [
+            [
+              364,
+              110
+            ]
+          ]
+        },
+        {
+          "id": "W6",
+          "a": {
+            "id": "uc",
+            "i": 4
+          },
+          "b": {
+            "id": "gu",
+            "i": 0
+          },
+          "corners": [
+            [
+              389,
+              329
+            ],
+            [
+              349,
+              329
+            ]
+          ]
+        },
+        {
+          "id": "W7",
+          "a": {
+            "id": "vc",
+            "i": 0
+          },
+          "b": {
+            "id": "vcnet",
+            "i": 0
+          },
+          "corners": [
+            [
+              160,
+              362
+            ]
+          ]
+        },
+        {
+          "id": "W8",
+          "a": {
+            "id": "vc",
+            "i": 1
+          },
+          "b": {
+            "id": "gv",
+            "i": 0
+          },
+          "corners": []
+        },
+        {
+          "id": "W9",
+          "a": {
+            "id": "out",
+            "i": 0
+          },
+          "b": {
+            "id": "nout",
+            "i": 0
+          },
+          "corners": []
+        }
+      ]
+    }
+  ]
+}

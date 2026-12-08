@@ -1,0 +1,75 @@
+#circuit .cs-preview-kit{margin:.75rem 0;padding:.85rem clamp(.65rem,2vw,1rem);border:1px solid #bfd8e9;border-radius:9px;background:#f3f9fd;color:#163c56;font:normal .95rem/1.5 var(--sans)}
+#circuit .cs-preview-top{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem;margin-bottom:.55rem}
+#circuit .cs-preview-top h3{margin:0;font:700 1.12rem/1.3 var(--sans);letter-spacing:0}
+#circuit .cs-preview-badge{display:inline-block;padding:.12rem .38rem;border-radius:4px;background:#d9effe;color:#124a70;font:700 .72rem/1.5 var(--mono);letter-spacing:.04em}
+#circuit .cs-preview-kit p{margin:.45rem 0}
+#circuit .cs-preview-kit details{margin:.55rem 0 0}
+#circuit .cs-preview-kit summary,#circuit .cs-pin-connect summary{cursor:pointer;font-weight:650;font-size:.9rem}
+#circuit .cs-preview-kit textarea{display:block;width:100%;margin:.35rem 0 .5rem;font:.86rem/1.42 var(--mono);box-sizing:border-box}
+#circuit .cs-preview-kit label,#circuit .cs-pin-connect label{font-weight:620;font-size:.88rem}
+#circuit .cs-preview-kit select,#circuit .cs-preview-kit input{font-size:16px;min-height:38px;color:#14384f;border:1px solid #b9d2e3;border-radius:5px;background:white;padding:.3rem .4rem}
+#circuit #cs-delta{width:7.5rem}
+#circuit .cs-preview-block{margin:.45rem 0}
+#circuit .cs-preview-status{color:#285773;font-size:.88rem;min-height:1.25em}
+#circuit .cs-pin-connect{padding:.4rem .5rem;background:#f2f8fc;border-bottom:1px solid #c9deed;color:#234a64}
+#circuit .cs-preview-selects{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) max-content;gap:.4rem;align-items:end;margin:.45rem 0 .2rem}
+#circuit .cs-preview-selects label{min-width:0}
+#circuit .cs-preview-selects select{display:block;width:100%;font-size:16px;min-height:37px;color:#163c56}
+#circuit .cs-preview-scroll{overflow:auto;max-height:21rem;background:#fff;border:1px solid #c7ddea;border-radius:5px;}
+#circuit .cs-preview-scroll table{width:100%;margin:0;white-space:nowrap}
+#circuit .cs-preview-scroll th{position:sticky;top:0;background:#eaf5fd}
+#circuit .cs-preview-scroll th,#circuit .cs-preview-scroll td{padding:.4rem .6rem;text-align:left;border-bottom:1px solid #d5e5ee}
+#circuit #cs-simulation-results h4{margin:.55rem 0 .3rem}
+#circuit .cs-preview-result{font-weight:700}
+@media(max-width:520px){
+ #circuit .cs-preview-selects{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #circuit .cs-preview-selects button{justify-self:start;grid-column:1/-1}
+ #circuit .cs-preview-kit button{min-height:42px}
+}
+#circuit .cs-lab-feature{padding:.65rem;margin:.55rem 0;background:#e8f4fd;border:1px solid #bcd9ed;border-radius:7px}
+#circuit .cs-lab-feature h4{margin:.05rem 0 .55rem}
+#circuit .cs-lab-feature output{display:block;margin-top:.45rem}
+#circuit .cs-lab-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10.5rem),1fr));gap:.5rem;margin:.5rem 0;align-items:end}
+#circuit .cs-lab-fields label,#circuit .cs-label-controls label{display:grid;gap:.18rem;min-width:0}
+#circuit .cs-lab-fields select,#circuit .cs-lab-fields input,#circuit .cs-label-controls select,#circuit .cs-label-controls input{box-sizing:border-box;width:100%;min-width:0;font-size:16px}
+#circuit .cs-lab-expand>summary{font-size:1rem}
+#circuit .cs-lab-plot svg{display:block;width:100%;max-width:760px;margin:.5rem auto;background:#fff;border:1px solid #bad8ec;border-radius:6px}
+#circuit .cs-lab-check{display:flex;gap:.4rem;align-items:center;margin:.4rem 0}
+#circuit .cs-lab-check input{min-height:unset}
+#circuit .cs-label-controls{margin-top:.55rem;background:#f0f8fe;padding:.5rem;border-radius:5px}
+#circuit .cs-label-controls summary{font-weight:700;color:#13496c;cursor:pointer;font-size:.88rem}
+#circuit .cs-label-controls label{font-size:.78rem}
+#circuit .cs-label-controls p{margin:.35rem 0}
+#circuit .cs-inline-inputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.35rem;margin:.4rem 0}
+#circuit .cs-example-actions{margin-top:.55rem}
+#circuit .cs-inline-details{margin:.4rem 0 .6rem;color:#234c65}
+#circuit .cs-inline-details summary{font-size:.9rem;font-weight:650;cursor:pointer}
+#circuit .cs-inline-details textarea{display:block;width:100%;margin:.35rem 0 .5rem;box-sizing:border-box;font:.86rem/1.4 var(--mono)}
+#circuit .cs-preview-status:empty{display:none}
+#circuit .cs-project-notice{margin:.35rem 0;color:#285773;font-size:.88rem}
+#circuit .cs-recent{position:relative;align-self:center;max-width:100%}
+#circuit .cs-recent>summary{font-size:.9rem;font-weight:650;color:#234c65;cursor:pointer;padding:.4rem .25rem}
+#circuit .cs-recent ul{list-style:none;padding:0;margin:.25rem 0 .45rem}
+#circuit .cs-recent li{display:flex;flex-wrap:wrap;gap:.18rem .45rem;align-items:center;margin-top:.3rem}
+#circuit .cs-recent small{color:#3e6278}
+#circuit .cs-recent[open]{width:100%;padding:.15rem .5rem .45rem;border:1px solid #c6dcea;border-radius:6px;background:#f3f9fd}
+#circuit #cs-replace-dialog{box-sizing:border-box;width:min(36rem,calc(100% - 2rem));max-height:90vh;overflow:auto;padding:1.2rem;border:1px solid #b9d6e8;border-radius:10px;color:#163c56;background:#fbfdff}
+#circuit #cs-replace-dialog::backdrop{background:#112a3b99}
+#circuit #cs-replace-dialog h3{margin:0 0 .45rem;letter-spacing:0}
+#circuit #cs-replace-dialog p{margin:.4rem 0 .8rem}
+#circuit #cs-replace-dialog button{min-height:42px}
+#circuit .cs-mobile-symbol{display:none}
+#circuit #cs-share-status+textarea{box-sizing:border-box;width:100%;margin:.35rem 0;font:.86rem/1.4 var(--mono)}
+#circuit #cs-go-lif{margin:0 0 .45rem}
+@media(max-width:940px){
+ #circuit .cs-mobile-symbol{display:flex;align-items:center;gap:.45rem;font-size:.84rem;font-weight:650}
+ #circuit .cs-mobile-symbol select{box-sizing:border-box;max-width:100%;min-height:38px;font-size:16px;color:#163c56}
+ #circuit .cs-tools .cs-zoom{margin-left:0;flex-wrap:wrap}
+}
+@media(max-width:520px){
+ #circuit .cs-mobile-symbol{width:100%}
+ #circuit .cs-tools button{min-height:40px}
+}
+#circuit .cs-storage-notice{background:#fff3dc;color:#69431c;border:1px solid #edc98c;border-radius:7px;padding:.55rem .7rem;margin:.55rem 0}
+#circuit .cs-storage-notice p{margin:0 0 .4rem;font-size:.9rem}
+#circuit .cs-storage-notice button{margin:.15rem .35rem .15rem 0}
