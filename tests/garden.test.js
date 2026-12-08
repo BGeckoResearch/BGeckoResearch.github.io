@@ -40,7 +40,7 @@ test('a link and a local run file round-trip inputs without changing a Markov re
   assert.equal(new URL(runs.archiveUrl('markov',run.toolVersion,token)).hash,'#markov?run='+token);
   assert.match(runs.archiveUrl('markov','1.1.0',token),/garden-v1\.1\.0\.html#markov\?run=/);
   for(const id of ['task-family','calibration','spiking','experiments','circuit','space','clocks','sequences']) {
-    assert.equal(runs.meta(id).toolVersion,'1.1.0');
+    assert.equal(runs.meta(id).toolVersion,id==='circuit'?'1.2.2':'1.1.0');
     assert.equal(runs.archiveUrl(id,'1.1.1',token),null);
   }
   assert.match(run.citation,/^BGecko Research \(2026\)\./);
