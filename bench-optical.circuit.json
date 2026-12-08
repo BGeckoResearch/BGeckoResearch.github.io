@@ -1,0 +1,1314 @@
+{
+  "version": 1,
+  "title": "Balanced optical TIA and differential ADC interface",
+  "sheets": [
+    {
+      "id": "fixture",
+      "name": "01 · Bias and DC stimulus",
+      "parts": [
+        {
+          "id": "heading",
+          "type": "note",
+          "x": 480,
+          "y": 58,
+          "ref": "Bias and measurement fixture",
+          "value": "Linear injection sources replace the two photodiodes for the DC check.",
+          "rot": 0
+        },
+        {
+          "id": "v0",
+          "type": "source",
+          "x": 130,
+          "y": 252,
+          "ref": "V1",
+          "value": "3.3 V",
+          "rot": 0
+        },
+        {
+          "id": "o0",
+          "type": "net",
+          "x": 195,
+          "y": 153,
+          "ref": "AVDD",
+          "value": "",
+          "rot": 0
+        },
+        {
+          "id": "g0",
+          "type": "gnd",
+          "x": 130,
+          "y": 360,
+          "ref": "GND",
+          "value": "",
+          "rot": 0
+        },
+        {
+          "id": "v1",
+          "type": "source",
+          "x": 340,
+          "y": 252,
+          "ref": "V2",
+          "value": "1.65 V",
+          "rot": 0
+        },
+        {
+          "id": "o1",
+          "type": "net",
+          "x": 405,
+          "y": 153,
+          "ref": "VCM",
+          "value": "",
+          "rot": 0
+        },
+        {
+          "id": "g1",
+          "type": "gnd",
+          "x": 340,
+          "y": 360,
+          "ref": "GND",
+          "value": "",
+          "rot": 0
+        },
+        {
+          "id": "v2",
+          "type": "source",
+          "x": 560,
+          "y": 252,
+          "ref": "V3",
+          "value": "1.95 V",
+          "rot": 0
+        },
+        {
+          "id": "o2",
+          "type": "net",
+          "x": 625,
+          "y": 153,
+          "ref": "PHOTO_EM_P",
+          "value": "",
+          "rot": 0
+        },
+        {
+          "id": "g2",
+          "type": "gnd",
+          "x": 560,
+          "y": 360,
+          "ref": "GND",
+          "value": "",
+          "rot": 0
+        },
+        {
+          "id": "v3",
+          "type": "source",
+          "x": 780,
+          "y": 252,
+          "ref": "V4",
+          "value": "1.85 V",
+          "rot": 0
+        },
+        {
+          "id": "o3",
+          "type": "net",
+          "x": 845,
+          "y": 153,
+          "ref": "PHOTO_EM_N",
+          "value": "",
+          "rot": 0
+        },
+        {
+          "id": "g3",
+          "type": "gnd",
+          "x": 780,
+          "y": 360,
+          "ref": "GND",
+          "value": "",
+          "rot": 0
+        },
+        {
+          "id": "bottom",
+          "type": "note",
+          "x": 480,
+          "y": 426,
+          "ref": "Virtual-node current test",
+          "value": "1 MΩ injection: P = 0.30 µA; N = 0.20 µA.",
+          "rot": 0
+        }
+      ],
+      "wires": [
+        {
+          "id": "w1",
+          "a": {
+            "id": "v0",
+            "i": 0
+          },
+          "b": {
+            "id": "o0",
+            "i": 0
+          },
+          "corners": [
+            [
+              130,
+              153
+            ]
+          ]
+        },
+        {
+          "id": "w2",
+          "a": {
+            "id": "v0",
+            "i": 1
+          },
+          "b": {
+            "id": "g0",
+            "i": 0
+          },
+          "corners": []
+        },
+        {
+          "id": "w3",
+          "a": {
+            "id": "v1",
+            "i": 0
+          },
+          "b": {
+            "id": "o1",
+            "i": 0
+          },
+          "corners": [
+            [
+              340,
+              153
+            ]
+          ]
+        },
+        {
+          "id": "w4",
+          "a": {
+            "id": "v1",
+            "i": 1
+          },
+          "b": {
+            "id": "g1",
+            "i": 0
+          },
+          "corners": []
+        },
+        {
+          "id": "w5",
+          "a": {
+            "id": "v2",
+            "i": 0
+          },
+          "b": {
+            "id": "o2",
+            "i": 0
+          },
+          "corners": [
+            [
+              560,
+              153
+            ]
+          ]
+        },
+        {
+          "id": "w6",
+          "a": {
+            "id": "v2",
+            "i": 1
+          },
+          "b": {
+            "id": "g2",
+            "i": 0
+          },
+          "corners": []
+        },
+        {
+          "id": "w7",
+          "a": {
+            "id": "v3",
+            "i": 0
+          },
+          "b": {
+            "id": "o3",
+            "i": 0
+          },
+          "corners": [
+            [
+              780,
+              153
+            ]
+          ]
+        },
+        {
+          "id": "w8",
+          "a": {
+            "id": "v3",
+            "i": 1
+          },
+          "b": {
+            "id": "g3",
+            "i": 0
+          },
+          "corners": []
+        }
+      ]
+    },
+    {
+      "id": "signal",
+      "name": "02 · Signal photodiode TIA",
+      "parts": [
+        {
+          "id": "heading",
+          "type": "note",
+          "x": 480,
+          "y": 48,
+          "ref": "Signal channel | optical TIA",
+          "value": "C_IN models total summing-node capacitance.",
+          "rot": 0
+        },
+        {
+          "id": "stim",
+          "type": "net",
+          "x": 105,
+          "y": 290,
+          "ref": "PHOTO_EM_P",
+          "value": "",
+          "rot": 180
+        },
+        {
+          "id": "em",
+          "type": "resistor",
+          "x": 223,
+          "y": 290,
+          "ref": "RINJ_P",
+          "value": "1 MΩ",
+          "rot": 0
+        },
+        {
+          "id": "sum",
+          "type": "junction",
+          "x": 365,
+          "y": 290,
+          "ref": "J1",
+          "value": "",
+          "rot": 0
+        },
+        {
+          "id": "ri",
+          "type": "resistor",
+          "x": 532,
+          "y": 170,
+          "ref": "R1",
+          "value": "250 kΩ",
+          "rot": 0
+        },
+        {
+          "id": "cf",
+          "type": "capacitor",
+          "x": 532,
+          "y": 118,
+          "ref": "C1",
+          "value": "2.2 pF",
+          "rot": 0
+        },
+        {
+          "id": "ci",
+          "type": "capacitor",
+          "x": 365,
+          "y": 400,
+          "ref": "C2",
+          "value": "20 pF",
+          "rot": 90
+        },
+        {
+          "id": "gi",
+          "type": "gnd",
+          "x": 365,
+          "y": 470,
+          "ref": "GND",
+          "value": "",
+          "rot": 0
+        },
+        {
+          "id": "op",
+          "type": "opamp",
+          "x": 575,
+          "y": 270,
+          "ref": "U1",
+          "value": "Ideal for DC; target GBW 20 MHz",
+          "rot": 0
+        },
+        {
+          "id": "cm",
+          "type": "net",
+          "x": 439,
+          "y": 249,
+          "ref": "VCM",
+          "value": "",
+          "rot": 180
+        },
+        {
+          "id": "pwr",
+          "type": "net",
+          "x": 660,
+          "y": 205,
+          "ref": "AVDD",
+          "value": "",
+          "rot": 0
+        },
+        {
+          "id": "gs",
+          "type": "gnd",
+          "x": 575,
+          "y": 390,
+          "ref": "GND",
+          "value": "",
+          "rot": 0
+        },
+        {
+          "id": "out",
+          "type": "junction",
+          "x": 744,
+          "y": 270,
+          "ref": "J2",
+          "value": "",
+          "rot": 0
+        },
+        {
+          "id": "ol",
+          "type": "net",
+          "x": 870,
+          "y": 270,
+          "ref": "TIA_P",
+          "value": "",
+          "rot": 0
+        },
+        {
+          "id": "sn",
+          "type": "net",
+          "x": 279,
+          "y": 350,
+          "ref": "SUM_P",
+          "value": "",
+          "rot": 180
+        },
+        {
+          "id": "bottom",
+          "type": "note",
+          "x": 660,
+          "y": 468,
+          "ref": "Photodiode equivalence",
+          "value": "Injection resistance is a fixture, not a physical detector shunt model.",
+          "rot": 0
+        }
+      ],
+      "wires": [
+        {
+          "id": "w9",
+          "a": {
+            "id": "stim",
+            "i": 0
+          },
+          "b": {
+            "id": "em",
+            "i": 0
+          },
+          "corners": []
+        },
+        {
+          "id": "w10",
+          "a": {
+            "id": "em",
+            "i": 1
+          },
+          "b": {
+            "id": "sum",
+            "i": 0
+          },
+          "corners": []
+        },
+        {
+          "id": "w11",
+          "a": {
+            "id": "sum",
+            "i": 0
+          },
+          "b": {
+            "id": "op",
+            "i": 1
+          },
+          "corners": []
+        },
+        {
+          "id": "w12",
+          "a": {
+            "id": "cm",
+            "i": 0
+          },
+          "b": {
+            "id": "op",
+            "i": 0
+          },
+          "corners": []
+        },
+        {
+          "id": "w13",
+          "a": {
+            "id": "sum",
+            "i": 0
+          },
+          "b": {
+            "id": "ri",
+            "i": 0
+          },
+          "corners": [
+            [
+              365,
+              170
+            ]
+          ]
+        },
+        {
+          "id": "w14",
+          "a": {
+            "id": "sum",
+            "i": 0
+          },
+          "b": {
+            "id": "cf",
+            "i": 0
+          },
+          "corners": [
+            [
+              365,
+              118
+            ]
+          ]
+        },
+        {
+          "id": "w15",
+          "a": {
+            "id": "sum",
+            "i": 0
+          },
+          "b": {
+            "id": "ci",
+            "i": 0
+          },
+          "corners": []
+        },
+        {
+          "id": "w16",
+          "a": {
+            "id": "ci",
+            "i": 1
+          },
+          "b": {
+            "id": "gi",
+            "i": 0
+          },
+          "corners": []
+        },
+        {
+          "id": "w17",
+          "a": {
+            "id": "sum",
+            "i": 0
+          },
+          "b": {
+            "id": "sn",
+            "i": 0
+          },
+          "corners": [
+            [
+              365,
+              350
+            ]
+          ]
+        },
+        {
+          "id": "w18",
+          "a": {
+            "id": "op",
+            "i": 3
+          },
+          "b": {
+            "id": "pwr",
+            "i": 0
+          },
+          "corners": [
+            [
+              575,
+              205
+            ]
+          ]
+        },
+        {
+          "id": "w19",
+          "a": {
+            "id": "op",
+            "i": 4
+          },
+          "b": {
+            "id": "gs",
+            "i": 0
+          },
+          "corners": []
+        },
+        {
+          "id": "w20",
+          "a": {
+            "id": "op",
+            "i": 2
+          },
+          "b": {
+            "id": "out",
+            "i": 0
+          },
+          "corners": []
+        },
+        {
+          "id": "w21",
+          "a": {
+            "id": "out",
+            "i": 0
+          },
+          "b": {
+            "id": "ol",
+            "i": 0
+          },
+          "corners": []
+        },
+        {
+          "id": "w22",
+          "a": {
+            "id": "out",
+            "i": 0
+          },
+          "b": {
+            "id": "ri",
+            "i": 1
+          },
+          "corners": [
+            [
+              744,
+              170
+            ]
+          ]
+        },
+        {
+          "id": "w23",
+          "a": {
+            "id": "out",
+            "i": 0
+          },
+          "b": {
+            "id": "cf",
+            "i": 1
+          },
+          "corners": [
+            [
+              744,
+              118
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "reference",
+      "name": "03 · Reference photodiode TIA",
+      "parts": [
+        {
+          "id": "heading",
+          "type": "note",
+          "x": 480,
+          "y": 48,
+          "ref": "Reference channel | optical TIA",
+          "value": "C_IN models total summing-node capacitance.",
+          "rot": 0
+        },
+        {
+          "id": "stim",
+          "type": "net",
+          "x": 105,
+          "y": 290,
+          "ref": "PHOTO_EM_N",
+          "value": "",
+          "rot": 180
+        },
+        {
+          "id": "em",
+          "type": "resistor",
+          "x": 223,
+          "y": 290,
+          "ref": "RINJ_N",
+          "value": "1 MΩ",
+          "rot": 0
+        },
+        {
+          "id": "sum",
+          "type": "junction",
+          "x": 365,
+          "y": 290,
+          "ref": "J1",
+          "value": "",
+          "rot": 0
+        },
+        {
+          "id": "ri",
+          "type": "resistor",
+          "x": 532,
+          "y": 170,
+          "ref": "R3",
+          "value": "250 kΩ",
+          "rot": 0
+        },
+        {
+          "id": "cf",
+          "type": "capacitor",
+          "x": 532,
+          "y": 118,
+          "ref": "C4",
+          "value": "2.2 pF",
+          "rot": 0
+        },
+        {
+          "id": "ci",
+          "type": "capacitor",
+          "x": 365,
+          "y": 400,
+          "ref": "C5",
+          "value": "20 pF",
+          "rot": 90
+        },
+        {
+          "id": "gi",
+          "type": "gnd",
+          "x": 365,
+          "y": 470,
+          "ref": "GND",
+          "value": "",
+          "rot": 0
+        },
+        {
+          "id": "op",
+          "type": "opamp",
+          "x": 575,
+          "y": 270,
+          "ref": "U2",
+          "value": "Ideal for DC; target GBW 20 MHz",
+          "rot": 0
+        },
+        {
+          "id": "cm",
+          "type": "net",
+          "x": 439,
+          "y": 249,
+          "ref": "VCM",
+          "value": "",
+          "rot": 180
+        },
+        {
+          "id": "pwr",
+          "type": "net",
+          "x": 660,
+          "y": 205,
+          "ref": "AVDD",
+          "value": "",
+          "rot": 0
+        },
+        {
+          "id": "gs",
+          "type": "gnd",
+          "x": 575,
+          "y": 390,
+          "ref": "GND",
+          "value": "",
+          "rot": 0
+        },
+        {
+          "id": "out",
+          "type": "junction",
+          "x": 744,
+          "y": 270,
+          "ref": "J2",
+          "value": "",
+          "rot": 0
+        },
+        {
+          "id": "ol",
+          "type": "net",
+          "x": 870,
+          "y": 270,
+          "ref": "TIA_N",
+          "value": "",
+          "rot": 0
+        },
+        {
+          "id": "sn",
+          "type": "net",
+          "x": 279,
+          "y": 350,
+          "ref": "SUM_N",
+          "value": "",
+          "rot": 180
+        },
+        {
+          "id": "bottom",
+          "type": "note",
+          "x": 660,
+          "y": 468,
+          "ref": "Photodiode equivalence",
+          "value": "Injection resistance is a fixture, not a physical detector shunt model.",
+          "rot": 0
+        }
+      ],
+      "wires": [
+        {
+          "id": "w24",
+          "a": {
+            "id": "stim",
+            "i": 0
+          },
+          "b": {
+            "id": "em",
+            "i": 0
+          },
+          "corners": []
+        },
+        {
+          "id": "w25",
+          "a": {
+            "id": "em",
+            "i": 1
+          },
+          "b": {
+            "id": "sum",
+            "i": 0
+          },
+          "corners": []
+        },
+        {
+          "id": "w26",
+          "a": {
+            "id": "sum",
+            "i": 0
+          },
+          "b": {
+            "id": "op",
+            "i": 1
+          },
+          "corners": []
+        },
+        {
+          "id": "w27",
+          "a": {
+            "id": "cm",
+            "i": 0
+          },
+          "b": {
+            "id": "op",
+            "i": 0
+          },
+          "corners": []
+        },
+        {
+          "id": "w28",
+          "a": {
+            "id": "sum",
+            "i": 0
+          },
+          "b": {
+            "id": "ri",
+            "i": 0
+          },
+          "corners": [
+            [
+              365,
+              170
+            ]
+          ]
+        },
+        {
+          "id": "w29",
+          "a": {
+            "id": "sum",
+            "i": 0
+          },
+          "b": {
+            "id": "cf",
+            "i": 0
+          },
+          "corners": [
+            [
+              365,
+              118
+            ]
+          ]
+        },
+        {
+          "id": "w30",
+          "a": {
+            "id": "sum",
+            "i": 0
+          },
+          "b": {
+            "id": "ci",
+            "i": 0
+          },
+          "corners": []
+        },
+        {
+          "id": "w31",
+          "a": {
+            "id": "ci",
+            "i": 1
+          },
+          "b": {
+            "id": "gi",
+            "i": 0
+          },
+          "corners": []
+        },
+        {
+          "id": "w32",
+          "a": {
+            "id": "sum",
+            "i": 0
+          },
+          "b": {
+            "id": "sn",
+            "i": 0
+          },
+          "corners": [
+            [
+              365,
+              350
+            ]
+          ]
+        },
+        {
+          "id": "w33",
+          "a": {
+            "id": "op",
+            "i": 3
+          },
+          "b": {
+            "id": "pwr",
+            "i": 0
+          },
+          "corners": [
+            [
+              575,
+              205
+            ]
+          ]
+        },
+        {
+          "id": "w34",
+          "a": {
+            "id": "op",
+            "i": 4
+          },
+          "b": {
+            "id": "gs",
+            "i": 0
+          },
+          "corners": []
+        },
+        {
+          "id": "w35",
+          "a": {
+            "id": "op",
+            "i": 2
+          },
+          "b": {
+            "id": "out",
+            "i": 0
+          },
+          "corners": []
+        },
+        {
+          "id": "w36",
+          "a": {
+            "id": "out",
+            "i": 0
+          },
+          "b": {
+            "id": "ol",
+            "i": 0
+          },
+          "corners": []
+        },
+        {
+          "id": "w37",
+          "a": {
+            "id": "out",
+            "i": 0
+          },
+          "b": {
+            "id": "ri",
+            "i": 1
+          },
+          "corners": [
+            [
+              744,
+              170
+            ]
+          ]
+        },
+        {
+          "id": "w38",
+          "a": {
+            "id": "out",
+            "i": 0
+          },
+          "b": {
+            "id": "cf",
+            "i": 1
+          },
+          "corners": [
+            [
+              744,
+              118
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "adc",
+      "name": "04 · Differential ADC interface",
+      "parts": [
+        {
+          "id": "heading",
+          "type": "note",
+          "x": 480,
+          "y": 58,
+          "ref": "Passive differential ADC interface",
+          "value": "47 Ω isolation per leg; 470 pF differential reservoir.",
+          "rot": 0
+        },
+        {
+          "id": "ip",
+          "type": "net",
+          "x": 137,
+          "y": 224,
+          "ref": "TIA_P",
+          "value": "",
+          "rot": 180
+        },
+        {
+          "id": "im",
+          "type": "net",
+          "x": 137,
+          "y": 350,
+          "ref": "TIA_N",
+          "value": "",
+          "rot": 180
+        },
+        {
+          "id": "rp",
+          "type": "resistor",
+          "x": 308,
+          "y": 224,
+          "ref": "R5",
+          "value": "47 Ω",
+          "rot": 0
+        },
+        {
+          "id": "rm",
+          "type": "resistor",
+          "x": 308,
+          "y": 350,
+          "ref": "R6",
+          "value": "47 Ω",
+          "rot": 0
+        },
+        {
+          "id": "jp",
+          "type": "junction",
+          "x": 465,
+          "y": 224,
+          "ref": "J1",
+          "value": "",
+          "rot": 0
+        },
+        {
+          "id": "jm",
+          "type": "junction",
+          "x": 465,
+          "y": 350,
+          "ref": "J2",
+          "value": "",
+          "rot": 0
+        },
+        {
+          "id": "cp",
+          "type": "capacitor",
+          "x": 465,
+          "y": 155,
+          "ref": "C7",
+          "value": "100 pF",
+          "rot": 90
+        },
+        {
+          "id": "cm",
+          "type": "capacitor",
+          "x": 465,
+          "y": 434,
+          "ref": "C8",
+          "value": "100 pF",
+          "rot": 90
+        },
+        {
+          "id": "gp",
+          "type": "gnd",
+          "x": 410,
+          "y": 117,
+          "ref": "GND",
+          "value": "",
+          "rot": 0
+        },
+        {
+          "id": "gm",
+          "type": "gnd",
+          "x": 465,
+          "y": 514,
+          "ref": "GND",
+          "value": "",
+          "rot": 0
+        },
+        {
+          "id": "dp",
+          "type": "junction",
+          "x": 660,
+          "y": 224,
+          "ref": "J3",
+          "value": "",
+          "rot": 0
+        },
+        {
+          "id": "dm",
+          "type": "junction",
+          "x": 660,
+          "y": 350,
+          "ref": "J4",
+          "value": "",
+          "rot": 0
+        },
+        {
+          "id": "cd",
+          "type": "capacitor",
+          "x": 660,
+          "y": 287,
+          "ref": "C9",
+          "value": "470 pF",
+          "rot": 90
+        },
+        {
+          "id": "op",
+          "type": "net",
+          "x": 843,
+          "y": 224,
+          "ref": "ADC_DP",
+          "value": "",
+          "rot": 0
+        },
+        {
+          "id": "om",
+          "type": "net",
+          "x": 843,
+          "y": 350,
+          "ref": "ADC_DN",
+          "value": "",
+          "rot": 0
+        },
+        {
+          "id": "bottom",
+          "type": "note",
+          "x": 715,
+          "y": 450,
+          "ref": "Measurement",
+          "value": "V_DIFF = ADC_DP − ADC_DN. ADC input is an unloaded ideal destination here.",
+          "rot": 0
+        }
+      ],
+      "wires": [
+        {
+          "id": "w39",
+          "a": {
+            "id": "ip",
+            "i": 0
+          },
+          "b": {
+            "id": "rp",
+            "i": 0
+          },
+          "corners": []
+        },
+        {
+          "id": "w40",
+          "a": {
+            "id": "im",
+            "i": 0
+          },
+          "b": {
+            "id": "rm",
+            "i": 0
+          },
+          "corners": []
+        },
+        {
+          "id": "w41",
+          "a": {
+            "id": "rp",
+            "i": 1
+          },
+          "b": {
+            "id": "jp",
+            "i": 0
+          },
+          "corners": []
+        },
+        {
+          "id": "w42",
+          "a": {
+            "id": "rm",
+            "i": 1
+          },
+          "b": {
+            "id": "jm",
+            "i": 0
+          },
+          "corners": []
+        },
+        {
+          "id": "w43",
+          "a": {
+            "id": "jp",
+            "i": 0
+          },
+          "b": {
+            "id": "cp",
+            "i": 1
+          },
+          "corners": []
+        },
+        {
+          "id": "w44",
+          "a": {
+            "id": "cp",
+            "i": 0
+          },
+          "b": {
+            "id": "gp",
+            "i": 0
+          },
+          "corners": [
+            [
+              465,
+              97
+            ]
+          ]
+        },
+        {
+          "id": "w45",
+          "a": {
+            "id": "jm",
+            "i": 0
+          },
+          "b": {
+            "id": "cm",
+            "i": 0
+          },
+          "corners": []
+        },
+        {
+          "id": "w46",
+          "a": {
+            "id": "cm",
+            "i": 1
+          },
+          "b": {
+            "id": "gm",
+            "i": 0
+          },
+          "corners": []
+        },
+        {
+          "id": "w47",
+          "a": {
+            "id": "jp",
+            "i": 0
+          },
+          "b": {
+            "id": "dp",
+            "i": 0
+          },
+          "corners": []
+        },
+        {
+          "id": "w48",
+          "a": {
+            "id": "jm",
+            "i": 0
+          },
+          "b": {
+            "id": "dm",
+            "i": 0
+          },
+          "corners": []
+        },
+        {
+          "id": "w49",
+          "a": {
+            "id": "dp",
+            "i": 0
+          },
+          "b": {
+            "id": "cd",
+            "i": 0
+          },
+          "corners": []
+        },
+        {
+          "id": "w50",
+          "a": {
+            "id": "dm",
+            "i": 0
+          },
+          "b": {
+            "id": "cd",
+            "i": 1
+          },
+          "corners": []
+        },
+        {
+          "id": "w51",
+          "a": {
+            "id": "dp",
+            "i": 0
+          },
+          "b": {
+            "id": "op",
+            "i": 0
+          },
+          "corners": []
+        },
+        {
+          "id": "w52",
+          "a": {
+            "id": "dm",
+            "i": 0
+          },
+          "b": {
+            "id": "om",
+            "i": 0
+          },
+          "corners": []
+        }
+      ]
+    }
+  ]
+}

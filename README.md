@@ -15,7 +15,7 @@ Contact: [research@bgecko.org](mailto:research@bgecko.org) for errors and sugges
 | [AI Calibration](https://bgeckoresearch.github.io/#calibration) | Compare confidence with observed accuracy and inspect Brier score, calibration error, and reliability plots. |
 | [Spiking Neuron](https://bgeckoresearch.github.io/#spiking) | Model how input and membrane parameters change firing in a leaky integrate-and-fire neuron. |
 | [Experiment Design](https://bgeckoresearch.github.io/#experiments) | Build full factorial or regular two-level fractional designs, inspect their alias chains, and map coded levels to actual settings. |
-| [Circuit Studio](https://bgeckoresearch.github.io/#circuit) | Draw and wire multi-sheet schematics; save editable projects or export PDF and JPEG. Circuit Studio does not simulate circuits. |
+| [Circuit Studio](https://bgeckoresearch.github.io/#circuit) | Draw and export multi-sheet schematics, calculate DC operating points and AC response for supported circuits, and simulate the LIF circuit example. |
 
 For design generators and aliasing, see the [NIST/SEMATECH e-Handbook](https://www.itl.nist.gov/div898/handbook/pri/section3/pri3347.htm), the [Minitab generator tables](https://support.minitab.com/en-us/minitab/help-and-how-to/statistical-modeling/doe/supporting-topics/factorial-and-screening-designs/design-generators-for-2-level-designs/), and the [FrF2 design catalogue](https://search.r-project.org/CRAN/refmans/FrF2/html/CatalogueAccessors.html).
 
@@ -48,3 +48,5 @@ Before releasing a new calculation or changing an input format:
 4. Do not replace files at a published versioned address. Publish a new version for corrections.
 
 For a Markov-only presentation correction that does not change calculations or input formats, register a Markov-only patch version and run `python3 build-garden-archive.py VERSION COMMIT --markov-only` against the exact source commit. This adds only a Garden archive; the other tools keep their existing versions and archive addresses.
+
+Circuit Studio 1.2.2 adds a dedicated Circuit snapshot at `circuit-studio-v1.2.2.html` with its exact Circuit dependencies pinned under `circuit-v1.2.2/`. The independent Circuit snapshot leaves other tools and prior archives at their existing versions.

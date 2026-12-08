@@ -11,11 +11,15 @@
   <meta name="garden-likes-api" content="https://bgecko-garden-reactions.bgeckoresearch.workers.dev/v1/reactions">
   <link rel="stylesheet" href="garden-likes.css?v=2">
   <link rel="stylesheet" href="garden-ux.css?v=2">
-  <script defer src="garden-ux.js?v=110"></script>
+  <script defer src="garden-ux.js?v=122"></script>
   <script defer src="garden-likes.js?v=2"></script>
   <link rel="stylesheet" href="task-family.css">
   <link rel="stylesheet" href="doe-polish.css?v=110">
-  <script defer src="circuit-studio.js?v=110-symbol-help"></script>
+  <script defer src="circuit-preview-model.js?v=122"></script>
+  <script defer src="circuit-lab-model.js?v=122"></script>
+  <script defer src="circuit-draft-store.js?v=122"></script>
+  <script defer src="circuit-studio.js?v=122"></script>
+  <link rel="stylesheet" href="circuit-preview.css?v=122">
   <style>
 #markov .plot-legend li.plot-dashed::before { border-top-style:dashed; width:1.2rem; }
 .ctf .method .ctf-equation { max-width:78ch; box-sizing:border-box; overflow-x:auto; padding:.3rem .1rem .45rem; color:var(--ink); }
@@ -84,7 +88,7 @@
 @media(max-width:940px){.cs-workbench{grid-template-columns:minmax(0,1fr)}.cs-palette{grid-template-columns:repeat(5,minmax(0,1fr))}}
 @media(max-width:560px){#circuit.frame{width:calc(100% - .85rem)}.cs-palette{grid-template-columns:repeat(3,minmax(0,1fr))}.cs-project label{width:100%}.cs-export{margin-left:0}.cs-workbench{gap:.5rem}.cs-tools button{padding-inline:.44rem}}
   </style>
-  <script defer src="garden-run.js?v=111"></script>
+  <script defer src="garden-run.js?v=122"></script>
   <script defer src="js/particles.min.js"></script>
   <script defer src="js/particles-init.js"></script>
   <script defer src="js/garden.js?v=runs1"></script>
@@ -270,25 +274,80 @@
         <details class="tool-method"><summary>Method and limits</summary><p>Single deterministic neuron, with a constant input step starting at the resting potential. Between events, voltage follows its analytic exponential solution. Threshold crossings trigger an instantaneous reset, held for the absolute refractory time. The sweep reports steady firing rate, not the finite-window spike count divided by duration. No synapses, conductance dynamics or hardware calibration. <a href="https://neuronaldynamics.epfl.ch/online/Ch1.S3.html">Reference: Gerstner et al.</a></p></details>
       </div>
     </section>
-    <section class="frame workspace" id="circuit" data-panel="circuit">
+    <section class="frame workspace" id="circuit" data-panel="circuit" data-no-next>
       <div class="section circuit-studio">
-        <div class="cs-head"><div><h2>Circuit Studio</h2><p class="tool-summary">Draw electrical schematics, connect sheets with named nets, and export a print-ready drawing.</p></div></div>
+        <div class="cs-head"><div><h2>Circuit Studio</h2><p class="tool-summary">Draw multi-sheet schematics, analyze supported circuits, and export vector PDFs.</p></div></div>
         <div class="cs-bar cs-project">
           <label>Project <input id="cs-title" maxlength="64" value="Memristive readout"></label>
-          <button type="button" id="cs-example" class="cs-light">Load example</button>
           <button type="button" id="cs-new" class="cs-light">New project</button>
           <button type="button" id="cs-open" class="cs-light">Open project</button><input type="file" hidden id="cs-file" accept=".json,application/json">
           <button type="button" id="cs-save" class="cs-light">Save project</button>
+          <span id="cs-copy-run-slot"></span>
+          <details class="cs-recent" id="cs-recent"><summary>Recent drafts</summary>
+            <ul id="cs-recent-list"></ul><p class="cs-muted" id="cs-recent-empty">No replaced projects are saved in this browser yet.</p>
+          </details>
           <div class="cs-export"><button type="button" id="cs-jpg">JPEG</button><button type="button" id="cs-pdf">PDF</button></div>
         </div>
+        <details class="cs-preview-kit cs-lab-expand">
+          <summary>Examples and prewired blocks</summary>
+          <div class="cs-bar cs-example-actions">
+            <button type="button" id="cs-strain-example">Load 7-sheet strain-gauge example</button>
+            <button type="button" id="cs-example" class="cs-light">Load memristive readout</button>
+            <button type="button" id="cs-bridge-example" class="cs-light">Load quarter bridge</button>
+            <button type="button" id="cs-optical-bench" class="cs-light">Load optical receiver</button>
+            <button type="button" id="cs-lif-bench" class="cs-light">Load LIF cell</button>
+          </div>
+          <div class="cs-bar cs-preview-block">
+            <label>Prewired block <select id="cs-block-type"><option value="bridge">Strain-gauge bridge</option><option value="divider">RC low-pass</option></select></label>
+            <button type="button" id="cs-insert-block" class="cs-light">Add as a sheet</button>
+          </div>
+        </details>
+        <details id="cs-project-import" class="cs-inline-details">
+            <summary>Paste project JSON instead</summary>
+            <label for="cs-paste-json">Project JSON</label>
+            <textarea id="cs-paste-json" rows="4" spellcheck="false" placeholder="Paste JSON here"></textarea>
+            <button type="button" id="cs-open-paste" class="cs-light">Open pasted project</button>
+        </details>
+        <p class="cs-preview-status cs-project-notice" id="cs-preview-status" role="status"></p>
+        <p class="cs-preview-status cs-project-notice" id="cs-share-status" role="status"></p>
+        <div class="cs-storage-notice" id="cs-storage-notice" hidden>
+          <p id="cs-storage-status" role="status" aria-live="polite"></p>
+          <button type="button" class="cs-light" id="cs-open-stored" hidden>Open saved draft</button>
+          <button type="button" class="cs-light" id="cs-download-memory">Download current project</button>
+        </div>
+        <dialog id="cs-replace-dialog" aria-labelledby="cs-replace-title" aria-describedby="cs-replace-desc">
+          <h3 id="cs-replace-title">Switch projects?</h3>
+          <p id="cs-replace-desc"></p>
+          <p class="cs-preview-status" id="cs-backup-status" role="status"></p>
+          <form method="dialog" class="cs-bar">
+            <button type="submit" value="save">Save and switch</button>
+            <button type="submit" value="backup" class="cs-light">Switch without downloading</button>
+            <button type="submit" value="discard" class="cs-danger" id="cs-switch-no-backup" hidden>Switch without backup</button>
+            <button type="submit" value="cancel" class="cs-light" autofocus>Cancel</button>
+          </form>
+        </dialog>
         <div class="cs-bar cs-sheets"><div id="cs-sheet-tabs" role="group" aria-label="Sheets"></div><button type="button" id="cs-addsheet" class="cs-light">+ Sheet</button><button type="button" id="cs-dupesheet" class="cs-light">Duplicate sheet</button><button type="button" id="cs-renamesheet" class="cs-light">Rename</button></div>
         <div class="cs-workbench">
           <div class="cs-canvas-side">
             <div class="cs-bar cs-tools">
               <button type="button" id="cs-select" aria-pressed="true">Select</button><button type="button" id="cs-wire" aria-pressed="false">Wire</button>
               <button type="button" id="cs-undo" class="cs-light">Undo</button><button type="button" id="cs-redo" class="cs-light">Redo</button>
-              <div class="cs-zoom"><button type="button" id="cs-fit" class="cs-light">Fit</button><button type="button" id="cs-zoom" class="cs-light">Zoom in</button></div>
+              <div class="cs-zoom">
+                <button type="button" id="cs-fit" class="cs-light">Fit</button>
+                <button type="button" id="cs-zoom-out" class="cs-light">Zoom out</button>
+                <button type="button" id="cs-zoom" class="cs-light">Zoom in</button>
+                <button type="button" id="cs-zoom-selection" class="cs-light" disabled>Zoom to selection</button>
+              </div>
+              <label class="cs-mobile-symbol">Place symbol <select id="cs-mobile-symbol"><option value="">Choose a symbol</option></select></label>
             </div>
+            <details class="cs-pin-connect">
+              <summary>Connect by pin name</summary>
+              <div class="cs-preview-selects">
+                <label>Start pin <select id="cs-pin-start"></select></label>
+                <label>End pin <select id="cs-pin-end"></select></label>
+                <button type="button" id="cs-pin-connect" class="cs-light">Connect pins</button>
+              </div>
+            </details>
             <div class="cs-scroll" id="cs-scroll"><svg id="cs-board" viewBox="0 0 960 540" aria-label="Schematic canvas" role="group"></svg></div>
             <div class="cs-hint"><span id="cs-status" role="status">Drag a symbol to move it. Choose Wire to connect pins.</span><span id="cs-count"></span></div>
           </div>
@@ -305,10 +364,73 @@
               <label id="cs-value-label">Value <input id="cs-value" maxlength="40"></label>
               <div class="cs-bar cs-ins-buttons"><button type="button" id="cs-rotate" class="cs-light">Rotate</button><button type="button" id="cs-copy" class="cs-light">Duplicate</button><button type="button" id="cs-delete" class="cs-danger">Delete</button></div>
             </div>
+            <details id="cs-label-controls" class="cs-label-controls" hidden>
+              <summary>Adjust label placement</summary>
+              <p class="cs-muted">Offsets in canvas units, from the default position. Positive Y moves down.</p>
+              <label>Label <select id="cs-label-kind"><option value="ref">Reference</option><option value="value">Value</option></select></label>
+              <div class="cs-inline-inputs">
+                <label>X offset <input id="cs-label-x" type="number" min="-400" max="400" step="1" value="0"></label>
+                <label>Y offset <input id="cs-label-y" type="number" min="-400" max="400" step="1" value="0"></label>
+              </div>
+              <div class="cs-bar"><button type="button" id="cs-label-apply" class="cs-light">Move label</button><button type="button" id="cs-label-reset" class="cs-light">Restore auto</button></div>
+            </details>
             <div class="cs-netbox"><h3>Named nets</h3><div id="cs-nets" class="cs-muted"></div></div>
           </aside>
         </div>
-        <details class="tool-method"><summary>How to use Circuit Studio</summary><p>Pick a symbol, then tap the board to place it. In Wire mode, tap a blue pin, add optional corners on the grid, then tap another pin to finish. Add a Junction symbol to branch a connection. Use matching net labels on different sheets to show a shared signal. Projects autosave in this browser; save a project file to move it elsewhere.</p><p>JPEG exports the current sheet; PDF includes every sheet as vector drawings. This is schematic drawing, not circuit simulation or electrical rule checking. The example uses an illustrative memristor symbol, not a device model.</p></details>
+        <section class="cs-preview-kit cs-preview-analysis" aria-labelledby="cs-analysis-title">
+          <div class="cs-preview-top"><h3 id="cs-analysis-title">DC operating point</h3></div>
+          <p>Measure steady-state node voltages, branch currents, and power across connected sheets.</p>
+          <div class="cs-bar cs-preview-block">
+            <label>Gauge ΔR (Ω, for tagged resistors) <input id="cs-delta" type="number" step="any" value="0.35"></label>
+            <button type="button" id="cs-simulate">Run DC analysis</button>
+          </div>
+          <p class="cs-preview-status" id="cs-simulation-status" role="status"></p>
+          <button type="button" class="cs-light" id="cs-go-lif" hidden>Open LIF transient</button>
+          <div id="cs-dc-probe" class="cs-lab-feature" hidden>
+            <h4>Two-node voltage probe</h4>
+            <div class="cs-lab-fields">
+              <label>Positive node <select id="cs-probe-plus"></select></label>
+              <label>Negative node <select id="cs-probe-minus"></select></label>
+            </div>
+            <output id="cs-probe-result" class="cs-preview-result" aria-live="polite"></output>
+          </div>
+          <div id="cs-simulation-results"></div>
+          <details><summary>Model and limits</summary>
+            <p>Uses modified nodal analysis with ideal DC sources, resistors, open capacitors, shorted inductors, and ideal linear op-amps. Matching net labels connect sheets; wire crossings alone do not. Pin order sets the sign of voltage and current; negative power means delivery. ΔR applies only to resistors labeled “nominal Ω + ΔR”.</p>
+            <p>Unwired terminals, unsupported parts, and circuits with no unique solution are reported. Results outside an op-amp’s supply rails are flagged, not clipped. This does not test stability, start-up, transient response, hardware ratings, or nonlinear failure modes.</p>
+          </details>
+        </section>
+        <details class="cs-preview-kit cs-lab-expand" id="cs-ac-panel">
+          <summary>Small-signal AC and resistor noise</summary>
+          <p>Drive one built-in voltage source at 1 V AC and measure a differential voltage between named nets. Other independent voltage sources have zero AC amplitude. Set the shared op-amp gain-bandwidth product.</p>
+          <div class="cs-lab-fields">
+            <label>Drive source <select id="cs-ac-drive"></select></label>
+            <label>AC positive node <select id="cs-ac-plus"></select></label>
+            <label>AC negative node <select id="cs-ac-minus"></select></label>
+            <label>Start (Hz) <input id="cs-ac-start" type="number" min=".001" step="any" value="100"></label>
+            <label>Stop (Hz) <input id="cs-ac-stop" type="number" min=".001" step="any" value="10000000"></label>
+            <label>Op-amp GBW (MHz) <input id="cs-ac-gbw" type="number" min=".000001" step="any" value="20"></label>
+          </div>
+          <label class="cs-lab-check"><input type="checkbox" id="cs-ac-noise" checked> Include resistor thermal noise at 300 K</label>
+          <div class="cs-bar"><button type="button" id="cs-ac-run">Run AC sweep</button><button type="button" id="cs-ac-csv" class="cs-light" disabled>Download AC data</button></div>
+          <p id="cs-ac-status" class="cs-preview-status" role="status"></p>
+          <div id="cs-ac-result" class="cs-lab-plot"></div>
+          <details><summary>AC model and limits</summary><p>Linear RLC and single-pole op-amps with DC open-loop gain of 100,000. The sweep does not check bias or saturation; inspect the DC operating point separately. The noise estimate includes independent resistor noise only, including any emulator resistors. No photodiode device or shot-noise model, active-device noise, or ADC sample-and-hold.</p><p><a href="https://www.ti.com/lit/an/sboa122/sboa122.pdf">Reference: Texas Instruments, transimpedance compensation</a></p></details>
+        </details>
+        <details class="cs-preview-kit cs-lab-expand" id="cs-lif-panel">
+          <summary>LIF transient and refractory timing</summary>
+          <p>Simulate the LIF example’s membrane, threshold, and reset. The model reads component values from the schematic and treats the reset switch as a finite on-resistance. The membrane starts at 0 V.</p>
+          <div class="cs-lab-fields">
+            <label>Refractory hold (ms) <input id="cs-lif-hold" type="number" min=".001" step="any" value=".8"></label>
+            <label>Reset on-resistance (Ω) <input id="cs-lif-ron" type="number" min=".001" step="any" value="1000"></label>
+            <label>Duration (ms) <input id="cs-lif-duration" type="number" min=".1" step="any" value="35"></label>
+          </div>
+          <button type="button" id="cs-lif-run">Run LIF transient</button>
+          <p id="cs-lif-status" class="cs-preview-status" role="status"></p>
+          <div id="cs-lif-result" class="cs-lab-plot"></div>
+          <details><summary>Transient model and limits</summary><p>Exact exponential evolution between threshold and reset events with an ideal one-shot hold. The orange line denotes threshold and points mark spikes. Supports the LIF example topology. This model excludes device parasitics and comparator propagation delay.</p></details>
+        </details>
+        <details class="tool-method"><summary>How to use Circuit Studio</summary><p>Pick a symbol, then tap the board to place it. In Wire mode, tap near a blue pin to snap to it, or choose both pins by name. Add optional corners by tapping the grid. Add a Junction symbol to branch a connection. Use matching net labels on different sheets to show a shared signal. Projects autosave in this browser; save a project file to move it elsewhere.</p><p>JPEG exports the current sheet; PDF includes every sheet as vector drawings. The DC panel models only supported components. The memristive drawing example contains an illustrative symbol, not a device model.</p></details>
       </div>
     </section>
     <section class="frame workspace" id="sequences" data-panel="sequences">

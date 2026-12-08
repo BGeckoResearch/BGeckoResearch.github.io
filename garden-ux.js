@@ -64,7 +64,7 @@
     new MutationObserver(sync).observe(results,{childList:true});
   }
   next(get('ctf-run-meta'),'Save the seed and settings with the results, or read how the held-out comparison works.',[['Read the method',()=>move(get('ctf-method-title'))]]);
-  next(get('circuit').querySelector('.cs-workbench'),'Keep an editable project file or export a print-ready copy.',[['PDF: all sheets',get('cs-pdf')],['Save editable project',get('cs-save')],['Editor guide',method('circuit')]]);
+  if(!get('circuit').hasAttribute('data-no-next'))next(get('circuit').querySelector('.cs-workbench'),'Keep an editable project file or export a print-ready copy.',[['PDF: all sheets',get('cs-pdf')],['Save editable project',get('cs-save')],['Editor guide',method('circuit')]]);
   const doe=get('doe-results');
   const doeNext=next(doe,'Check the run count above the table. In a fractional design, check which effects are aliased before deciding what the experiment can estimate.',[['Back to experiment settings',()=>move(get('doe-config'))]]);
   const syncDOE=()=>{doeNext.hidden=!doe.querySelector('table');};syncDOE();new MutationObserver(syncDOE).observe(doe,{childList:true});

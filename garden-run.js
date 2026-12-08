@@ -8,17 +8,21 @@
     calibration: ['Probability Calibration Lab','1.1.0','#calibration'],
     spiking: ['Spiking Neuron Workbench','1.1.0','#spiking'],
     experiments: ['Design of Experiments Builder','1.1.0','#experiments'],
-    circuit: ['Circuit Studio','1.1.0','#circuit'],
+    circuit: ['Circuit Studio','1.2.2','#circuit'],
     space: ['Orbit Lab','1.1.0','orbit-lab.html'],
     clocks: ['World Clocks','1.1.0','#clocks'],
     sequences: ['OEIS Sequence Explorer','1.1.0','#sequences']
   });
   const GARDEN = 'https://bgeckoresearch.github.io/';
+  // Circuit runs stay on the deployment that created them.
+  const circuitOrigin = /^https?:\/\//.test(root.location?.origin||'') ? root.location.origin : new URL(GARDEN).origin;
+  const currentCircuitRelease='1.2.2';
   // Each release stores its publication year and optional DOI, independent of the browser's date.
   const RELEASES = Object.freeze({
     '1.0.0': Object.freeze({year:2026,doi:''}),
     '1.1.0': Object.freeze({year:2026,doi:''}),
-    '1.1.1': Object.freeze({year:2026,doi:''})
+    '1.1.1': Object.freeze({year:2026,doi:''}),
+    '1.2.2': Object.freeze({year:2026,doi:''})
   });
   // Append snapshots only. Register and ship the active pages and new snapshot together.
   const ARCHIVES = Object.freeze({
@@ -33,6 +37,9 @@
     return {label,url};
   }
   function archiveUrl(id, version, token, base=GARDEN) {
+    if(id==='circuit'&&version===currentCircuitRelease){
+      const release=new URL('/circuit-studio-v'+version+'.html',circuitOrigin);release.hash='circuit'+(token?'?run='+token:'');return release.href;
+    }
     if (!Object.hasOwn(ARCHIVES, version) || !ARCHIVES[version].includes(id)) return null;
     const orbit=id==='space';
     const url=new URL((orbit?'orbit-lab-v':'garden-v')+version+'.html',base);
@@ -218,7 +225,7 @@
     const recovery=el('div',undefined,'garden-run-actions');
     details.append(line,controls,status,recovery,fallback);
     const ui={details,status,recovery,revision:0};
-    const history=el('a','Changelog and version archive');history.href='changelog.html';
+    const history=el('a',id==='circuit'?'Circuit Studio release notes':'Changelog and version archive');history.href=id==='circuit'?'circuit-studio-releases.html':'changelog.html';
     details.append(el('p'));
     const report=el('a','Report a problem');
     report.href=reportHref(m);
@@ -250,14 +257,27 @@
       });
       const hint=el('p','A run link contains the inputs. Only share data others are allowed to see. For large runs, use a run file instead.','garden-run-note');
       details.insertBefore(hint,controls);
-      controls.append(btn('Copy run link',async()=>{
-        fallback.hidden=true;status.textContent='';
+      const quick=id==='circuit'&&panel.querySelector('#cs-copy-run-slot');
+      const liveStatus=quick?panel.querySelector('#cs-share-status'):status;
+      const copyFallback=quick?el('textarea'):fallback;
+      if(quick){copyFallback.hidden=true;copyFallback.readOnly=true;copyFallback.rows=2;copyFallback.setAttribute('aria-label','Run link to copy');liveStatus.after(copyFallback);}
+      const copy=btn('Copy run link',async()=>{
+        copyFallback.hidden=true;liveStatus.textContent='';
         try{
           const r=selected(details,id),token=await encode(r),url=token&&navigateRun(id,token);
-          if(!url||url.length>URL_LIMIT){status.textContent='This run is too large for a link. Use Save run file instead.';return;}
-          await copyText(url,fallback,status,'Run link copied.');
-        }catch(e){status.textContent=e.message;}
-      }),btn('Save run file',()=>{
+          if(!url||url.length>URL_LIMIT){
+            liveStatus.textContent='This run is too large for a link. Use Save run file instead.';
+            if(quick){
+              const save=btn('Save run file',()=>{try{download(r);liveStatus.textContent='Run file downloaded.';}catch(e){liveStatus.textContent=e.message;}});
+              liveStatus.append(' ',save);
+            }
+            return;
+          }
+          await copyText(url,copyFallback,liveStatus,'Run link copied.');
+        }catch(e){liveStatus.textContent=e.message;}
+      });
+      if(quick){copy.classList.add('cs-light');quick.append(copy);}else controls.append(copy);
+      controls.append(btn('Save run file',()=>{
         try{download(selected(details,id));status.textContent='The run file includes the inputs, tool version and citation.';}catch(e){status.textContent=e.message;}
       }));
       const chooser=el('input');chooser.type='file';chooser.accept='.json,application/json';chooser.hidden=true;
