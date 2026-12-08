@@ -3,7 +3,7 @@
   'use strict';
   const root = typeof window === 'object' ? window : globalThis;
   const CATALOG = Object.freeze({
-    markov: ['Markov Chain Workbench','1.1.0','#markov'],
+    markov: ['Markov Chain Workbench','1.1.1','#markov'],
     'task-family': ['Continuous Task-Family Bench','1.1.0','#task-family'],
     calibration: ['Probability Calibration Lab','1.1.0','#calibration'],
     spiking: ['Spiking Neuron Workbench','1.1.0','#spiking'],
@@ -17,12 +17,14 @@
   // Each release stores its publication year and optional DOI, independent of the browser's date.
   const RELEASES = Object.freeze({
     '1.0.0': Object.freeze({year:2026,doi:''}),
-    '1.1.0': Object.freeze({year:2026,doi:''})
+    '1.1.0': Object.freeze({year:2026,doi:''}),
+    '1.1.1': Object.freeze({year:2026,doi:''})
   });
   // Append snapshots only. Register and ship the active pages and new snapshot together.
   const ARCHIVES = Object.freeze({
     '1.0.0': Object.freeze(['markov','task-family','calibration','spiking','experiments','circuit','space','clocks','sequences']),
-    '1.1.0': Object.freeze(['markov','task-family','calibration','spiking','experiments','circuit','space','sequences'])
+    '1.1.0': Object.freeze(['markov','task-family','calibration','spiking','experiments','circuit','space','sequences']),
+    '1.1.1': Object.freeze(['markov'])
   });
   function doiLink(doi) {
     if (!doi) return null;

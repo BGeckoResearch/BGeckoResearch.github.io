@@ -46,3 +46,5 @@ Before releasing a new calculation or changing an input format:
 2. From the repository, run `python3 build-garden-archive.py VERSION COMMIT` against the exact commit containing the new tool code. Review both generated pages. Add the version and its tool IDs to the archive registry in `garden-run.js` and update `changelog.html`.
 3. Publish the new archive and active pages in the same release. Confirm that an old unversioned link (both Garden and Orbit Lab), a pinned link, and an old run file still open correctly. Verify that reopening an unavailable version requires an explicit choice.
 4. Do not replace files at a published versioned address. Publish a new version for corrections.
+
+For a Markov-only presentation correction that does not change calculations or input formats, register a Markov-only patch version and run `python3 build-garden-archive.py VERSION COMMIT --markov-only` against the exact source commit. This adds only a Garden archive; the other tools keep their existing versions and archive addresses.
