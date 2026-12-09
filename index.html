@@ -28,12 +28,12 @@
   <script defer src="circuit-preview-model.js?v=122"></script>
   <script defer src="circuit-lab-model.js?v=122"></script>
   <script defer src="circuit-draft-store.js?v=122"></script>
-  <script defer src="garden-v1.3.0-circuit-studio.js"></script>
+  <script defer src="circuit-studio-45-preview.js?v=simplewire1"></script>
   <link rel="stylesheet" href="circuit-bench.css?v=study1">
-  <script defer src="circuit-bench.js?v=study1"></script>
+  <script defer src="circuit-bench-45-preview.js"></script>
   <link rel="stylesheet" href="circuit-verification.css?v=2">
   <script defer src="circuit-verification-model.js"></script>
-  <script defer src="circuit-verification.js?v=audit1"></script>
+  <script defer src="circuit-verification-45-preview.js"></script>
   <link rel="stylesheet" href="circuit-digital.css">
   <script defer src="circuit-digital-core.js"></script>
   <script defer src="circuit-digital.js?v=audit1"></script>
@@ -109,7 +109,7 @@
   [data-garden-route-focus="pointer"]:focus {outline:none}
   [data-garden-route-focus="keyboard"]:focus {outline:3px solid #167ebd;outline-offset:4px}
   </style>
-  <script defer src="garden-v1.3.0-run.js"></script>
+  <script defer src="garden-run-45-preview.js?v=straight1"></script>
   <script defer src="js/particles.min.js"></script>
   <script defer src="js/particles-init.js"></script>
   <script defer src="catalog/garden-navigation.js?v=2"></script>
@@ -486,6 +486,7 @@
             <button type="button" id="cs-strain-example">Load 7-sheet strain-gauge example</button>
             <button type="button" id="cs-example" class="cs-light">Load memristive readout</button>
             <button type="button" id="cs-bridge-example" class="cs-light">Load quarter bridge</button>
+            <button type="button" id="cs-diamond-example" class="cs-light">Load diamond Wheatstone bridge</button>
             <button type="button" id="cs-optical-bench" class="cs-light">Load optical receiver</button>
             <button type="button" id="cs-lif-bench" class="cs-light">Load LIF cell</button>
           </div>
@@ -542,7 +543,7 @@
               </div>
             </details>
             <div class="cs-scroll" id="cs-scroll"><svg id="cs-board" viewBox="0 0 960 540" aria-label="Schematic canvas" role="group"></svg></div>
-            <div class="cs-hint"><span id="cs-status" role="status">Drag a symbol to move it. Choose Wire to connect pins.</span><span id="cs-count"></span></div>
+            <div class="cs-hint"><span id="cs-status" role="status">Drag a symbol to move it. Select a symbol for 45° or 90° rotation.</span><span id="cs-count"></span></div>
           </div>
           <aside class="cs-side" aria-label="Circuit editor controls">
             <h3>Symbols</h3>
@@ -555,7 +556,7 @@
             <div id="cs-properties" hidden>
               <label id="cs-ref-label">Reference <input id="cs-ref" maxlength="32"></label>
               <label id="cs-value-label">Value <input id="cs-value" maxlength="40"></label>
-              <div class="cs-bar cs-ins-buttons"><button type="button" id="cs-rotate" class="cs-light">Rotate</button><button type="button" id="cs-copy" class="cs-light">Duplicate</button><button type="button" id="cs-delete" class="cs-danger">Delete</button></div>
+              <div class="cs-bar cs-ins-buttons"><button type="button" id="cs-rotate" class="cs-light">Rotate 90°</button><button type="button" id="cs-rotate-45" class="cs-light">Rotate 45°</button><output id="cs-rotation-angle" class="cs-muted" aria-label="Current rotation"></output><button type="button" id="cs-copy" class="cs-light">Duplicate</button><button type="button" id="cs-delete" class="cs-danger">Delete</button></div>
             </div>
             <details id="cs-label-controls" class="cs-label-controls" hidden>
               <summary>Adjust label placement</summary>

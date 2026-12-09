@@ -1,0 +1,336 @@
+{
+  "version": 1,
+  "title": "Diamond Wheatstone bridge",
+  "sheets": [
+    {
+      "id": "diamond",
+      "name": "Quarter bridge",
+      "parts": [
+        {
+          "id": "v",
+          "type": "source",
+          "x": 160,
+          "y": 245,
+          "ref": "V1",
+          "value": "5 V",
+          "rot": 0
+        },
+        {
+          "id": "top",
+          "type": "junction",
+          "x": 480,
+          "y": 105,
+          "ref": "J1",
+          "value": "",
+          "rot": 0
+        },
+        {
+          "id": "left",
+          "type": "junction",
+          "x": 340,
+          "y": 245,
+          "ref": "J2",
+          "value": "",
+          "rot": 0
+        },
+        {
+          "id": "right",
+          "type": "junction",
+          "x": 620,
+          "y": 245,
+          "ref": "J3",
+          "value": "",
+          "rot": 0
+        },
+        {
+          "id": "bottom",
+          "type": "junction",
+          "x": 480,
+          "y": 385,
+          "ref": "J4",
+          "value": "",
+          "rot": 0
+        },
+        {
+          "id": "ground",
+          "type": "gnd",
+          "x": 480,
+          "y": 455,
+          "ref": "GND",
+          "value": "",
+          "rot": 0
+        },
+        {
+          "id": "r1",
+          "type": "resistor",
+          "x": 410,
+          "y": 175,
+          "ref": "R1",
+          "value": "350 Ω",
+          "rot": 135,
+          "labelOffsets": {
+            "ref": [
+              -96,
+              -6
+            ],
+            "value": [
+              -96,
+              -5
+            ]
+          }
+        },
+        {
+          "id": "r2",
+          "type": "resistor",
+          "x": 410,
+          "y": 315,
+          "ref": "R2",
+          "value": "350 Ω",
+          "rot": 45,
+          "labelOffsets": {
+            "ref": [
+              -96,
+              -6
+            ],
+            "value": [
+              -96,
+              -5
+            ]
+          }
+        },
+        {
+          "id": "r3",
+          "type": "resistor",
+          "x": 550,
+          "y": 175,
+          "ref": "R3",
+          "value": "350 Ω",
+          "rot": 45,
+          "labelOffsets": {
+            "ref": [
+              35,
+              -6
+            ],
+            "value": [
+              35,
+              -5
+            ]
+          }
+        },
+        {
+          "id": "r4",
+          "type": "resistor",
+          "x": 550,
+          "y": 315,
+          "ref": "R4",
+          "value": "350 Ω + ΔR",
+          "rot": 135,
+          "labelOffsets": {
+            "ref": [
+              35,
+              -6
+            ],
+            "value": [
+              35,
+              -5
+            ]
+          }
+        },
+        {
+          "id": "pos",
+          "type": "net",
+          "x": 245,
+          "y": 245,
+          "ref": "BRIDGE_P",
+          "value": "",
+          "rot": 180
+        },
+        {
+          "id": "neg",
+          "type": "net",
+          "x": 715,
+          "y": 245,
+          "ref": "BRIDGE_N",
+          "value": "",
+          "rot": 0
+        }
+      ],
+      "wires": [
+        {
+          "id": "w1",
+          "a": {
+            "id": "v",
+            "i": 0
+          },
+          "b": {
+            "id": "top",
+            "i": 0
+          },
+          "corners": [
+            [
+              160,
+              105
+            ]
+          ]
+        },
+        {
+          "id": "w2",
+          "a": {
+            "id": "v",
+            "i": 1
+          },
+          "b": {
+            "id": "bottom",
+            "i": 0
+          },
+          "corners": [
+            [
+              160,
+              385
+            ]
+          ]
+        },
+        {
+          "id": "w3",
+          "a": {
+            "id": "bottom",
+            "i": 0
+          },
+          "b": {
+            "id": "ground",
+            "i": 0
+          },
+          "corners": []
+        },
+        {
+          "id": "w4",
+          "a": {
+            "id": "top",
+            "i": 0
+          },
+          "b": {
+            "id": "r1",
+            "i": 0
+          },
+          "corners": [],
+          "routing": "straight"
+        },
+        {
+          "id": "w5",
+          "a": {
+            "id": "r1",
+            "i": 1
+          },
+          "b": {
+            "id": "left",
+            "i": 0
+          },
+          "corners": [],
+          "routing": "straight"
+        },
+        {
+          "id": "w6",
+          "a": {
+            "id": "left",
+            "i": 0
+          },
+          "b": {
+            "id": "r2",
+            "i": 0
+          },
+          "corners": [],
+          "routing": "straight"
+        },
+        {
+          "id": "w7",
+          "a": {
+            "id": "r2",
+            "i": 1
+          },
+          "b": {
+            "id": "bottom",
+            "i": 0
+          },
+          "corners": [],
+          "routing": "straight"
+        },
+        {
+          "id": "w8",
+          "a": {
+            "id": "top",
+            "i": 0
+          },
+          "b": {
+            "id": "r3",
+            "i": 0
+          },
+          "corners": [],
+          "routing": "straight"
+        },
+        {
+          "id": "w9",
+          "a": {
+            "id": "r3",
+            "i": 1
+          },
+          "b": {
+            "id": "right",
+            "i": 0
+          },
+          "corners": [],
+          "routing": "straight"
+        },
+        {
+          "id": "w10",
+          "a": {
+            "id": "right",
+            "i": 0
+          },
+          "b": {
+            "id": "r4",
+            "i": 0
+          },
+          "corners": [],
+          "routing": "straight"
+        },
+        {
+          "id": "w11",
+          "a": {
+            "id": "r4",
+            "i": 1
+          },
+          "b": {
+            "id": "bottom",
+            "i": 0
+          },
+          "corners": [],
+          "routing": "straight"
+        },
+        {
+          "id": "w12",
+          "a": {
+            "id": "left",
+            "i": 0
+          },
+          "b": {
+            "id": "pos",
+            "i": 0
+          },
+          "corners": []
+        },
+        {
+          "id": "w13",
+          "a": {
+            "id": "right",
+            "i": 0
+          },
+          "b": {
+            "id": "neg",
+            "i": 0
+          },
+          "corners": []
+        }
+      ]
+    }
+  ]
+}
