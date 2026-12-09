@@ -1,7 +1,7 @@
 'use strict';
 const {execFileSync}=require('node:child_process');
 
-const isArchive=path=>/(?:^|\/)(?:garden|orbit-lab)-v[^/]*\.html$/.test(path);
+const isArchive=path=>/(?:^|\/)(?:garden|orbit-lab|circuit-studio)-v[^/]*\.html$/.test(path)||/(?:^|\/)circuit-v[\d.]+\//.test(path)||/(?:^|\/)garden-v[\d.]+-(?:circuit-[\w-]+\.js|run\.js|[\w-]+\.circuit\.json)$/.test(path);
 function changedArchives(base,head,cwd) {
   // With rename detection off, a rename removes the old path and adds a new one.
   // Check the final tree relative to the target so unrelated branch changes cannot hide an overwrite.
