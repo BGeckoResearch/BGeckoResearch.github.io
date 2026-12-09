@@ -31,7 +31,7 @@ let orbitSizer;
 function syncOrbit(id){
  const host=$('#space-frame-wrap'), label=$('#orbit-catalog-status');
  const picked=validId(id)?String(Number(id)):'';
- const src='orbit-lab.html?embedded=1'+(picked?'&norad='+encodeURIComponent(picked):'');
+ const src=(location.pathname.endsWith('/garden-v1.3.0.html')?'orbit-lab-v1.3.0.html':'orbit-lab.html')+'?embedded=1'+(picked?'&norad='+encodeURIComponent(picked):'');
  let frame=host.querySelector('iframe');
  if(!frame){
   frame=document.createElement('iframe');
@@ -59,7 +59,7 @@ function syncOrbit(id){
   }else if(field.value!==picked){field.value=picked;field.dispatchEvent(new Event('input',{bubbles:true}));}
  }
  label.hidden=!picked;
- if(picked)label.textContent='NORAD '+picked+' carried over from Satellite Catalog. Load public elements to update the replay.';
+ if(picked)label.textContent='Catalog selection: NORAD '+picked+'. If the displayed replay is for another spacecraft, choose Load public elements to switch.';
 }
 function optionList(id,values,missingLabel,transform=s=>s){
  const sel=$id(id), prev=sel.value;
@@ -117,7 +117,7 @@ function renderSelected(focus=false){
  const sources=[[ 'Jonathan McDowell · General Catalog of Artificial Space Objects (GCAT)',sourceHref ],...(p?.sources||[]),...(p?.media?[[p.credit,p.media]]:[])];
  const media=p?.image?'<figure class="media"><img src="catalog/'+esc(p.image)+'" alt="'+esc(p.alt)+'"><figcaption><a href="'+esc(p.media)+'" target="_blank" rel="noopener">'+esc(p.credit)+'</a></figcaption></figure>':'';
  const chips='<div class="catalog-profile-tags"><span>NORAD '+esc(id)+'</span><span>'+esc(r[OWNER])+'</span><span>'+esc(r[ORBIT])+'</span><span>'+esc(r[MISSION])+'</span></div>';
- const links='<div class="actions"><a href="#space?norad='+encodeURIComponent(id)+'">Track in Orbit Lab</a></div>';
+ const links='<div class="actions"><a href="#space?norad='+encodeURIComponent(id)+'">Open in Orbit Lab</a></div>';
  profile.innerHTML='<div class="catalog-profile-top"><div class="introduction"><h3 id="catalog-profile-name">'+esc(name)+'</h3>'+chips+'<p>'+esc(p?.summary||'This is a basic catalog record. A mission description, credited image, and verified subsystem profile are not included for this spacecraft.')+'</p>'+((p?.launch)?'<p class="cat-profile-meta">Launched '+esc(p.launch)+' · '+esc(p.owner)+'</p>':'')+links+'</div>'+media+'</div>'+
  (m?'<div class="details system-inspector"><h3>Spacecraft systems</h3><p class="system-caveat">Schematic 3D model, not engineering CAD. Part placement is approximate. Lines show functional relationships, not wire routes or telemetry.</p><div class="viewer-layout"><div class="viewer-col"><div id="catalog-viewer"></div><div class="model-controls" aria-label="3D viewer controls"><button type="button" data-camera="zoomOut" aria-label="Zoom out">−</button><button type="button" data-camera="zoomIn" aria-label="Zoom in">+</button><button type="button" data-camera="reset">Reset view</button></div><label class="connections-toggle"><input id="catalog-connections" type="checkbox" checked> Show subsystem connections</label></div><div class="system-col"><p class="system-picker-title">Select a subsystem</p><div id="catalog-parts" class="part-pills"></div><div id="catalog-part-details" class="part-details" aria-live="polite"></div></div></div></div>':'<div class="details"><h3>Subsystem model not available</h3><p>No verified geometry or subsystem map is included in this preview for this record.</p></div>')+
  '<details class="catalog-profile-sources"><summary>Sources &amp; credits</summary><ul>'+sources.map(([l,u])=>'<li><a href="'+esc(u)+'" target="_blank" rel="noopener">'+esc(l)+'</a></li>').join('')+'</ul></details>';
