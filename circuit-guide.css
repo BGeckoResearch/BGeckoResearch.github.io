@@ -1,0 +1,31 @@
+/* Circuit Studio header only. */
+#circuit .cs-head > div { flex: 1 1 20rem; min-width: 0; }
+#circuit .cs-guide { position: relative; flex: 0 0 auto; margin: 0 0 .65rem auto; }
+#circuit .cs-guide > summary {
+  display: inline-flex; align-items: center; gap: .55em; cursor: pointer;
+  min-height: 44px; box-sizing: border-box; padding: .52em .93em;
+  border: 1px solid #287aa8; border-radius: .35rem;
+  color: #143751; background: #dff2fe; font: inherit; font-weight: 700;
+  list-style: none;
+}
+#circuit .cs-guide > summary::-webkit-details-marker { display: none; }
+#circuit .cs-guide > summary::marker { content: ''; }
+#circuit .cs-guide > summary:hover, #circuit .cs-guide[open] > summary { background: #c5e8fc; }
+#circuit .cs-guide > summary:focus-visible,
+#circuit .cs-guide-links > a:focus-visible { outline: 3px solid #165f95; outline-offset: 2px; }
+#circuit .cs-guide-icon { width: 1.17em; height: 1.17em; flex: none; }
+#circuit .cs-guide-links {
+  position: absolute; z-index: 5; top: calc(100% + .38rem); right: 0;
+  width: min(17rem,calc(100vw - 3rem)); box-sizing: border-box;
+  padding: .48rem; border: 1px solid #87b8d5; border-radius: .45rem;
+  background: #f7fcff; box-shadow: 0 7px 20px #14375124; text-align: left;
+}
+#circuit .cs-guide-links p { margin: .45rem .48rem .2rem; font-size: .85em; color: #345970; }
+#circuit .cs-guide-links a {
+  display: flex; align-items: center; min-height: 40px; padding: .26em .5em;
+  border-radius: .22rem; color: #174f75; text-decoration: none; font-weight: 700;
+}
+#circuit .cs-guide-links a:hover { background: #dff2fe; text-decoration: underline; }
+@media(max-width: 560px) {
+  #circuit .cs-guide { margin-top: -.18rem; }
+}

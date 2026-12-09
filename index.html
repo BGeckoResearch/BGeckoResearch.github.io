@@ -23,6 +23,8 @@
   <link rel="stylesheet" href="task-family.css">
   <link rel="stylesheet" href="doe-polish.css?v=110">
   <link rel="stylesheet" href="circuit-preview.css?v=122">
+  <link rel="stylesheet" href="circuit-guide.css">
+  <script src="circuit-guide.js" defer></script>
   <script defer src="circuit-preview-model.js?v=122"></script>
   <script defer src="circuit-lab-model.js?v=122"></script>
   <script defer src="circuit-draft-store.js?v=122"></script>
@@ -452,7 +454,17 @@
     </section>
     <section class="frame workspace" id="circuit" data-panel="circuit" data-no-next data-preview-schematic-share>
       <div class="section circuit-studio">
-        <div class="cs-head"><div><h2>Circuit Studio</h2><p class="tool-summary">Draw multi-sheet schematics, analyze supported circuits, and export vector PDFs.</p></div></div>
+        <div class="cs-head">
+          <div><h2>Circuit Studio</h2><p class="tool-summary">Draw multi-sheet schematics, analyze supported circuits, and export vector PDFs.</p></div>
+          <details class="cs-guide" id="cs-guide">
+            <summary><svg class="cs-guide-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v5h4M9 12h6M9 16h6"/></svg>Circuit guide</summary>
+            <div class="cs-guide-links">
+              <p>Understanding Circuit Dynamics · 8 pages</p>
+              <a href="bgecko-circuit-studio-guide.pdf" target="_blank" rel="noopener">Open PDF in a new tab</a>
+              <a href="bgecko-circuit-studio-guide.pdf" download="BGecko Circuit Studio - Understanding Circuit Dynamics.pdf">Download PDF</a>
+            </div>
+          </details>
+        </div>
         <p class="dg-entry"><a href="#digital-logic-bench">Open Digital Logic Bench</a></p>
         <div class="cs-bar cs-project">
           <label>Project <input id="cs-title" maxlength="64" value="Memristive readout"></label>
