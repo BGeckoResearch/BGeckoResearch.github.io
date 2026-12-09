@@ -388,6 +388,7 @@
   window.GardenRunAdapters ||= {};
   window.GardenRunAdapters.experiments = {
     capture:()=>lastRun ? structuredClone(lastRun) : null,
+    captureMatrix:()=>lastRun ? {...structuredClone(lastRun),rows:matrixFor(lastRun)} : null,
     restore(plan){
       const info=validatePlan(plan);
       factorsInput.value=plan.factors.join(', ');
