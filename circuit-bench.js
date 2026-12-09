@@ -34,12 +34,20 @@ box.innerHTML=`<h3 id="cb-title">Measurement Bench</h3>
 <label>Duration (ms)<input id="cb-duration" value="8" type="number" step="any"></label>
 <label>Solver steps<input id="cb-steps" value="3200" type="number" min="200" max="8000"></label>
 </div>
-<div class="cs-bar"><button type="button" id="cb-run">Run measurement</button><button type="button" id="cb-cancel" class="cs-light" disabled>Cancel run</button><button type="button" id="cb-save" class="cs-light" disabled>Save bench run</button><button type="button" id="cb-open" class="cs-light">Open bench run</button><button type="button" id="cb-csv" class="cs-light" disabled>Download traces CSV</button><button type="button" id="cb-report" class="cs-light" disabled>Download report</button><input id="cb-file" type="file" accept=".json,application/json" hidden></div>
+<div class="cs-bar"><button type="button" id="cb-run">Run measurement</button><button type="button" id="cb-cancel" class="cs-light" disabled>Cancel run</button><button type="button" id="cb-csv" class="cs-light" disabled>Download traces CSV</button><button type="button" id="cb-report" class="cs-light" disabled>Download report</button></div>
 <p id="cb-status" role="status" aria-live="polite">Load the benchmark or refresh the controls from your own schematic.</p>
+<div class="cb-study" role="group" aria-labelledby="cb-study-title">
+<h4 id="cb-study-title">Reproduce this study</h4>
+<p>Save the schematic, settings, and results in one local JSON file. Open it here to recompute the results.</p>
+<div class="cs-bar"><button type="button" id="cb-save" disabled>Save reproducible study</button><button type="button" id="cb-open" class="cs-light">Open &amp; rerun study</button><input id="cb-file" type="file" accept=".json,application/json" hidden></div>
+<p id="cb-study-status" role="status" aria-live="polite"></p>
+</div>
 <div id="cb-result" class="cb-readout" hidden></div>
-<details><summary>Methods and solver limits</summary><p>AC overlays use the existing small-signal solver (20 MHz op-amp gain bandwidth), and evaluate the check directly at the requested frequency. Sweeps replace one component value in a copy. They never change your schematic.</p><p>Transient uses backward Euler, zero initial capacitor voltages and inductor currents, and a fixed time step. It accepts arbitrary supported networks of resistors, capacitors, inductors and ideal voltage sources. Other sources remain at their numeric DC settings. It does not simulate semiconductors or op-amps in time domain. When possible, the bench compares against a run at twice the time step and flags visible sensitivity. This is a numerical warning, not a bound on error. The method can damp fast oscillations.</p><p>Save a bench run to keep the schematic and exact measurement settings. Open it to rerun locally. Download report combines the plot, settings, and schematic sheets in a print-ready file.</p></details>`;
+<details><summary>Methods and solver limits</summary><p>AC overlays use the existing small-signal solver (20 MHz op-amp gain bandwidth), and evaluate the check directly at the requested frequency. Sweeps replace one component value in a copy. They never change your schematic.</p><p>Transient uses backward Euler, zero initial capacitor voltages and inductor currents, and a fixed time step. It accepts arbitrary supported networks of resistors, capacitors, inductors and ideal voltage sources. Other sources remain at their numeric DC settings. It does not simulate semiconductors or op-amps in time domain. When possible, the bench compares against a run at twice the time step and flags visible sensitivity. This is a numerical warning, not a bound on error. The method can damp fast oscillations.</p><p>Use the study file for local replay. Download report is for reading or printing, not replay.</p></details>`;
 anchor.before(box);
 const $=id=>document.getElementById('cb-'+id), note=t=>$('status').textContent=t;
+const studyNote=t=>$('study-status').textContent=t;
+const BENCH_MAX=4*1024*1024,BUNDLE_MAX=12*1024*1024;
 const settings=['mode','drive','a','ref','b','part','values','low','high','check','limit','shape','amp','freq','duration','steps'];
 const controls=()=>Object.fromEntries(settings.map(k=>[k,$(k).value]));
 const value=(q,k)=>{if(typeof q[k]!=='string'||!q[k].trim()||!Number.isFinite(Number(q[k])))throw Error('Enter a finite value for '+({'low':'start frequency','high':'stop frequency','check':'check frequency','limit':'minimum gain','amp':'amplitude','freq':'sine frequency'}[k]||k)+'.');return Number(q[k]);};
@@ -60,7 +68,7 @@ function sync(project=editor.project()){
 }
 function mode(){const m=$('mode').value;$('sweep').hidden=m!=='sweep';$('scope').hidden=m!=='scope';$('freq').disabled=$('shape').value!=='sine';}
 function cancel(msg){generation++;if(worker){worker.terminate();worker=null;}if(workerReject){const reject=workerReject;workerReject=null;reject(Error('Canceled.'));}$('run').disabled=false;$('cancel').disabled=true;if(msg)note(msg);}
-function clear(){cancel();result=null;$('result').hidden=true;$('save').disabled=$('csv').disabled=$('report').disabled=true;}
+function clear(){cancel();studyNote('');result=null;$('result').hidden=true;$('save').disabled=$('csv').disabled=$('report').disabled=true;}
 function stopPick(){editor.pick(null);picking=false;$('pick').setAttribute('aria-pressed','false');document.querySelector('#cs-board')?.classList.remove('cb-active');}
 $('pick').onclick=()=>{
  if(picking){stopPick();note('Probe selection canceled.');return;}
@@ -187,7 +195,7 @@ function plot(w){
  }
  $('cursor').oninput=read;read();$('result').hidden=false;
 }
-async function run(){
+async function run({replayed=false}={}){
  sync();const saved=controls();clear();const token=generation;
  try{
   const project=editor.project();exposure(project,saved);
@@ -197,13 +205,14 @@ async function run(){
   if(JSON.stringify(project)!==JSON.stringify(editor.project())){note('Schematic changed during the run. Refresh from the schematic and run again.');return;}
   plot(out);result={project,saved,out};$('save').disabled=$('csv').disabled=$('report').disabled=false;
   note(saved.mode==='sweep'?'Tolerance sweep complete.':'Transient complete. Compare the drive and output with the cursor.');
+  if(replayed)studyNote('Study opened and rerun from the saved schematic and settings.');
  }catch(error){if(token===generation)note(error.message);}
  finally{if(token===generation)cancel();}
 }
 function download(name,data,type){const url=URL.createObjectURL(new Blob([data],{type})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),3000);}
 $('run').onclick=run;
 const pack=()=>result&&JSON.stringify(result.project)===JSON.stringify(editor.project())?{format:'bgecko-circuit-bench',version:1,project:result.project,settings:result.saved}:null;
-(window.CircuitEvidenceSources??={}).measurement=()=>{
+const recordedStudy=()=>{
  const run=pack();
  if(!run)return null;
  const {rows,log,fc,lim,traces,dt}=result.out;
@@ -211,7 +220,17 @@ const pack=()=>result&&JSON.stringify(result.project)===JSON.stringify(editor.pr
   ...(log?{checkFrequencyHz:fc,minimumGainDb:lim,checks:rows}:{timeStepSeconds:dt}),
   traces:traces.map(({label,rows})=>({label,rows}))}};
 };
-$('save').onclick=()=>{const record=pack();if(record)download('circuit-bench.run.json',JSON.stringify(record,null,2),'application/json');};
+(window.CircuitEvidenceSources??={}).measurement=recordedStudy;
+$('save').onclick=()=>{
+ try{
+  const record=recordedStudy();
+  if(!record||settings.some(k=>record.settings[k]!==$(k).value))throw Error('The schematic or settings changed. Run a new measurement before saving.');
+  const json=JSON.stringify(record);
+  if(new TextEncoder().encode(json).length>BENCH_MAX)throw Error('This study exceeds 4 MiB. Shorten the run or reduce the sweep before saving.');
+  download('circuit-bench.run.json',json,'application/json');
+  studyNote('Study downloaded. Use Open & rerun study to reproduce it.');
+ }catch(error){studyNote(error.message);}
+};
 $('csv').onclick=()=>{if(result)download('circuit-bench-traces.csv','trace,'+(result.out.log?'frequency_hz,gain_db,phase_deg':'time_ms,voltage_v')+'\n'+result.out.traces.flatMap(t=>t.rows.map(r=>['"'+t.label.replaceAll('"','""')+'"',...r].join(','))).join('\n'),'text/csv');};
 $('report').onclick=()=>{
  if(!result)return;
@@ -230,15 +249,26 @@ $('report').onclick=()=>{
 };
 $('open').onclick=()=>$('file').click();
 $('file').onchange=async()=>{const file=$('file').files[0];try{
- if(!file)return;if(file.size>4*1024*1024)throw Error('Bench run exceeds 4 MiB.');
- const r=JSON.parse(await file.text());
- if(r.format!=='bgecko-circuit-bench'||r.version!==1||!r.settings||settings.some(k=>typeof r.settings[k]!=='string'||r.settings[k].length>300))throw Error('This is not a supported Circuit Studio bench run.');
- C.valid(r.project);
- const valid=L.acOptions(C,r.project), keys=new Set(valid.nodes.map(n=>n.key));
- if(!['sweep','scope'].includes(r.settings.mode)||!['step','sine'].includes(r.settings.shape)||!valid.sources.some(n=>n.key===r.settings.drive)||!['a','b','ref'].every(k=>keys.has(r.settings[k])||k==='b'&&r.settings[k]===''))throw Error('The run contains an invalid probe, source or analysis mode.');
- if(!await editor.open(r.project))return;
- sync(r.project);for(const k of settings)$(k).value=r.settings[k];mode();await run();
- }catch(error){note(error.message);}finally{$('file').value='';}};
+ if(!file)return;
+ studyNote('');
+ if(file.size>BUNDLE_MAX)throw Error('This file exceeds 12 MiB.');
+ let r=JSON.parse(await file.text());
+ if(r?.format==='bgecko-circuit-evidence'&&r.version===1){
+  r=r.benches?.measurement;
+  if(!r)throw Error('This evidence bundle has no Measurement Bench run. Use Unpack evidence bundle to access its other runs.');
+ }else if(file.size>BENCH_MAX)throw Error('This study exceeds 4 MiB.');
+ if(r?.format!=='bgecko-circuit-bench'||r.version!==1||!r.settings||settings.some(k=>typeof r.settings[k]!=='string'||r.settings[k].length>300))
+  throw Error('Choose a Measurement Bench study or an evidence bundle containing a Measurement Bench run.');
+ if(new TextEncoder().encode(JSON.stringify(r)).length>BENCH_MAX)throw Error('This study exceeds 4 MiB.');
+ const project=C.valid(r.project);
+ const valid=L.acOptions(C,project), keys=new Set(valid.nodes.map(n=>n.key)), q=r.settings;
+ const partOK=q.mode!=='sweep'||project.sheets.some(s=>s.parts.some(p=>s.id+'/'+p.id===q.part&&['resistor','inductor','capacitor'].includes(p.type)));
+ if(!['sweep','scope'].includes(q.mode)||!['step','sine'].includes(q.shape)||!valid.sources.some(n=>n.key===q.drive)||!['a','b','ref'].every(k=>keys.has(q[k])||k==='b'&&q[k]==='')||
+  q.a===q.ref||q.b&&(q.b===q.ref||q.b===q.a)||!partOK)throw Error('The study contains an invalid probe, source, component, or analysis mode.');
+ if(!await editor.open(project)){studyNote('Open canceled. Your current study was not replaced.');return;}
+ sync(project);for(const k of settings)$(k).value=q[k];mode();await run({replayed:true});
+ }catch(error){studyNote(error instanceof SyntaxError?'Could not read this JSON file. Choose a saved Measurement Bench study.':error.message);}
+ finally{$('file').value='';}};
 const observer=new MutationObserver(()=>{
  if(result&&JSON.stringify(result.project)!==JSON.stringify(editor.project())){clear();note('Schematic changed. Run again to update the measurements.');}sync();
 });

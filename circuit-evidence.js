@@ -112,7 +112,7 @@
   const types={
     project:{title:'Schematic project',file:'bgecko-schematic.json',replay:'In Circuit Studio, select Open project. This file opens the drawing without analysis.'},
     editor:{title:'Editor run',file:'bgecko-circuit-editor.garden-run.json',replay:'In Cite this tool and save inputs, select Open editor run file. This can rerun built-in DC, AC and LIF analyses.'},
-    measurement:{title:'Measurement Bench',file:'circuit-bench.run.json',save:'cb-save',open:'cb-open',limit:4*MiB,replay:'In Measurement Bench, select Open bench run to reopen the run’s schematic and recompute from its settings. The recorded simulation traces in the file are for comparison.'},
+    measurement:{title:'Measurement Bench',file:'circuit-bench.run.json',save:'cb-save',open:'cb-open',limit:4*MiB,replay:'In Measurement Bench, choose Open & rerun study. You can select this evidence bundle directly or the extracted Measurement Bench file. The bench recomputes from the saved schematic and settings.'},
     verification:{title:'Verification Bench',file:'circuit-verification.review.json',save:'cv-bundle',open:'cv-reopen',limit:4*MiB,replay:'In Verification Bench, select Open review bundle. It reruns the saved schematic and compares its checks with the recorded evidence.'},
     logic:{title:'Digital Logic Bench',file:'bgecko-digital-logic-run.json',save:'dg-save',open:'dg-open',limit:1000000,replay:'In Digital Logic Bench, select Open logic run. It reruns the Verilog with its saved stimulus and checks the saved trace.'}
   };
