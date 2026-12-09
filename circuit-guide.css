@@ -26,6 +26,26 @@
   border-radius: .22rem; color: #174f75; text-decoration: none; font-weight: 700;
 }
 #circuit .cs-guide-links a:hover { background: #dff2fe; text-decoration: underline; }
-@media(max-width: 560px) {
-  #circuit .cs-guide { margin-top: -.18rem; }
+@media (max-width: 560px) {
+  #circuit .cs-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: .45rem .55rem;
+  }
+  #circuit .cs-head > div { display: contents; }
+  #circuit .cs-head h2 { grid-area: 1 / 1; margin-block: 0; }
+  #circuit .cs-head .tool-summary { grid-area: 2 / 1 / 3 / -1; margin: 0 0 .7rem; }
+  #circuit .cs-guide { grid-area: 1 / 2; justify-self: end; margin: 0; }
+  #circuit .cs-guide > summary { font-size: .875rem; padding-inline: .72em; }
+}
+@media (max-width: 360px) {
+  #circuit .cs-head { grid-template-columns: minmax(0, 1fr); }
+  #circuit .cs-guide {
+    grid-area: 3 / 1;
+    justify-self: start;
+    margin-bottom: .6rem;
+  }
+  #circuit .cs-head .tool-summary { margin-bottom: 0; }
+  #circuit .cs-guide-links { left: 0; right: auto; }
 }
