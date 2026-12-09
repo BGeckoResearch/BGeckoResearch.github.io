@@ -34,7 +34,7 @@ test('evidence contains only selected portable bench payloads with explicit repl
  assert.deepEqual(packet.editor,editor);
  assert.deepEqual(packet.benches,{measurement:all.measurement,logic:all.logic});
  assert.equal(packet.replay.length,4);
- assert.match(packet.replay[2].instructions,/Open bench run/);
+ assert.match(packet.replay[2].instructions,/Open & rerun study/);
  assert.match(packet.replay[3].instructions,/Open logic run/);
  assert.equal(JSON.stringify(E.validate(JSON.parse(JSON.stringify(packet)),versions,C.valid)),JSON.stringify(packet));
  assert.ok(E.limit(packet));
