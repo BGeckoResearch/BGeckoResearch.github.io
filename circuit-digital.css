@@ -1,0 +1,31 @@
+#circuit .dg-panel{scroll-margin-top:1rem}
+#circuit .dg-entry{margin:.05rem 0 .7rem}
+#circuit .dg-entry a{color:#145e87;text-decoration:underline;font-weight:700}
+#circuit .dg-editors{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:.75rem}
+#circuit .dg-editors label,#circuit .dg-cursor-controls label{font-weight:650;display:grid;min-width:0;gap:.32rem}
+#circuit .dg-editors textarea{width:100%;max-width:100%;min-width:0;box-sizing:border-box;resize:vertical;background:white;color:#14344c;border:1px solid #91b6cc;border-radius:.35rem;padding:.65rem;font: .88rem/1.55 ui-monospace,monospace;white-space:pre;overflow:auto;margin:0}
+#circuit .dg-note{font-size:.93rem;color:#294e65;overflow-wrap:anywhere}
+#circuit .dg-status{border-left:.23rem solid #48a8e8;background:#eaf5fc;padding:.5rem .68rem;font-weight:650;overflow-wrap:anywhere}
+#circuit .dg-status[data-kind="fail"]{border-color:#a64033;background:#fff0ed;color:#882920}
+#circuit .dg-status[data-kind="pass"]{border-color:#2e825e;background:#eaf7ef;color:#225c43}
+#circuit .dg-readout{padding:.65rem .75rem;margin:.65rem 0;background:white;border:1px solid #c3dbe9;border-radius:.36rem;min-width:0}
+#circuit .dg-readout h4{margin:.05rem 0 .25rem}
+#circuit .dg-readout summary,#circuit .dg-method summary{cursor:pointer;font-weight:700}
+#circuit .dg-scroll{width:100%;max-width:100%;overflow:auto}
+#circuit .dg-scroll svg{display:block;max-width:none;font:13px ui-monospace,monospace}
+#circuit .dg-panel td,#circuit .dg-panel th{white-space:nowrap}
+#circuit .dg-panel table{min-width:22rem}
+#circuit .dg-panel tr.dg-bad td{background:#fff0ed}
+#circuit .dg-panel tr.dg-selected td{box-shadow:inset 0 -2px #176eaa}
+#circuit .dg-cursor-controls input[type=range]{width:100%;margin:0;accent-color:#176eaa}
+#circuit .dg-tree{padding-left:.85rem;border-left:2px solid #c8e0ee;list-style:none;margin:.45rem 0 .45rem .25rem;overflow-wrap:anywhere}
+#circuit .dg-tree li{margin:.28rem 0}
+#circuit .dg-tree code{color:#1a4762}
+#circuit .dg-panel button:focus-visible,#circuit .dg-panel input:focus-visible,#circuit .dg-panel textarea:focus-visible,#circuit .dg-panel summary:focus-visible,#circuit .dg-scroll:focus-visible{outline:2px solid #145e87;outline-offset:2px}
+#circuit .dg-panel [hidden]{display:none!important}
+@media(max-width:640px){#circuit .dg-editors{grid-template-columns:minmax(0,1fr)}#circuit .dg-editors textarea{font-size:1rem}#circuit .dg-cursor-controls label{grid-column:1/-1}}
+#circuit .dg-flow{display:grid;align-items:stretch;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr);gap:.34rem;margin:.7rem 0}
+#circuit .dg-flow-box{padding:.52rem .6rem;background:#edf7fd;border:1px solid #abd1e8;border-radius:.42rem;word-break:break-word}
+#circuit .dg-flow-box p{margin:.15rem 0 0;font-size:.88rem}
+#circuit .dg-flow-arrow{align-self:center;justify-self:center;font-weight:700;color:#176eaa}
+@media(max-width:540px){#circuit .dg-flow{grid-template-columns:minmax(0,1fr)}#circuit .dg-flow-arrow{transform:rotate(90deg)}}

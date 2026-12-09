@@ -45,7 +45,7 @@ def js(path):
         if not re.search(r"'" + re.escape(version) + r"':\s*Object\.freeze\(\['markov'\]\)", text):
             raise SystemExit('Register the version for Markov only before building.')
         # Keep the catalog routes intact. Only Markov cites or shares this archive.
-    if path == 'garden-run.js' and not args.markov_only:
+    if path in ('garden-run.js', f'garden-v{version}-run.js') and not args.markov_only:
         versions = set(re.findall(r",\s*'([0-9]+\.[0-9]+\.[0-9]+)'\s*,\s*'(?:#|orbit-lab)", text))
         if versions != {version}:
             raise SystemExit('The archive version must match all tool versions in the snapshot catalog.')
@@ -63,7 +63,7 @@ def js(path):
         text, n = re.subn(r"const response = await fetch\('js/particles.json'\);.*?config = await response.json\(\);", lambda _: 'config = ' + json.dumps(json.loads(source('js/particles.json'))) + ';', text, flags=re.S)
         if n != 1:
             raise SystemExit('Review particle configuration integration for this snapshot.')
-    if path == 'circuit-studio.js':
+    if path in ('circuit-studio.js', f'garden-v{version}-circuit-studio.js'):
         text, n = re.subn(r"storeKey='bgecko-circuit-studio-[^']+'", f"storeKey='bgecko-circuit-studio-archive-{version}'", text, count=1)
         if n != 1:
             raise SystemExit('Review archive storage isolation for Circuit Studio.')

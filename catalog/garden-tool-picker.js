@@ -12,18 +12,22 @@
     target.scrollIntoView({block:'start'});
   };
   const resources = [['space','Orbit Lab'],['satellite-catalog','Satellite Catalog'],['clocks','World Clocks'],['sequences','OEIS Sequence Explorer']];
-  const tools=[['markov','Markov Chains'],['task-family','Continuous Task Family'],['calibration','AI Calibration'],['spiking','Spiking Neuron'],['experiments','Experiment Design'],['circuit','Circuit Studio']];
   const sidebar=document.querySelector('.sidebar');
   const nav=sidebar?.querySelector('.nav');
   if(nav){
     const label=make('label','GARDEN TOOL','garden-mobile-picker');
     const select=make('select');select.id='garden-tool-picker';label.htmlFor=select.id;
     const opt=(key,name)=>{const item=make('option',name);item.value=key;return item;};
-    select.append(opt('home','Overview'));
-    const research=make('optgroup');research.label='Research tools';for(const row of tools)research.append(opt(...row));
-    const utilities=make('optgroup');utilities.label='Resources and utilities';
-    for(const row of [['files','Research Files'],['utilities','Other Utilities'],...resources])utilities.append(opt(...row));
-    select.append(research,utilities);label.append(select);nav.after(label);
+    let group=select;
+    for(const item of nav.querySelectorAll('.nav-inner > .nav-group, .nav-inner > a[data-route]')){
+      if(item.classList.contains('nav-group')){
+        group=make('optgroup');
+        group.label=item.textContent.trim()==='Resources'?'Resources and utilities':item.textContent.trim();
+        select.append(group);
+      }else group.append(opt(item.dataset.route,item.textContent.trim()));
+    }
+    for(const row of resources)group.append(opt(...row));
+    label.append(select);nav.after(label);
     sidebar.classList.add('garden-picker-ready');
     const sync=key=>{select.value=[...select.options].some(o=>o.value===key)?key:'home';};
     sync(document.querySelector('[data-panel]:not([hidden])')?.dataset.panel);
