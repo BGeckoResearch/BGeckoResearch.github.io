@@ -27,7 +27,7 @@ const orbitLabels={LEO:'LEO · Low Earth orbit',MEO:'MEO · Medium Earth orbit',
 let data=[], matches=[], selected='49260', page=0, ready=false, controller=null, focusOnRoute=false, lastProfile='';
 const filterIds=['owner-filter','mission-filter','orbit-filter'];
 const form=$id('query'),input=$id('lookup-value'), results=$id('catalog-results');
-let orbitSizer;
+let orbitSizer, catalogStarted=false;
 function syncOrbit(id){
  const host=$('#space-frame-wrap'), label=$('#orbit-catalog-status');
  const picked=validId(id)?String(Number(id)):'';
@@ -162,7 +162,8 @@ function activateId(id,focus=false){
 function onRoute(){
  const [path,p]=readHash();
  if(path==='space'){syncOrbit(p.get('norad')||'');return;}
- if(path!=='satellite-catalog'||!ready)return;
+ if(path!=='satellite-catalog')return;
+ if(!ready){loadCatalog();return;}
  const raw=p.get('id')||'';
  if(validId(raw)){activateId(String(Number(raw)),focusOnRoute);}
  else {renderResults();renderSelected();}
@@ -200,5 +201,12 @@ function init(result){
  $id('catalog-notes').innerHTML='<p>Country / catalog owner is the catalog’s ownership field. It need not be the launch country. Mission type is shown only when supported; unknowns are not inferred from orbit. Orbit regimes are derived from catalog data, not current telemetry.</p>'+method.map(x=>'<p>'+esc(x)+'</p>').join('')+'<p><a href="'+sourceHref+'" target="_blank" rel="noopener">GCAT source, documentation, and citation</a></p><p>Mission classifications: <a href="https://science.nasa.gov/mission/hubble/" target="_blank" rel="noopener">NASA</a>, <a href="https://www.nesdis.noaa.gov/our-satellites/currently-flying/geostationary-satellites" target="_blank" rel="noopener">NOAA</a>, <a href="https://www.esa.int/about-us/directorates/earth-observation-programmes/copernicus/" target="_blank" rel="noopener">ESA</a>, <a href="https://www.eumetsat.int/our-satellites/metop-series" target="_blank" rel="noopener">EUMETSAT</a>, <a href="https://www.jma.go.jp/jma/jma-eng/satellite/himawari89.html" target="_blank" rel="noopener">JMA</a>, <a href="https://www.eutelsat.com/satellite-network/oneweb-leo-constellation" target="_blank" rel="noopener">Eutelsat</a>, and <a href="https://www.ses.com/network-and-technology/meo" target="_blank" rel="noopener">SES</a>.</p>';
  ready=true;renderFilters();measureFilters();onRoute();
 }
-fetch('catalog/catalog-index.json').then(r=>{if(!r.ok)throw Error(r.status);return r.json();}).then(init).catch(()=>init(null));
+function loadCatalog(){
+ if(catalogStarted)return;
+ catalogStarted=true;
+ fetch('catalog/catalog-index.json')
+  .then(r=>{if(!r.ok)throw Error(r.status);return r.json();})
+  .then(init)
+  .catch(()=>init(null));
+}
 onRoute();
