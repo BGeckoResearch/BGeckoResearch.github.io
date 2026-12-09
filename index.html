@@ -105,11 +105,14 @@
 .cs-ins-buttons{gap:.26rem}
 @media(max-width:940px){.cs-workbench{grid-template-columns:minmax(0,1fr)}.cs-palette{grid-template-columns:repeat(5,minmax(0,1fr))}}
 @media(max-width:560px){#circuit.frame{width:calc(100% - .85rem)}.cs-palette{grid-template-columns:repeat(3,minmax(0,1fr))}.cs-project label{width:100%}.cs-export{margin-left:0}.cs-workbench{gap:.5rem}.cs-tools button{padding-inline:.44rem}}
+  /* A route change still focuses the heading for assistive technology. */
+  [data-garden-route-focus="pointer"]:focus {outline:none}
+  [data-garden-route-focus="keyboard"]:focus {outline:3px solid #167ebd;outline-offset:4px}
   </style>
   <script defer src="garden-v1.3.0-run.js"></script>
   <script defer src="js/particles.min.js"></script>
   <script defer src="js/particles-init.js"></script>
-  <script defer src="catalog/garden-navigation.js?v=1"></script>
+  <script defer src="catalog/garden-navigation.js?v=2"></script>
   <link rel="stylesheet" href="catalog/style.css">
   <script defer src="catalog/spacecraft-viewer.js"></script>
   <script defer src="catalog/app.js?v=audit1"></script>
