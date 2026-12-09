@@ -1,0 +1,1818 @@
+{
+  "version": 1,
+  "title": "Precision strain-gauge acquisition | 210 V/V",
+  "sheets": [
+    {
+      "id": "d9c298b1-b599-4f1c-8ed4-b0264d421e72",
+      "name": "01 · Power",
+      "parts": [
+        {
+          "id": "note",
+          "type": "note",
+          "x": 480,
+          "y": 55,
+          "ref": "Precision strain-gauge acquisition",
+          "value": "Ideal laboratory supplies; all GND symbols share the same reference.",
+          "rot": 0
+        },
+        {
+          "id": "v1",
+          "type": "source",
+          "x": 200,
+          "y": 270,
+          "ref": "V1",
+          "value": "12 V DC",
+          "rot": 0
+        },
+        {
+          "id": "n1",
+          "type": "net",
+          "x": 200,
+          "y": 140,
+          "ref": "+12V",
+          "value": "",
+          "rot": 270
+        },
+        {
+          "id": "g1",
+          "type": "gnd",
+          "x": 200,
+          "y": 400,
+          "ref": "GND",
+          "value": "",
+          "rot": 0
+        },
+        {
+          "id": "v2",
+          "type": "source",
+          "x": 480,
+          "y": 270,
+          "ref": "V2",
+          "value": "12 V DC",
+          "rot": 0
+        },
+        {
+          "id": "g2",
+          "type": "gnd",
+          "x": 580,
+          "y": 200,
+          "ref": "GND",
+          "value": "",
+          "rot": 0
+        },
+        {
+          "id": "n2",
+          "type": "net",
+          "x": 480,
+          "y": 400,
+          "ref": "-12V",
+          "value": "",
+          "rot": 90
+        },
+        {
+          "id": "v3",
+          "type": "source",
+          "x": 760,
+          "y": 270,
+          "ref": "V3",
+          "value": "5 V DC",
+          "rot": 0
+        },
+        {
+          "id": "n3",
+          "type": "net",
+          "x": 760,
+          "y": 140,
+          "ref": "VEX",
+          "value": "",
+          "rot": 270
+        },
+        {
+          "id": "g3",
+          "type": "gnd",
+          "x": 760,
+          "y": 400,
+          "ref": "GND",
+          "value": "",
+          "rot": 0
+        },
+        {
+          "id": "nt",
+          "type": "note",
+          "x": 480,
+          "y": 465,
+          "ref": "Simulation / schematic concept",
+          "value": "Use low-noise split supplies, local bypass capacitors and a precise 5 V excitation in hardware.",
+          "rot": 0
+        }
+      ],
+      "wires": [
+        {
+          "id": "6846efd7-2d49-41de-ac95-c936a3f4a012",
+          "a": {
+            "id": "v1",
+            "i": 0
+          },
+          "b": {
+            "id": "n1",
+            "i": 0
+          },
+          "corners": []
+        },
+        {
+          "id": "df5c2f2a-14ef-45ac-8ff7-3b7964cc41a7",
+          "a": {
+            "id": "v1",
+            "i": 1
+          },
+          "b": {
+            "id": "g1",
+            "i": 0
+          },
+          "corners": []
+        },
+        {
+          "id": "c2f6c3bb-c046-4dc2-9736-ed7648fb48c8",
+          "a": {
+            "id": "v2",
+            "i": 0
+          },
+          "b": {
+            "id": "g2",
+            "i": 0
+          },
+          "corners": [
+            [
+              480,
+              180
+            ],
+            [
+              580,
+              180
+            ]
+          ]
+        },
+        {
+          "id": "66cd5fb8-d6c9-4a95-b677-5b921f31a0aa",
+          "a": {
+            "id": "v2",
+            "i": 1
+          },
+          "b": {
+            "id": "n2",
+            "i": 0
+          },
+          "corners": []
+        },
+        {
+          "id": "cd553aab-2441-4c37-ad90-4c4786a6241f",
+          "a": {
+            "id": "v3",
+            "i": 0
+          },
+          "b": {
+            "id": "n3",
+            "i": 0
+          },
+          "corners": []
+        },
+        {
+          "id": "02a99acf-2e41-4f33-8c8e-50e9d9918fbe",
+          "a": {
+            "id": "v3",
+            "i": 1
+          },
+          "b": {
+            "id": "g3",
+            "i": 0
+          },
+          "corners": []
+        }
+      ]
+    },
+    {
+      "id": "dada0984-9d22-4ef9-b25e-a3e9dc8768f0",
+      "name": "02 · Bridge",
+      "parts": [
+        {
+          "id": "note",
+          "type": "note",
+          "x": 480,
+          "y": 55,
+          "ref": "Quarter-bridge strain sensor",
+          "value": "R4 represents the active 350 Ω strain gauge; B+ and B− carry the differential signal.",
+          "rot": 0
+        },
+        {
+          "id": "ex",
+          "type": "net",
+          "x": 480,
+          "y": 110,
+          "ref": "VEX",
+          "value": "",
+          "rot": 270
+        },
+        {
+          "id": "jt",
+          "type": "junction",
+          "x": 480,
+          "y": 170,
+          "ref": "JT",
+          "value": "",
+          "rot": 0
+        },
+        {
+          "id": "r1",
+          "type": "resistor",
+          "x": 300,
+          "y": 230,
+          "ref": "R1",
+          "value": "350 Ω",
+          "rot": 90
+        },
+        {
+          "id": "r2",
+          "type": "resistor",
+          "x": 300,
+          "y": 370,
+          "ref": "R2",
+          "value": "350 Ω",
+          "rot": 90
+        },
+        {
+          "id": "r3",
+          "type": "resistor",
+          "x": 660,
+          "y": 230,
+          "ref": "R3",
+          "value": "350 Ω",
+          "rot": 90
+        },
+        {
+          "id": "r4",
+          "type": "resistor",
+          "x": 660,
+          "y": 370,
+          "ref": "R4",
+          "value": "350 Ω + ΔR",
+          "rot": 90
+        },
+        {
+          "id": "jl",
+          "type": "junction",
+          "x": 300,
+          "y": 300,
+          "ref": "JL",
+          "value": "",
+          "rot": 0
+        },
+        {
+          "id": "jr",
+          "type": "junction",
+          "x": 660,
+          "y": 300,
+          "ref": "JR",
+          "value": "",
+          "rot": 0
+        },
+        {
+          "id": "jb",
+          "type": "junction",
+          "x": 480,
+          "y": 430,
+          "ref": "JB",
+          "value": "",
+          "rot": 0
+        },
+        {
+          "id": "g",
+          "type": "gnd",
+          "x": 480,
+          "y": 480,
+          "ref": "GND",
+          "value": "",
+          "rot": 0
+        },
+        {
+          "id": "bm",
+          "type": "net",
+          "x": 125,
+          "y": 300,
+          "ref": "B−",
+          "value": "",
+          "rot": 180
+        },
+        {
+          "id": "bp",
+          "type": "net",
+          "x": 835,
+          "y": 300,
+          "ref": "B+",
+          "value": "",
+          "rot": 0
+        }
+      ],
+      "wires": [
+        {
+          "id": "47e45889-e2f2-4e64-8e03-81135ad76752",
+          "a": {
+            "id": "ex",
+            "i": 0
+          },
+          "b": {
+            "id": "jt",
+            "i": 0
+          },
+          "corners": []
+        },
+        {
+          "id": "32db7d34-5e1a-442f-9c54-68cb00c6e81c",
+          "a": {
+            "id": "jt",
+            "i": 0
+          },
+          "b": {
+            "id": "r1",
+            "i": 0
+          },
+          "corners": [
+            [
+              300,
+              170
+            ]
+          ]
+        },
+        {
+          "id": "6e916d8f-a551-4ee4-8b8e-f4868bb7648f",
+          "a": {
+            "id": "jt",
+            "i": 0
+          },
+          "b": {
+            "id": "r3",
+            "i": 0
+          },
+          "corners": [
+            [
+              660,
+              170
+            ]
+          ]
+        },
+        {
+          "id": "0bcab8b6-4bfb-44d5-9450-a225d61717ff",
+          "a": {
+            "id": "r1",
+            "i": 1
+          },
+          "b": {
+            "id": "jl",
+            "i": 0
+          },
+          "corners": []
+        },
+        {
+          "id": "75ee53d3-b7d5-489e-af19-5e6a4db2e8be",
+          "a": {
+            "id": "jl",
+            "i": 0
+          },
+          "b": {
+            "id": "r2",
+            "i": 0
+          },
+          "corners": []
+        },
+        {
+          "id": "0e427883-72eb-4c94-a298-406867114631",
+          "a": {
+            "id": "r3",
+            "i": 1
+          },
+          "b": {
+            "id": "jr",
+            "i": 0
+          },
+          "corners": []
+        },
+        {
+          "id": "2b125982-513a-4059-87b7-02d6364b1aed",
+          "a": {
+            "id": "jr",
+            "i": 0
+          },
+          "b": {
+            "id": "r4",
+            "i": 0
+          },
+          "corners": []
+        },
+        {
+          "id": "42431479-20e4-4566-882e-18dd6db5a729",
+          "a": {
+            "id": "r2",
+            "i": 1
+          },
+          "b": {
+            "id": "jb",
+            "i": 0
+          },
+          "corners": [
+            [
+              300,
+              430
+            ]
+          ]
+        },
+        {
+          "id": "c916fcfe-8780-481f-a3c5-c4d01b172eb4",
+          "a": {
+            "id": "r4",
+            "i": 1
+          },
+          "b": {
+            "id": "jb",
+            "i": 0
+          },
+          "corners": [
+            [
+              660,
+              430
+            ]
+          ]
+        },
+        {
+          "id": "44fb8543-ba87-462b-b04d-07362b1d4f72",
+          "a": {
+            "id": "jb",
+            "i": 0
+          },
+          "b": {
+            "id": "g",
+            "i": 0
+          },
+          "corners": []
+        },
+        {
+          "id": "c8163290-b9a3-4bd0-b59a-e3ab298bbe89",
+          "a": {
+            "id": "jl",
+            "i": 0
+          },
+          "b": {
+            "id": "bm",
+            "i": 0
+          },
+          "corners": []
+        },
+        {
+          "id": "b53236a0-e1d4-4365-839d-6087a3ccd868",
+          "a": {
+            "id": "jr",
+            "i": 0
+          },
+          "b": {
+            "id": "bp",
+            "i": 0
+          },
+          "corners": []
+        }
+      ]
+    },
+    {
+      "id": "cfd61c4d-5934-47b0-8dab-4fa00e47e28d",
+      "name": "03 · Preamp A",
+      "parts": [
+        {
+          "id": "note",
+          "type": "note",
+          "x": 480,
+          "y": 55,
+          "ref": "Instrumentation amplifier: U1",
+          "value": "Matched 10 kΩ feedback resistors; the shared 1 kΩ gain resistor is on sheet 03.",
+          "rot": 0
+        },
+        {
+          "id": "u",
+          "type": "opamp",
+          "x": 480,
+          "y": 250,
+          "ref": "U1",
+          "value": "Precision op-amp",
+          "rot": 0
+        },
+        {
+          "id": "upos",
+          "type": "net",
+          "x": 480,
+          "y": 160,
+          "ref": "+12V",
+          "value": "",
+          "rot": 270
+        },
+        {
+          "id": "uneg",
+          "type": "net",
+          "x": 480,
+          "y": 340,
+          "ref": "-12V",
+          "value": "",
+          "rot": 90
+        },
+        {
+          "id": "in",
+          "type": "net",
+          "x": 110,
+          "y": 180,
+          "ref": "B+",
+          "value": "",
+          "rot": 180
+        },
+        {
+          "id": "ji",
+          "type": "junction",
+          "x": 335,
+          "y": 270,
+          "ref": "JI",
+          "value": "",
+          "rot": 0
+        },
+        {
+          "id": "jo",
+          "type": "junction",
+          "x": 690,
+          "y": 250,
+          "ref": "JO",
+          "value": "",
+          "rot": 0
+        },
+        {
+          "id": "out",
+          "type": "net",
+          "x": 840,
+          "y": 250,
+          "ref": "A+",
+          "value": "",
+          "rot": 0
+        },
+        {
+          "id": "rf",
+          "type": "resistor",
+          "x": 515,
+          "y": 410,
+          "ref": "R5",
+          "value": "10 kΩ",
+          "rot": 0
+        },
+        {
+          "id": "rg",
+          "type": "resistor",
+          "x": 225,
+          "y": 270,
+          "ref": "RG",
+          "value": "1 kΩ",
+          "rot": 0
+        },
+        {
+          "id": "inv",
+          "type": "net",
+          "x": 110,
+          "y": 270,
+          "ref": "INV_B",
+          "value": "",
+          "rot": 180
+        },
+        {
+          "id": "note2",
+          "type": "note",
+          "x": 480,
+          "y": 470,
+          "ref": "Differential first-stage gain = 21",
+          "value": "1 + 2 × 10 kΩ / 1 kΩ; the shared gain resistor links the inverting inputs.",
+          "rot": 0
+        }
+      ],
+      "wires": [
+        {
+          "id": "58a455a2-095d-4292-8746-5119d92956c7",
+          "a": {
+            "id": "u",
+            "i": 3
+          },
+          "b": {
+            "id": "upos",
+            "i": 0
+          },
+          "corners": []
+        },
+        {
+          "id": "608a2588-ba9a-4d59-a04c-736ba8a0373c",
+          "a": {
+            "id": "u",
+            "i": 4
+          },
+          "b": {
+            "id": "uneg",
+            "i": 0
+          },
+          "corners": []
+        },
+        {
+          "id": "a59bcdef-8c71-4ba3-867a-81cf0c2c3aa6",
+          "a": {
+            "id": "in",
+            "i": 0
+          },
+          "b": {
+            "id": "u",
+            "i": 0
+          },
+          "corners": [
+            [
+              285,
+              180
+            ],
+            [
+              285,
+              230
+            ]
+          ]
+        },
+        {
+          "id": "87445052-dacc-445d-90f6-981dfd0295e0",
+          "a": {
+            "id": "ji",
+            "i": 0
+          },
+          "b": {
+            "id": "u",
+            "i": 1
+          },
+          "corners": []
+        },
+        {
+          "id": "3295811f-d88c-4d2b-88de-c9c59b2d53af",
+          "a": {
+            "id": "u",
+            "i": 2
+          },
+          "b": {
+            "id": "jo",
+            "i": 0
+          },
+          "corners": []
+        },
+        {
+          "id": "5eebad4f-f3c0-499d-97f6-9793281072dc",
+          "a": {
+            "id": "jo",
+            "i": 0
+          },
+          "b": {
+            "id": "out",
+            "i": 0
+          },
+          "corners": []
+        },
+        {
+          "id": "a311c6db-dace-491d-921e-1b54ecc68036",
+          "a": {
+            "id": "jo",
+            "i": 0
+          },
+          "b": {
+            "id": "rf",
+            "i": 1
+          },
+          "corners": [
+            [
+              690,
+              410
+            ]
+          ]
+        },
+        {
+          "id": "6a814c22-6cd2-443e-8a97-b7938f29e95e",
+          "a": {
+            "id": "rf",
+            "i": 0
+          },
+          "b": {
+            "id": "ji",
+            "i": 0
+          },
+          "corners": [
+            [
+              335,
+              410
+            ]
+          ]
+        },
+        {
+          "id": "5bfde6b4-819e-4716-ae85-5c46600f0556",
+          "a": {
+            "id": "inv",
+            "i": 0
+          },
+          "b": {
+            "id": "rg",
+            "i": 0
+          },
+          "corners": []
+        },
+        {
+          "id": "fd154bfc-78cc-4b84-a1f6-50aab02efa1e",
+          "a": {
+            "id": "rg",
+            "i": 1
+          },
+          "b": {
+            "id": "ji",
+            "i": 0
+          },
+          "corners": []
+        }
+      ]
+    },
+    {
+      "id": "15fb9b04-1b39-4820-9b17-f59cd01ff0e8",
+      "name": "04 · Preamp B",
+      "parts": [
+        {
+          "id": "note",
+          "type": "note",
+          "x": 480,
+          "y": 55,
+          "ref": "Instrumentation amplifier: U2",
+          "value": "Matched 10 kΩ feedback resistors; the shared 1 kΩ gain resistor is on sheet 03.",
+          "rot": 0
+        },
+        {
+          "id": "u",
+          "type": "opamp",
+          "x": 480,
+          "y": 250,
+          "ref": "U2",
+          "value": "Precision op-amp",
+          "rot": 0
+        },
+        {
+          "id": "upos",
+          "type": "net",
+          "x": 480,
+          "y": 160,
+          "ref": "+12V",
+          "value": "",
+          "rot": 270
+        },
+        {
+          "id": "uneg",
+          "type": "net",
+          "x": 480,
+          "y": 340,
+          "ref": "-12V",
+          "value": "",
+          "rot": 90
+        },
+        {
+          "id": "in",
+          "type": "net",
+          "x": 110,
+          "y": 180,
+          "ref": "B−",
+          "value": "",
+          "rot": 180
+        },
+        {
+          "id": "ji",
+          "type": "junction",
+          "x": 335,
+          "y": 270,
+          "ref": "JI",
+          "value": "",
+          "rot": 0
+        },
+        {
+          "id": "jo",
+          "type": "junction",
+          "x": 690,
+          "y": 250,
+          "ref": "JO",
+          "value": "",
+          "rot": 0
+        },
+        {
+          "id": "out",
+          "type": "net",
+          "x": 840,
+          "y": 250,
+          "ref": "A−",
+          "value": "",
+          "rot": 0
+        },
+        {
+          "id": "rf",
+          "type": "resistor",
+          "x": 515,
+          "y": 410,
+          "ref": "R6",
+          "value": "10 kΩ",
+          "rot": 0
+        },
+        {
+          "id": "inv",
+          "type": "net",
+          "x": 110,
+          "y": 270,
+          "ref": "INV_B",
+          "value": "",
+          "rot": 180
+        },
+        {
+          "id": "note2",
+          "type": "note",
+          "x": 480,
+          "y": 470,
+          "ref": "Differential first-stage gain = 21",
+          "value": "1 + 2 × 10 kΩ / 1 kΩ; the shared gain resistor links the inverting inputs.",
+          "rot": 0
+        }
+      ],
+      "wires": [
+        {
+          "id": "b07c45e1-3f2a-4b75-9d27-e1e58f159f1c",
+          "a": {
+            "id": "u",
+            "i": 3
+          },
+          "b": {
+            "id": "upos",
+            "i": 0
+          },
+          "corners": []
+        },
+        {
+          "id": "2b91ac27-0040-401e-802f-0c168b118857",
+          "a": {
+            "id": "u",
+            "i": 4
+          },
+          "b": {
+            "id": "uneg",
+            "i": 0
+          },
+          "corners": []
+        },
+        {
+          "id": "7538645e-5a77-4ae4-9239-b258a1d5185b",
+          "a": {
+            "id": "in",
+            "i": 0
+          },
+          "b": {
+            "id": "u",
+            "i": 0
+          },
+          "corners": [
+            [
+              285,
+              180
+            ],
+            [
+              285,
+              230
+            ]
+          ]
+        },
+        {
+          "id": "e401b022-db57-4c5d-b4fa-d46b69b7cdd0",
+          "a": {
+            "id": "ji",
+            "i": 0
+          },
+          "b": {
+            "id": "u",
+            "i": 1
+          },
+          "corners": []
+        },
+        {
+          "id": "989c88a2-1256-4cf0-a514-f3438fbd3e36",
+          "a": {
+            "id": "u",
+            "i": 2
+          },
+          "b": {
+            "id": "jo",
+            "i": 0
+          },
+          "corners": []
+        },
+        {
+          "id": "4badce5b-6845-4aca-8c36-afe2483f4193",
+          "a": {
+            "id": "jo",
+            "i": 0
+          },
+          "b": {
+            "id": "out",
+            "i": 0
+          },
+          "corners": []
+        },
+        {
+          "id": "f793c80f-3bf2-4d07-854c-ceb3dd823df0",
+          "a": {
+            "id": "jo",
+            "i": 0
+          },
+          "b": {
+            "id": "rf",
+            "i": 1
+          },
+          "corners": [
+            [
+              690,
+              410
+            ]
+          ]
+        },
+        {
+          "id": "eb3dd08f-f821-4d78-b191-614c0c7bf306",
+          "a": {
+            "id": "rf",
+            "i": 0
+          },
+          "b": {
+            "id": "ji",
+            "i": 0
+          },
+          "corners": [
+            [
+              335,
+              410
+            ]
+          ]
+        },
+        {
+          "id": "2286a71b-109d-466c-b757-335c073d7a6f",
+          "a": {
+            "id": "inv",
+            "i": 0
+          },
+          "b": {
+            "id": "ji",
+            "i": 0
+          },
+          "corners": []
+        }
+      ]
+    },
+    {
+      "id": "9102ab3a-612d-4669-b4b6-7f53e13d3c0c",
+      "name": "05 · Difference",
+      "parts": [
+        {
+          "id": "note",
+          "type": "note",
+          "x": 480,
+          "y": 55,
+          "ref": "Differential-to-single-ended gain stage",
+          "value": "Matched ratios R8/R7 = R10/R9 = 10; VDIFF = 10 × (A+ − A−).",
+          "rot": 0
+        },
+        {
+          "id": "u",
+          "type": "opamp",
+          "x": 555,
+          "y": 245,
+          "ref": "U3",
+          "value": "Precision op-amp",
+          "rot": 0
+        },
+        {
+          "id": "upos",
+          "type": "net",
+          "x": 555,
+          "y": 155,
+          "ref": "+12V",
+          "value": "",
+          "rot": 270
+        },
+        {
+          "id": "uneg",
+          "type": "net",
+          "x": 555,
+          "y": 335,
+          "ref": "-12V",
+          "value": "",
+          "rot": 90
+        },
+        {
+          "id": "ap",
+          "type": "net",
+          "x": 90,
+          "y": 225,
+          "ref": "A+",
+          "value": "",
+          "rot": 180
+        },
+        {
+          "id": "r9",
+          "type": "resistor",
+          "x": 235,
+          "y": 225,
+          "ref": "R9",
+          "value": "10 kΩ",
+          "rot": 0
+        },
+        {
+          "id": "jp",
+          "type": "junction",
+          "x": 365,
+          "y": 225,
+          "ref": "JP",
+          "value": "",
+          "rot": 0
+        },
+        {
+          "id": "r10",
+          "type": "resistor",
+          "x": 365,
+          "y": 145,
+          "ref": "R10",
+          "value": "100 kΩ",
+          "rot": 90
+        },
+        {
+          "id": "g",
+          "type": "gnd",
+          "x": 280,
+          "y": 115,
+          "ref": "GND",
+          "value": "",
+          "rot": 0
+        },
+        {
+          "id": "am",
+          "type": "net",
+          "x": 90,
+          "y": 310,
+          "ref": "A−",
+          "value": "",
+          "rot": 180
+        },
+        {
+          "id": "r7",
+          "type": "resistor",
+          "x": 235,
+          "y": 310,
+          "ref": "R7",
+          "value": "10 kΩ",
+          "rot": 0
+        },
+        {
+          "id": "jm",
+          "type": "junction",
+          "x": 365,
+          "y": 310,
+          "ref": "JM",
+          "value": "",
+          "rot": 0
+        },
+        {
+          "id": "jo",
+          "type": "junction",
+          "x": 750,
+          "y": 245,
+          "ref": "JO",
+          "value": "",
+          "rot": 0
+        },
+        {
+          "id": "out",
+          "type": "net",
+          "x": 880,
+          "y": 245,
+          "ref": "VDIFF",
+          "value": "",
+          "rot": 0
+        },
+        {
+          "id": "r8",
+          "type": "resistor",
+          "x": 555,
+          "y": 410,
+          "ref": "R8",
+          "value": "100 kΩ",
+          "rot": 0
+        },
+        {
+          "id": "note2",
+          "type": "note",
+          "x": 480,
+          "y": 470,
+          "ref": "Overall differential gain = 210 V/V",
+          "value": "21 × 10; common-mode rejection depends on resistor matching and amplifier performance.",
+          "rot": 0
+        }
+      ],
+      "wires": [
+        {
+          "id": "1cb01de6-f01a-45ba-8399-816dfb812c3f",
+          "a": {
+            "id": "u",
+            "i": 3
+          },
+          "b": {
+            "id": "upos",
+            "i": 0
+          },
+          "corners": []
+        },
+        {
+          "id": "08a2ad97-6b8f-4de3-9249-f21a37eeb55e",
+          "a": {
+            "id": "u",
+            "i": 4
+          },
+          "b": {
+            "id": "uneg",
+            "i": 0
+          },
+          "corners": []
+        },
+        {
+          "id": "7fe06c89-bcb8-4126-b947-176fe0380c98",
+          "a": {
+            "id": "ap",
+            "i": 0
+          },
+          "b": {
+            "id": "r9",
+            "i": 0
+          },
+          "corners": []
+        },
+        {
+          "id": "b9ec83bd-6c12-4ca3-873f-f48dd567eddd",
+          "a": {
+            "id": "r9",
+            "i": 1
+          },
+          "b": {
+            "id": "jp",
+            "i": 0
+          },
+          "corners": []
+        },
+        {
+          "id": "8b16c347-6d9a-43f7-b0fe-7196e1b6b6e6",
+          "a": {
+            "id": "jp",
+            "i": 0
+          },
+          "b": {
+            "id": "u",
+            "i": 0
+          },
+          "corners": []
+        },
+        {
+          "id": "f4fdd6a1-9299-4bcf-8015-faa600071a5e",
+          "a": {
+            "id": "jp",
+            "i": 0
+          },
+          "b": {
+            "id": "r10",
+            "i": 1
+          },
+          "corners": []
+        },
+        {
+          "id": "7d35d78c-3250-4add-8b9b-2e7571fb3a81",
+          "a": {
+            "id": "r10",
+            "i": 0
+          },
+          "b": {
+            "id": "g",
+            "i": 0
+          },
+          "corners": [
+            [
+              365,
+              95
+            ],
+            [
+              280,
+              95
+            ]
+          ]
+        },
+        {
+          "id": "d03435fd-1b38-4262-9211-6ce62dab3aca",
+          "a": {
+            "id": "am",
+            "i": 0
+          },
+          "b": {
+            "id": "r7",
+            "i": 0
+          },
+          "corners": []
+        },
+        {
+          "id": "70798eeb-52d2-499d-b609-79bd3aa125ee",
+          "a": {
+            "id": "r7",
+            "i": 1
+          },
+          "b": {
+            "id": "jm",
+            "i": 0
+          },
+          "corners": []
+        },
+        {
+          "id": "558aad1d-74e4-48f9-bac0-10a62da1c283",
+          "a": {
+            "id": "jm",
+            "i": 0
+          },
+          "b": {
+            "id": "u",
+            "i": 1
+          },
+          "corners": [
+            [
+              455,
+              310
+            ],
+            [
+              455,
+              265
+            ]
+          ]
+        },
+        {
+          "id": "337de317-0762-4b39-9ded-91d1b593c139",
+          "a": {
+            "id": "u",
+            "i": 2
+          },
+          "b": {
+            "id": "jo",
+            "i": 0
+          },
+          "corners": []
+        },
+        {
+          "id": "c48cfc48-b674-42dc-81eb-013169b3f9ea",
+          "a": {
+            "id": "jo",
+            "i": 0
+          },
+          "b": {
+            "id": "out",
+            "i": 0
+          },
+          "corners": []
+        },
+        {
+          "id": "2acbce6b-8949-40a7-8f40-b8a0dbf3f896",
+          "a": {
+            "id": "jm",
+            "i": 0
+          },
+          "b": {
+            "id": "r8",
+            "i": 0
+          },
+          "corners": [
+            [
+              365,
+              410
+            ]
+          ]
+        },
+        {
+          "id": "ec126c9e-95b3-468f-8b80-8d7b5b504072",
+          "a": {
+            "id": "r8",
+            "i": 1
+          },
+          "b": {
+            "id": "jo",
+            "i": 0
+          },
+          "corners": [
+            [
+              750,
+              410
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "e2a650ac-acf3-4a94-87db-8e4d56c7fe5a",
+      "name": "06 · Filter 1",
+      "parts": [
+        {
+          "id": "note",
+          "type": "note",
+          "x": 480,
+          "y": 55,
+          "ref": "Buffered low-pass section 1",
+          "value": "Each RC section has a nominal 15.9 Hz pole; cascading isolates loading between sections.",
+          "rot": 0
+        },
+        {
+          "id": "in",
+          "type": "net",
+          "x": 100,
+          "y": 240,
+          "ref": "VDIFF",
+          "value": "",
+          "rot": 180
+        },
+        {
+          "id": "r",
+          "type": "resistor",
+          "x": 240,
+          "y": 240,
+          "ref": "R11",
+          "value": "10 kΩ",
+          "rot": 0
+        },
+        {
+          "id": "jc",
+          "type": "junction",
+          "x": 350,
+          "y": 240,
+          "ref": "JC",
+          "value": "",
+          "rot": 0
+        },
+        {
+          "id": "u",
+          "type": "opamp",
+          "x": 540,
+          "y": 260,
+          "ref": "U4",
+          "value": "Unity-gain buffer",
+          "rot": 0
+        },
+        {
+          "id": "upos",
+          "type": "net",
+          "x": 540,
+          "y": 170,
+          "ref": "+12V",
+          "value": "",
+          "rot": 270
+        },
+        {
+          "id": "uneg",
+          "type": "net",
+          "x": 540,
+          "y": 350,
+          "ref": "-12V",
+          "value": "",
+          "rot": 90
+        },
+        {
+          "id": "c",
+          "type": "capacitor",
+          "x": 350,
+          "y": 340,
+          "ref": "C1",
+          "value": "1 µF",
+          "rot": 90
+        },
+        {
+          "id": "g",
+          "type": "gnd",
+          "x": 350,
+          "y": 440,
+          "ref": "GND",
+          "value": "",
+          "rot": 0
+        },
+        {
+          "id": "jo",
+          "type": "junction",
+          "x": 730,
+          "y": 260,
+          "ref": "JO",
+          "value": "",
+          "rot": 0
+        },
+        {
+          "id": "out",
+          "type": "net",
+          "x": 860,
+          "y": 260,
+          "ref": "LP1",
+          "value": "",
+          "rot": 0
+        },
+        {
+          "id": "note2",
+          "type": "note",
+          "x": 480,
+          "y": 475,
+          "ref": "Time constant τ = 10 ms",
+          "value": "Two buffered identical poles give an aggregate −3 dB bandwidth of approximately 10.2 Hz.",
+          "rot": 0
+        }
+      ],
+      "wires": [
+        {
+          "id": "46c45fec-a3ec-4b24-a3f3-1678ccb03418",
+          "a": {
+            "id": "u",
+            "i": 3
+          },
+          "b": {
+            "id": "upos",
+            "i": 0
+          },
+          "corners": []
+        },
+        {
+          "id": "57ac8cfe-02c0-4114-be1e-493806e3ad60",
+          "a": {
+            "id": "u",
+            "i": 4
+          },
+          "b": {
+            "id": "uneg",
+            "i": 0
+          },
+          "corners": []
+        },
+        {
+          "id": "03a71878-1cd5-4c49-9d9e-663667f9c307",
+          "a": {
+            "id": "in",
+            "i": 0
+          },
+          "b": {
+            "id": "r",
+            "i": 0
+          },
+          "corners": []
+        },
+        {
+          "id": "6d687cd2-be79-4332-8a88-0e5c9892d047",
+          "a": {
+            "id": "r",
+            "i": 1
+          },
+          "b": {
+            "id": "jc",
+            "i": 0
+          },
+          "corners": []
+        },
+        {
+          "id": "f36d5fdb-80b8-41ae-814e-cc55e3dc17ac",
+          "a": {
+            "id": "jc",
+            "i": 0
+          },
+          "b": {
+            "id": "u",
+            "i": 0
+          },
+          "corners": []
+        },
+        {
+          "id": "6b6fdab1-9e8c-4fe6-8e46-0dc4eec42d47",
+          "a": {
+            "id": "jc",
+            "i": 0
+          },
+          "b": {
+            "id": "c",
+            "i": 0
+          },
+          "corners": []
+        },
+        {
+          "id": "48813434-fbf4-479f-9bab-2a28138e931f",
+          "a": {
+            "id": "c",
+            "i": 1
+          },
+          "b": {
+            "id": "g",
+            "i": 0
+          },
+          "corners": []
+        },
+        {
+          "id": "d7ef3dac-24d8-460c-8272-1dce46832d83",
+          "a": {
+            "id": "u",
+            "i": 2
+          },
+          "b": {
+            "id": "jo",
+            "i": 0
+          },
+          "corners": []
+        },
+        {
+          "id": "945309ff-858c-4095-833c-85c87cf2e8b0",
+          "a": {
+            "id": "jo",
+            "i": 0
+          },
+          "b": {
+            "id": "u",
+            "i": 1
+          },
+          "corners": [
+            [
+              730,
+              420
+            ],
+            [
+              440,
+              420
+            ],
+            [
+              440,
+              280
+            ]
+          ]
+        },
+        {
+          "id": "5f0e1ada-cb60-4d40-82da-36fd4a3d520f",
+          "a": {
+            "id": "jo",
+            "i": 0
+          },
+          "b": {
+            "id": "out",
+            "i": 0
+          },
+          "corners": []
+        }
+      ]
+    },
+    {
+      "id": "a9cccd96-1a88-4197-901c-f8ed92af11c0",
+      "name": "07 · Filter 2",
+      "parts": [
+        {
+          "id": "note",
+          "type": "note",
+          "x": 480,
+          "y": 55,
+          "ref": "Buffered low-pass section 2",
+          "value": "Each RC section has a nominal 15.9 Hz pole; cascading isolates loading between sections.",
+          "rot": 0
+        },
+        {
+          "id": "in",
+          "type": "net",
+          "x": 100,
+          "y": 240,
+          "ref": "LP1",
+          "value": "",
+          "rot": 180
+        },
+        {
+          "id": "r",
+          "type": "resistor",
+          "x": 240,
+          "y": 240,
+          "ref": "R12",
+          "value": "10 kΩ",
+          "rot": 0
+        },
+        {
+          "id": "jc",
+          "type": "junction",
+          "x": 350,
+          "y": 240,
+          "ref": "JC",
+          "value": "",
+          "rot": 0
+        },
+        {
+          "id": "u",
+          "type": "opamp",
+          "x": 540,
+          "y": 260,
+          "ref": "U5",
+          "value": "Unity-gain buffer",
+          "rot": 0
+        },
+        {
+          "id": "upos",
+          "type": "net",
+          "x": 540,
+          "y": 170,
+          "ref": "+12V",
+          "value": "",
+          "rot": 270
+        },
+        {
+          "id": "uneg",
+          "type": "net",
+          "x": 540,
+          "y": 350,
+          "ref": "-12V",
+          "value": "",
+          "rot": 90
+        },
+        {
+          "id": "c",
+          "type": "capacitor",
+          "x": 350,
+          "y": 340,
+          "ref": "C2",
+          "value": "1 µF",
+          "rot": 90
+        },
+        {
+          "id": "g",
+          "type": "gnd",
+          "x": 350,
+          "y": 440,
+          "ref": "GND",
+          "value": "",
+          "rot": 0
+        },
+        {
+          "id": "jo",
+          "type": "junction",
+          "x": 730,
+          "y": 260,
+          "ref": "JO",
+          "value": "",
+          "rot": 0
+        },
+        {
+          "id": "out",
+          "type": "port",
+          "x": 870,
+          "y": 260,
+          "ref": "VOUT",
+          "value": "",
+          "rot": 0
+        },
+        {
+          "id": "note2",
+          "type": "note",
+          "x": 480,
+          "y": 475,
+          "ref": "Time constant τ = 10 ms",
+          "value": "Two buffered identical poles give an aggregate −3 dB bandwidth of approximately 10.2 Hz.",
+          "rot": 0
+        }
+      ],
+      "wires": [
+        {
+          "id": "2c1200f5-8535-4c4d-9dc6-d99c330da8c9",
+          "a": {
+            "id": "u",
+            "i": 3
+          },
+          "b": {
+            "id": "upos",
+            "i": 0
+          },
+          "corners": []
+        },
+        {
+          "id": "e5f7c74c-9a7d-466c-86cf-9a2bbe45d3a1",
+          "a": {
+            "id": "u",
+            "i": 4
+          },
+          "b": {
+            "id": "uneg",
+            "i": 0
+          },
+          "corners": []
+        },
+        {
+          "id": "2cb46ce6-24b6-41da-9a41-4a0ce652e579",
+          "a": {
+            "id": "in",
+            "i": 0
+          },
+          "b": {
+            "id": "r",
+            "i": 0
+          },
+          "corners": []
+        },
+        {
+          "id": "34bb837a-2060-4a87-9767-305c83fa1f89",
+          "a": {
+            "id": "r",
+            "i": 1
+          },
+          "b": {
+            "id": "jc",
+            "i": 0
+          },
+          "corners": []
+        },
+        {
+          "id": "07a69b4b-674c-42a5-8cd7-ac5da6cb0bdd",
+          "a": {
+            "id": "jc",
+            "i": 0
+          },
+          "b": {
+            "id": "u",
+            "i": 0
+          },
+          "corners": []
+        },
+        {
+          "id": "bfbea4f9-ad78-4008-9f3c-33e6dea251ff",
+          "a": {
+            "id": "jc",
+            "i": 0
+          },
+          "b": {
+            "id": "c",
+            "i": 0
+          },
+          "corners": []
+        },
+        {
+          "id": "48939ab2-f8ec-495e-9d5d-147f121ea222",
+          "a": {
+            "id": "c",
+            "i": 1
+          },
+          "b": {
+            "id": "g",
+            "i": 0
+          },
+          "corners": []
+        },
+        {
+          "id": "37256178-d87f-45de-b3fc-5d89acbe8e19",
+          "a": {
+            "id": "u",
+            "i": 2
+          },
+          "b": {
+            "id": "jo",
+            "i": 0
+          },
+          "corners": []
+        },
+        {
+          "id": "83063745-e0c4-441b-bbbb-d15c7f91f7d7",
+          "a": {
+            "id": "jo",
+            "i": 0
+          },
+          "b": {
+            "id": "u",
+            "i": 1
+          },
+          "corners": [
+            [
+              730,
+              420
+            ],
+            [
+              440,
+              420
+            ],
+            [
+              440,
+              280
+            ]
+          ]
+        },
+        {
+          "id": "bc48cff5-9fe6-40b6-9798-d16651b17c3b",
+          "a": {
+            "id": "jo",
+            "i": 0
+          },
+          "b": {
+            "id": "out",
+            "i": 0
+          },
+          "corners": []
+        }
+      ]
+    }
+  ]
+}

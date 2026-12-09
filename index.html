@@ -7,19 +7,35 @@
   <title>BGecko Garden | Interactive research tools</title>
   <link rel="icon" href="img/bgecko-mark.png" type="image/png">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="clarifier.css?v=4">
+  <link rel="stylesheet" href="research-interview.css?v=3">
+  <script defer src="js/research-interview-core.js?v=3"></script>
+  <script defer src="js/clarifier-core.js?v=3"></script>
+  <script defer src="js/research-interview.js?v=3"></script>
+
+  <script defer src="js/clarifier.js?v=4"></script>
   <link rel="stylesheet" href="garden-run.css?v=2">
   <meta name="garden-likes-api" content="https://bgecko-garden-reactions.bgeckoresearch.workers.dev/v1/reactions">
   <link rel="stylesheet" href="garden-likes.css?v=2">
   <link rel="stylesheet" href="garden-ux.css?v=2">
-  <script defer src="catalog/garden-tool-picker.js?v=1"></script>
+  <script defer src="catalog/garden-tool-picker.js?v=2"></script>
   <script defer src="garden-likes.js?v=2"></script>
   <link rel="stylesheet" href="task-family.css">
   <link rel="stylesheet" href="doe-polish.css?v=110">
+  <link rel="stylesheet" href="circuit-preview.css?v=122">
   <script defer src="circuit-preview-model.js?v=122"></script>
   <script defer src="circuit-lab-model.js?v=122"></script>
   <script defer src="circuit-draft-store.js?v=122"></script>
-  <script defer src="circuit-studio.js?v=122"></script>
-  <link rel="stylesheet" href="circuit-preview.css?v=122">
+  <script defer src="garden-v1.3.0-circuit-studio.js"></script>
+  <link rel="stylesheet" href="circuit-bench.css">
+  <script defer src="circuit-bench.js?v=audit1"></script>
+  <link rel="stylesheet" href="circuit-verification.css?v=2">
+  <script defer src="circuit-verification-model.js"></script>
+  <script defer src="circuit-verification.js?v=audit1"></script>
+  <link rel="stylesheet" href="circuit-digital.css">
+  <script defer src="circuit-digital-core.js"></script>
+  <script defer src="circuit-digital.js?v=audit1"></script>
+  <script defer src="circuit-evidence.js?v=1"></script>
   <style>
 #markov .plot-legend li.plot-dashed::before { border-top-style:dashed; width:1.2rem; }
 .ctf .method .ctf-equation { max-width:78ch; box-sizing:border-box; overflow-x:auto; padding:.3rem .1rem .45rem; color:var(--ink); }
@@ -88,17 +104,19 @@
 @media(max-width:940px){.cs-workbench{grid-template-columns:minmax(0,1fr)}.cs-palette{grid-template-columns:repeat(5,minmax(0,1fr))}}
 @media(max-width:560px){#circuit.frame{width:calc(100% - .85rem)}.cs-palette{grid-template-columns:repeat(3,minmax(0,1fr))}.cs-project label{width:100%}.cs-export{margin-left:0}.cs-workbench{gap:.5rem}.cs-tools button{padding-inline:.44rem}}
   </style>
-  <script defer src="garden-run.js?v=122"></script>
+  <script defer src="garden-v1.3.0-run.js"></script>
   <script defer src="js/particles.min.js"></script>
   <script defer src="js/particles-init.js"></script>
   <script defer src="catalog/garden-navigation.js?v=1"></script>
+  <link rel="stylesheet" href="catalog/style.css">
+  <script defer src="catalog/spacecraft-viewer.js"></script>
+  <script defer src="catalog/app.js?v=audit1"></script>
   <script defer src="js/research-core.js?v=110-diagram1"></script>
   <link rel="stylesheet" href="markov-diagram.css">
   <script defer src="js/markov-diagram.js"></script>
-  <script defer src="js/research-ui.js?v=110-diagram1"></script>
+  <script defer src="js/research-ui-audit.js?v=1"></script>
   <script defer src="js/task-family-core.js"></script>
-  <script defer src="js/task-family-ui.js?v=110"></script>
-  <link rel="stylesheet" href="catalog/style.css"><script defer src="catalog/spacecraft-viewer.js"></script><script defer src="catalog/app.js"></script>
+  <script defer src="js/task-family-ui-audit.js?v=1"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -109,6 +127,7 @@
         <div class="nav-inner">
           <a href="#home" data-route="home">Overview</a>
           <span class="nav-group">Research tools</span>
+          <a href="#clarifier" data-route="clarifier">Research Design</a>
           <a href="#markov" data-route="markov">Markov Chains</a>
           <a href="#task-family" data-route="task-family">Continuous Task Family</a>
           <a href="#calibration" data-route="calibration">AI Calibration</a>
@@ -151,8 +170,164 @@
             <source src="garden-demo.mp4" type="video/mp4">
             <a href="garden-demo.mp4">Watch the BGecko Garden demo</a>
           </video>
+          <p class="clarifier-entry"><a href="#clarifier">Research Design</a><span>Turn a rough idea into a research question and plan.</span></p>
         </div>
       </section>
+    </section>
+    <section class="frame workspace" id="clarifier" data-panel="clarifier" aria-labelledby="clarifier-title" hidden>
+      <div class="section">
+        <h2 id="clarifier-title">Research Design</h2>
+        <p class="tool-summary">Start with a topic. Narrow it to one question, decide what evidence could answer it, and leave with a small first study.</p>
+        <p class="cq-privacy"><strong>Inputs stay in your browser.</strong> This tool uses local rules, not AI. Nothing is sent or saved automatically. Save a draft file to keep your work.</p>
+        <section id="ri-interview" class="ri-interview" aria-labelledby="ri-title" hidden>
+          <h3 id="ri-title">Research interview</h3>
+          <div aria-label="Worked examples">
+            <p class="ri-example-intro"><strong>See a worked example.</strong> Every step is filled in. Select Continue to see how the answers build into a plan.</p>
+            <div class="ri-examples">
+              <button type="button" class="cq-secondary" data-ri-example="calibration" aria-pressed="false">Compare classifier calibration</button>
+              <button type="button" class="cq-secondary" data-ri-example="qualitative" aria-pressed="false">Study how lab instructors respond</button>
+            </div>
+            <div id="ri-example-banner" class="ri-note" hidden>
+              <p id="ri-example-status" role="status"></p>
+              <button type="button" class="cq-secondary" id="ri-start-own">Start my own study</button>
+            </div>
+          </div>
+          <div class="ri-actions" aria-label="Local draft files">
+            <button type="button" class="cq-secondary" id="ri-save-draft" disabled>Save draft file</button>
+            <button type="button" class="cq-secondary" id="ri-open-draft">Open draft file</button>
+            <input id="ri-draft-file" type="file" accept=".json,application/json" hidden>
+          </div>
+          <p id="ri-draft-status" role="status" hidden></p>
+          <ol class="ri-progress" aria-label="Interview progress">
+            <li aria-current="step">1. Aim</li><li>2. Scope</li><li>3. Evidence</li><li>4. Plan</li>
+          </ol>
+          <form id="ri-form" class="ri-form" autocomplete="off" novalidate>
+            <section data-ri-stage="0" aria-labelledby="ri-aim">
+              <h4 id="ri-aim" tabindex="-1">What do you want to learn or build?</h4>
+              <label for="ri-topic">Topic, paper, or rough idea</label>
+              <textarea id="ri-topic" rows="3" maxlength="1400" placeholder="What do you want to understand, test, or build?"></textarea>
+              <label for="ri-goal">What would progress look like?</label>
+              <select id="ri-goal"><option value="">Choose an aim</option></select>
+              <p class="ri-help">A paper can lead to a replication, a new test, a proof, or a prototype. Choose one first.</p>
+            </section>
+            <section data-ri-stage="1" aria-labelledby="ri-scope" hidden>
+              <h4 id="ri-scope" tabindex="-1">Narrow the scope and check prior work</h4>
+              <aside id="ri-paper" class="ri-note" hidden>
+                <strong>A starting point in the literature</strong>
+                <p>This looks like the commutative 2022 C*-algebra Net paper. Appendix C gives a small function-valued regression illustration. Confirm it is the work you mean.</p>
+                <a href="https://proceedings.mlr.press/v162/hashimoto22a.html" target="_blank" rel="noopener noreferrer">Read Hashimoto, Wang &amp; Matsui (2022)</a>
+                <button class="cq-secondary" type="button" id="ri-suggestion" hidden>Use this as a starting scope</button>
+              </aside>
+              <div class="ri-fields">
+                <label><span id="ri-subject-label">What exactly will you study?</span><textarea id="ri-subject" rows="2" maxlength="1400"></textarea></label>
+                <label><span id="ri-setting-label">Where or under what conditions?</span><textarea id="ri-setting" rows="2" maxlength="1400"></textarea></label>
+              </div>
+              <details class="ri-context" id="ri-literature">
+                <summary>Prior work and possible gap</summary>
+                <p class="ri-help">These notes are optional. A missing citation does not establish that a gap is new.</p>
+                <label>Source title, DOI, or section<textarea id="ri-source" rows="2" maxlength="1400"></textarea></label>
+                <label>What do you know, and how do you know it?<textarea id="ri-known" rows="2" maxlength="1400"></textarea></label>
+                <label>What remains unanswered?<textarea id="ri-gap" rows="2" maxlength="1400"></textarea></label>
+              </details>
+            </section>
+            <section data-ri-stage="2" aria-labelledby="ri-evidence" hidden>
+              <h4 id="ri-evidence" tabindex="-1">What evidence could answer it?</h4>
+              <label for="ri-method">Avenue to start with</label>
+              <select id="ri-method"><option value="">Choose an avenue</option></select>
+              <p id="ri-method-help" class="ri-help"></p>
+              <label for="ri-available">What evidence, materials, or people can you access?</label>
+              <textarea id="ri-available" rows="2" maxlength="1400"></textarea>
+              <label for="ri-credible" id="ri-credible-label">What would make the answer credible?</label>
+              <textarea id="ri-credible" rows="2" maxlength="1400"></textarea>
+              <label for="ri-limits">What might prevent you from answering it?</label>
+              <textarea id="ri-limits" rows="2" maxlength="1400"></textarea>
+            </section>
+            <p id="ri-error" class="ri-error" role="status" hidden></p>
+            <div class="ri-actions">
+              <button type="button" class="cq-secondary" id="ri-back" hidden>Back</button>
+              <button type="submit" id="ri-next">Continue</button>
+            </div>
+          </form>
+          <section id="ri-plan" aria-labelledby="ri-plan-title" hidden>
+            <div class="ri-card ri-primary">
+              <h4 id="ri-plan-title" tabindex="-1">Working research question</h4>
+              <label for="ri-question">Edit this draft as your scope becomes clearer.</label>
+              <textarea id="ri-question" rows="4" maxlength="2400"></textarea>
+            </div>
+            <div class="ri-card">
+              <h4>Start here</h4>
+              <dl id="ri-start"></dl>
+              <a id="ri-tool" hidden></a>
+            </div>
+            <details class="ri-context" id="ri-plan-details">
+              <summary>Evidence, literature, and limitations</summary>
+              <dl id="ri-checks"></dl>
+              <ul id="ri-sources" hidden></ul>
+            </details>
+            <div class="ri-actions">
+              <button type="button" class="cq-secondary" id="ri-revise">Revise answers</button>
+              <button type="button" id="ri-copy">Copy research plan</button>
+            </div>
+            <p id="ri-copied" role="status" hidden></p>
+            <label id="ri-copy-fallback" hidden>Research plan to copy<textarea id="ri-manual" rows="8" readonly></textarea></label>
+          </section>
+          <details class="ri-context ri-guide">
+            <summary>How doctoral research typically works</summary>
+            <p>Start with a problem and prior work. Narrow what is still uncertain, choose a question and a method together, check access and ethics, and run a pilot or small worked example. Then collect and analyze evidence, interpret limits, write, and revise. Different disciplines iterate through these steps in different orders.</p>
+            <p><a href="https://www.bristol.ac.uk/spais/postgraduate-research/how-to-apply/phd-proposal/" target="_blank" rel="noopener noreferrer">Doctoral proposal guidance</a> · <a href="https://www.nice.org.uk/corporate/ecd9/chapter/appendix-4-conduct-of-qualitative-research-studies" target="_blank" rel="noopener noreferrer">Qualitative study guidance</a></p>
+          </details>
+        </section>
+        <details class="ri-context ri-quick">
+          <summary>Already have a question? Check Garden tool fit</summary>
+        <form class="cq-form" id="cq-form" autocomplete="off" hidden>
+          <label for="cq-idea">Rough question, claim, or idea</label>
+          <textarea id="cq-idea" rows="3" maxlength="1600" required placeholder="What are you trying to find out?"></textarea>
+          <details id="cq-context">
+            <summary>Add context <span>(optional)</span></summary>
+            <div class="cq-fields">
+              <label>What do you already know?<textarea id="cq-known" maxlength="1000" rows="2"></textarea></label>
+              <label>What are you assuming?<textarea id="cq-assumptions" maxlength="1000" rows="2"></textarea></label>
+              <label>What data or tools do you have?<textarea id="cq-data" maxlength="1000" rows="2"></textarea></label>
+              <label>What result would convince you?<textarea id="cq-criterion" maxlength="1000" rows="2"></textarea></label>
+              <label>What constraints or limitations apply?<textarea id="cq-limits" maxlength="1000" rows="2"></textarea></label>
+            </div>
+          </details>
+          <div class="cq-actions"><button type="submit" id="cq-submit">Frame my question</button><button type="reset" class="cq-secondary">Clear draft</button></div>
+          <p class="cq-status" id="cq-form-status" role="status" hidden></p>
+        </form>
+        <noscript><p>Enable JavaScript to use this browser-local tool.</p></noscript>
+        <p class="cq-status cq-stale" id="cq-stale" role="status" hidden></p>
+        <div id="cq-output" hidden>
+          <section class="cq-primary" aria-labelledby="cq-result-title">
+            <h3 tabindex="-1" id="cq-result-title">Sharper research question</h3>
+            <label for="cq-question" class="cq-hint">Edit the wording before copying. If the method changes, revise the input above and frame it again.</label>
+            <textarea id="cq-question" rows="3" maxlength="2400"></textarea>
+            <p id="cq-question-details" class="cq-hint" hidden></p>
+            <button type="button" class="cq-secondary" id="cq-copy-question">Copy question</button>
+          </section>
+          <section class="cq-next" aria-labelledby="cq-next-title">
+            <h3 id="cq-next-title">Recommended next step</h3>
+            <p id="cq-fit" class="cq-fit"></p>
+            <p id="cq-reason"></p>
+            <p id="cq-prep" class="cq-prep"></p>
+            <a id="cq-next-link" hidden></a>
+            <ul id="cq-options" hidden></ul>
+          </section>
+          <section aria-labelledby="cq-breakdown-title" class="cq-section">
+            <h3 id="cq-breakdown-title">Research breakdown</h3>
+            <dl id="cq-breakdown"></dl>
+          </section>
+          <details id="cq-abstract-panel" class="cq-section">
+            <summary>Abstract outline</summary>
+            <p class="cq-hint">Use these prompts to draft the abstract. Report findings only after you have evidence.</p>
+            <dl id="cq-abstract"></dl>
+            <button type="button" class="cq-secondary" id="cq-copy-abstract">Copy abstract outline</button>
+          </details>
+          <label id="cq-manual-wrap" hidden>Text to copy manually<textarea id="cq-manual" rows="5" readonly></textarea></label>
+          <p id="cq-copy-status" role="status" class="cq-status"></p>
+        </div>
+        </details>
+      </div>
     </section>
     <section class="frame workspace" id="markov" data-panel="markov">
       <div class="section research-tool">
@@ -275,9 +450,10 @@
         <details class="tool-method"><summary>Method and limits</summary><p>Single deterministic neuron, with a constant input step starting at the resting potential. Between events, voltage follows its analytic exponential solution. Threshold crossings trigger an instantaneous reset, held for the absolute refractory time. The sweep reports steady firing rate, not the finite-window spike count divided by duration. No synapses, conductance dynamics or hardware calibration. <a href="https://neuronaldynamics.epfl.ch/online/Ch1.S3.html">Reference: Gerstner et al.</a></p></details>
       </div>
     </section>
-    <section class="frame workspace" id="circuit" data-panel="circuit" data-no-next>
+    <section class="frame workspace" id="circuit" data-panel="circuit" data-no-next data-preview-schematic-share>
       <div class="section circuit-studio">
         <div class="cs-head"><div><h2>Circuit Studio</h2><p class="tool-summary">Draw multi-sheet schematics, analyze supported circuits, and export vector PDFs.</p></div></div>
+        <p class="dg-entry"><a href="#digital-logic-bench">Open Digital Logic Bench</a></p>
         <div class="cs-bar cs-project">
           <label>Project <input id="cs-title" maxlength="64" value="Memristive readout"></label>
           <button type="button" id="cs-new" class="cs-light">New project</button>
@@ -311,6 +487,7 @@
         </details>
         <p class="cs-preview-status cs-project-notice" id="cs-preview-status" role="status"></p>
         <p class="cs-preview-status cs-project-notice" id="cs-share-status" role="status"></p>
+          <div id="cs-evidence-slot"></div>
         <div class="cs-storage-notice" id="cs-storage-notice" hidden>
           <p id="cs-storage-status" role="status" aria-live="polite"></p>
           <button type="button" class="cs-light" id="cs-open-stored" hidden>Open saved draft</button>
@@ -431,6 +608,56 @@
           <div id="cs-lif-result" class="cs-lab-plot"></div>
           <details><summary>Transient model and limits</summary><p>Exact exponential evolution between threshold and reset events with an ideal one-shot hold. The orange line denotes threshold and points mark spikes. Supports the LIF example topology. This model excludes device parasitics and comparator propagation delay.</p></details>
         </details>
+        <section class="cb-panel dg-panel" id="digital-logic-bench" aria-labelledby="dg-title">
+          <h3 id="dg-title" tabindex="-1">Digital Logic Bench</h3>
+          <p>Edit a Verilog module, apply inputs on each rising clock edge, and check the simulated logic states against expected outputs.</p>
+          <form id="dg-form">
+            <div class="dg-editors">
+              <label for="dg-code">Verilog module <textarea id="dg-code" rows="15" maxlength="24576" spellcheck="false" autocapitalize="off" required></textarea></label>
+              <label for="dg-inputs">Stimulus and checks · CSV <textarea id="dg-inputs" rows="15" maxlength="24576" spellcheck="false" autocapitalize="off" required></textarea></label>
+            </div>
+            <p class="dg-note">Each row is one rising edge. Optional <code>expect_&lt;output&gt;</code> columns check register values after the edge. Leave a cell blank to skip its check.</p>
+            <div class="cs-bar">
+              <button type="submit">Run logic</button>
+              <button type="button" class="cs-light" id="dg-demo">Load 4-bit counter</button>
+              <button type="button" class="cs-light" id="dg-fail-demo">Try a failing check</button>
+              <button type="button" class="cs-light" id="dg-wrap-demo">Test rollover</button>
+            </div>
+          </form>
+          <p id="dg-status" class="dg-status" role="status" aria-live="polite"></p>
+          <div id="dg-results" hidden>
+            <div class="dg-readout">
+              <h4>Timing waveforms</h4>
+              <div class="cs-bar dg-cursor-controls">
+                <button type="button" class="cs-light" id="dg-prev">Previous edge</button>
+                <button type="button" class="cs-light" id="dg-next">Next edge</button>
+                <button type="button" class="cs-light" id="dg-jump" hidden>Jump to first mismatch</button>
+                <label for="dg-edge">Inspect edge <input id="dg-edge" type="range" min="1" max="1" value="1"></label>
+              </div>
+              <div id="dg-wave" class="dg-scroll" role="region" aria-label="Signal waveforms" tabindex="0"></div>
+              <p id="dg-sample" class="dg-note" aria-live="polite"></p>
+            </div>
+            <details class="dg-readout" id="dg-logic">
+              <summary>Register and decision diagram</summary>
+              <p class="dg-note">Derived from this module. Shows behavioral update rules, not a synthesized gate-level schematic.</p>
+              <div id="dg-diagram"></div>
+            </details>
+            <details class="dg-readout" id="dg-table-details">
+              <summary>Cycle-by-cycle results</summary>
+              <div class="dg-scroll" role="region" aria-label="Cycle results table" tabindex="0" id="dg-table"></div>
+            </details>
+          </div>
+          <div class="cs-bar dg-export">
+            <button type="button" id="dg-save" class="cs-light" disabled>Save logic run</button>
+            <button type="button" id="dg-open" class="cs-light">Open logic run</button>
+            <button type="button" id="dg-csv" class="cs-light" disabled>Export edge CSV</button>
+            <input id="dg-file" type="file" accept=".json,application/json" hidden>
+          </div>
+          <details class="dg-method"><summary>Supported Verilog and model limits</summary>
+            <p>One module, one <code>always @(posedge clk)</code> block, explicit unsigned scalar or <code>[N:0]</code> ports up to 16 bits, output registers, nonblocking assignments, and <code>if</code>/<code>else</code>. Expressions support signal names, sized binary/decimal/hex literals, parentheses, <code>~ + - &amp; | ^</code>. Each assignment reads the prior register values; updates arrive together after the edge. Unsupported syntax reports a source line and column.</p>
+            <p>Registers begin unknown (<code>X</code>) until assigned. This bench represents unknowns at full-register level, not bitwise four-state Verilog. It does not support submodules, continuous assignments, gates or delays between edges, analog voltages, synthesis, timing closure, or FPGA programming. Up to 128 edges per run. Files are processed in your browser.</p>
+          </details>
+        </section>
         <details class="tool-method"><summary>How to use Circuit Studio</summary><p>Pick a symbol, then tap the board to place it. In Wire mode, tap near a blue pin to snap to it, or choose both pins by name. Add optional corners by tapping the grid. Add a Junction symbol to branch a connection. Use matching net labels on different sheets to show a shared signal. Projects autosave in this browser; save a project file to move it elsewhere.</p><p>JPEG exports the current sheet; PDF includes every sheet as vector drawings. The DC panel models only supported components. The memristive drawing example contains an illustrative symbol, not a device model.</p></details>
       </div>
     </section>
@@ -552,7 +779,9 @@
                 <!-- EDIT TOOL SUMMARY -->
                 <p class="tool-summary">Browse public research files hosted in BGecko’s <a href="https://github.com/BGeckoResearch/PUBLIC_DATA">PUBLIC_DATA</a> repository.</p>
                 
-                <table id="pdfTable">
+                <button type="button" id="load-research-files">Load file list</button>
+                <p id="research-file-status" role="status">The file list loads from PUBLIC_DATA when you open this tab.</p>
+                <table id="pdfTable" hidden>
                     <thead>
                         <tr><th>Filename</th><th>Download</th></tr>
                     </thead>
@@ -570,27 +799,24 @@
                 const PUBLIC_REPO   = 'PUBLIC_DATA';
                 // ---------- LIST FILES FROM PUBLIC_DATA ----------
                 async function loadVaultFiles() {
-                    const tableBody = document.querySelector('#pdfTable tbody');
-                    tableBody.innerHTML = '';
+                    const table = document.getElementById('pdfTable');
+                    const button = document.getElementById('load-research-files');
+                    const status = document.getElementById('research-file-status');
+                    const tableBody = table.tBodies[0];
+                    table.hidden = true;
+                    button.disabled = true;
+                    status.textContent = 'Loading the file list…';
+                    tableBody.replaceChildren();
                     
-                    function showMessage(msg) {
-                        const row = document.createElement('tr');
-                        const cell = document.createElement('td');
-                        cell.colSpan = 2;
-                        cell.textContent = msg;
-                        row.appendChild(cell);
-                        tableBody.appendChild(row);
-                    }
-
                     try {
                         const res = await fetch(
                             'https://api.github.com/repos/' +
-                            PUBLIC_OWNER + '/' + PUBLIC_REPO + '/contents/'
+                            PUBLIC_OWNER + '/' + PUBLIC_REPO + '/contents/',
+                            {signal:AbortSignal.timeout(10000),credentials:'omit'}
                         );
 
                         if (!res.ok) {
-                            showMessage('Could not load files from PUBLIC_DATA.');
-                            console.error('GitHub API error:', res.status, await res.text());
+                            status.textContent = 'File list unavailable (HTTP ' + res.status + '). Retry or use the PUBLIC_DATA link above.';
                             return;
                         }
 
@@ -612,10 +838,12 @@
                         });
 
                         if (!allowed.length) {
-                            showMessage('No files found in PUBLIC_DATA yet.');
+                            status.textContent = 'No supported files were found in the repository root.';
                             return;
                         }
                         
+                        status.textContent = allowed.length + ' files available.';
+                        table.hidden = false;
                         allowed.forEach(file => {
                             
                             const row = document.createElement('tr');
@@ -636,12 +864,17 @@
                             tableBody.appendChild(row);
                         });
                     } catch (err) {
-                        console.error(err);
-                        showMessage('Error loading files from PUBLIC_DATA.');
+                        status.textContent = 'Could not load the file list. Retry or use the PUBLIC_DATA link above.';
+                    } finally {
+                        button.disabled = false;
                     }
                 }
 
-                document.addEventListener('DOMContentLoaded', loadVaultFiles);
+                document.getElementById('load-research-files').addEventListener('click', loadVaultFiles);
+                let requestedFiles=false;
+                window.addEventListener('garden:route', event => {
+                    if(event.detail==='files'&&!requestedFiles){requestedFiles=true;void loadVaultFiles();}
+                });
             </script>
     </section>
     <section class="frame workspace" id="clocks" data-panel="clocks">
@@ -782,7 +1015,7 @@
             ctx.restore();
         }
         let frozenClockTime = null, displayedClockTime = null;
-        const clockFormats = new Map();
+        const clockFormats = new Map(), clockDateFormats = new Map();
         function updateClocks() {
             const time = new Date(frozenClockTime ?? Math.floor(Date.now()/1000)*1000);
             displayedClockTime = time.getTime();
@@ -794,7 +1027,19 @@
                 const f=clockFormats.get(tz);
                 const t=Object.fromEntries(f.formatToParts(time).filter(x=>x.type!=='literal').map(x=>[x.type,Number(x.value)]));
                 clock.querySelector('.digital').textContent = f.format(time);
-                drawClock(clock.querySelector('canvas').getContext('2d'), t);
+                if(!clockDateFormats.has(tz))clockDateFormats.set(tz,new Intl.DateTimeFormat('en-GB',{
+                    timeZone:tz, weekday:'short', day:'numeric', month:'short', year:'numeric'
+                }));
+                let date=clock.querySelector('.clock-date');
+                if(!date){
+                    date=document.createElement('div');date.className='clock-date';
+                    clock.querySelector('.digital').after(date);
+                }
+                const dateText=clockDateFormats.get(tz).format(time);
+                if(date.textContent!==dateText)date.textContent=dateText;
+                const face=clock.querySelector('canvas');
+                face.setAttribute('aria-hidden','true');
+                drawClock(face.getContext('2d'), t);
             });
             let note=document.getElementById('clock-snapshot');
             if(!note){
@@ -838,8 +1083,9 @@
             const frame = document.getElementById('oeis-frame');
             const raw = inputEl.value.trim();
             
-            if (!raw) {
-                feedback.textContent = "Enter a keyword or sequence ID.";
+            if (!raw || raw.length > 256) {
+                clearOEIS(false);
+                feedback.textContent = "Enter a keyword, sequence, or ID (up to 256 characters).";
                 return;
             }
             
@@ -857,23 +1103,20 @@
             direct.href = url;
             direct.hidden = false;
             
-            // Give minimal UX signal when load completes
-            frame.onload = () => {
-                feedback.textContent = isID
-                    ? `Loaded sequence ${query}.`
-                    : `Search results for “${raw}”.`;
-            };
+            feedback.textContent = isID
+                ? `Sequence ${query}. If the embedded result is blank, select Open results on OEIS.`
+                : `Search for “${raw}”. If the embedded result is blank, select Open results on OEIS.`;
         }
         
-        function clearOEIS() {
+        function clearOEIS(resetInput = true) {
             sharedOEISQuery=null;
             document.getElementById("oeis-direct").hidden = true;
-            document.getElementById('oeis-input').value = "";
+            if (resetInput) document.getElementById('oeis-input').value = "";
             document.getElementById('oeis-frame').src = "about:blank";
             document.getElementById('oeis-feedback').textContent = "";
         }
     </script>
     
-    <script src="doe-builder.js?v=110" defer></script>
+    <script src="doe-builder-audit.js?v=1" defer></script>
 </body>
 </html>

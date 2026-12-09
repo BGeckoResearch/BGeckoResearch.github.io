@@ -1,0 +1,33 @@
+.ri-interview {margin-top:1.1rem}
+.ri-interview h3 {font-size:1.5rem}
+.ri-interview h4 {font:700 1.12rem/1.35 var(--sans);letter-spacing:0;margin:.12rem 0 .65rem}
+.ri-examples,.ri-actions {display:flex;flex-wrap:wrap;align-items:center;gap:.45rem .6rem;margin:.65rem 0}
+.ri-example-intro {margin:.5rem 0;color:var(--muted)}
+.ri-examples button,.ri-note #ri-start-own {min-height:44px}
+.ri-examples button[aria-pressed="true"] {background:#d8edfa;border-color:#317ea9;color:#123d56}
+.ri-progress {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.25rem;list-style:none;padding:0;margin:1rem 0}
+.ri-progress li {padding:.4rem .15rem;text-align:center;border-bottom:2px solid var(--line);font-size:.9rem;color:var(--muted);overflow-wrap:anywhere}
+.ri-progress li[aria-current] {border-color:#07649e;font-weight:700;color:#075379}
+.ri-form,.ri-card {border:1px solid var(--line);border-radius:7px;padding:.8rem;background:#fbfdff;margin:.55rem 0}
+.ri-form label,#ri-plan label {display:block;margin:.55rem 0 .25rem;font-weight:650}
+.ri-form select {width:100%;min-height:44px}
+.ri-note {border-left:3px solid var(--bgecko-blue);background:#eef8ff;padding:.55rem .65rem;margin:.35rem 0 .7rem;overflow-wrap:anywhere}
+.ri-note p,.ri-help {margin:.35rem 0;color:var(--muted)}
+.ri-note button {display:block;margin-top:.65rem}
+.ri-fields {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}
+.ri-context {margin:.75rem 0;border:1px solid var(--line);border-radius:6px;padding:.45rem .68rem;overflow-wrap:anywhere}
+.ri-context summary {cursor:pointer;font-weight:700;color:#075f96;padding:.28rem 0;min-height:38px;align-content:center}
+.ri-context p {margin:.4rem 0 .65rem}
+.ri-guide {margin-top:1.2rem}
+.ri-error {color:#87201d;margin:.35rem 0}
+.ri-primary {border-left:4px solid var(--bgecko-blue);background:#f0f8fe}
+#ri-plan dl {margin:.25rem 0 .7rem}
+#ri-plan dt {font-weight:700;margin-top:.55rem}
+#ri-plan dd {margin:0;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere}
+#ri-tool {display:inline-block;margin-top:.3rem;font-weight:700}
+#ri-plan h4:focus,.ri-form h4:focus {outline:none}
+@media(max-width:700px){.ri-fields{grid-template-columns:minmax(0,1fr);gap:.25rem}}
+@media(max-width:480px){.ri-progress li{font-size:.82rem}.ri-form,.ri-card{padding:.62rem}}
+.ri-actions button {min-height:44px}
+#ri-draft-status {overflow-wrap:anywhere}
+.ri-handoff {margin-block:.7rem}

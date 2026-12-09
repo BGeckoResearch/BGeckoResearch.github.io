@@ -1,0 +1,26 @@
+#circuit .cb-panel {border:1px solid #9bcce9;border-top:4px solid #48a8e8;padding:clamp(.8rem,2vw,1.2rem);margin:1.2rem 0;background:#f7fbff;border-radius:.65rem;color:#17364d;min-width:0}
+#circuit .cb-panel h3 {margin:.1rem 0 .35rem;font-size:1.55rem}
+#circuit .cb-panel p {margin:.4rem 0 .65rem}
+#circuit .cb-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr));gap:.65rem;margin:.75rem 0;min-width:0}
+#circuit .cb-grid label {display:grid;align-content:start;gap:.25rem;font-weight:650;font-size:.92rem;min-width:0}
+#circuit .cb-grid input,#circuit .cb-grid select {width:100%;min-width:0;margin:0;color:#123047;background:white;border:1px solid #91b6cc;padding:.45rem;border-radius:.3rem;min-height:2.5rem;box-sizing:border-box}
+#circuit .cb-panel [hidden]{display:none!important}
+#circuit .cb-readout {font-variant-numeric:tabular-nums;background:white;border:1px solid #c3dbe9;padding:.6rem;min-width:0;border-radius:.35rem}
+#circuit .cb-readout svg {width:100%;height:auto;display:block}
+#circuit .cb-scroll {overflow:auto} #circuit .cb-panel table {width:100%;min-width:28rem;border-collapse:collapse}
+#circuit .cb-panel th,#circuit .cb-panel td {text-align:left;padding:.4rem;border-bottom:1px solid #ccdce6;white-space:nowrap}
+#circuit .cb-fail {color:#a32225;font-weight:750} #circuit .cb-pass {color:#16663b;font-weight:750}
+#circuit .cb-legend {display:flex;gap:.4rem 1.2rem;flex-wrap:wrap;font-size:.9rem}
+#circuit .cb-legend span {border-left:.24rem solid var(--trace);padding-left:.35rem}
+#circuit .cb-panel .cs-bar {flex-wrap:wrap;gap:.4rem}
+#circuit .cb-panel button {white-space:normal}
+#circuit .cb-cursor {width:100%;max-width:27rem;display:block}
+#circuit .cb-active {outline:3px solid #176eaa;outline-offset:2px}
+#circuit .cb-start{border-left:.25rem solid #48a8e8;padding:.45rem .65rem;background:#e9f4fb}
+@media(max-width:540px){
+ #circuit .cb-panel button{min-height:44px}
+ #circuit .cb-panel .cs-bar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;box-sizing:border-box}
+ #circuit .cb-panel .cs-bar button{margin:0;max-width:100%;overflow-wrap:anywhere}
+ #circuit .cb-panel table{min-width:25rem}
+ #circuit .cb-readout svg{min-height:125px}
+}
