@@ -454,6 +454,7 @@
       <div class="section circuit-studio">
         <div class="cs-head"><div><h2>Circuit Studio</h2><p class="tool-summary">Draw multi-sheet schematics, analyze supported circuits, and export vector PDFs.</p></div></div>
         <p class="dg-entry"><a href="#digital-logic-bench">Open Digital Logic Bench</a></p>
+        <p class="dg-entry"><a href="#rc-factorial-study">Open RC factorial study</a></p>
         <div class="cs-bar cs-project">
           <label>Project <input id="cs-title" maxlength="64" value="Memristive readout"></label>
           <button type="button" id="cs-new" class="cs-light">New project</button>
@@ -658,6 +659,31 @@
             <p>Registers begin unknown (<code>X</code>) until assigned. This bench represents unknowns at full-register level, not bitwise four-state Verilog. It does not support submodules, continuous assignments, gates or delays between edges, analog voltages, synthesis, timing closure, or FPGA programming. Up to 128 edges per run. Files are processed in your browser.</p>
           </details>
         </section>
+        <section class="cb-panel" id="rc-factorial-study" aria-labelledby="rc-factorial-title">
+          <h3 id="rc-factorial-title" tabindex="-1">RC factorial study</h3>
+          <p>Run a four-case tolerance study on a fixed, ideal RC low-pass. The study does not replace or edit your schematic.</p>
+          <p id="rc-factorial-design">Generate a two-factor design in <a href="#experiments">Experiment Design</a>, or open a saved study file.</p>
+          <form id="rc-factorial-form">
+            <div class="cb-grid">
+              <label>Resistance factor<select id="rc-factorial-resistor"><option value="">No design loaded</option></select></label>
+              <label>Evaluation frequency (Hz)<input type="number" id="rc-factorial-frequency" min=".001" max="100000000" step="any" value="159.15494309189535" required></label>
+              <label>Minimum gain (dB)<input type="number" id="rc-factorial-minimum" min="-300" max="0" step="any" value="-3.1" required></label>
+            </div>
+            <div class="cs-bar">
+              <button type="submit" disabled>Simulate four RC cases</button>
+              <button type="button" id="rc-factorial-save" disabled>Save RC study</button>
+              <button type="button" id="rc-factorial-open">Open RC study</button>
+              <input type="file" id="rc-factorial-file" accept=".json,application/json" hidden>
+            </div>
+          </form>
+          <p id="rc-factorial-status" role="status"></p>
+          <div id="rc-factorial-results" class="cb-readout" hidden></div>
+          <details>
+            <summary>Method and limits</summary>
+            <p>Small-signal AC from the Garden 1.3.0 circuit worker. The independent check is |H(f)| = 1/√(1 + (2πfRC)²). It uses 1 V AC drive and measures output across the capacitor of an ideal, unloaded low-pass. There are no parasitics or statistical uncertainty estimates. A gain within 0.00000001 dB of the requirement is marked At limit.</p>
+            <p>The study file contains the DOE order, factor levels, settings, solver identity, comparison results and limits. Opening the file recomputes all four cases rather than trusting the saved numbers.</p>
+          </details>
+        </section>
         <details class="tool-method"><summary>How to use Circuit Studio</summary><p>Pick a symbol, then tap the board to place it. In Wire mode, tap near a blue pin to snap to it, or choose both pins by name. Add optional corners by tapping the grid. Add a Junction symbol to branch a connection. Use matching net labels on different sheets to show a shared signal. Projects autosave in this browser; save a project file to move it elsewhere.</p><p>JPEG exports the current sheet; PDF includes every sheet as vector drawings. The DC panel models only supported components. The memristive drawing example contains an illustrative symbol, not a device model.</p></details>
       </div>
     </section>
@@ -723,6 +749,12 @@
                 
                 <div id="doe-meta" role="status" style="margin-top:0.8rem;font-size:0.85rem;"></div>
                 <div id="doe-results" style="margin-top:1rem; overflow-x:auto;"></div>
+                <div class="cs-bar">
+                  <button type="button" id="doe-rc-example">Load RC factorial example</button>
+                  <button type="button" id="doe-send-rc">Run in Circuit Studio</button>
+                </div>
+                <p>Use a full two-level design with resistor and capacitor settings, including units.</p>
+                <p id="doe-rc-status" role="status"></p>
             </div>
     </section>
     <section class="frame workspace" id="utilities" data-panel="utilities">
@@ -1117,6 +1149,7 @@
         }
     </script>
     
-    <script src="doe-builder-audit.js?v=1" defer></script>
+    <script src="doe-builder-audit.js?v=2" defer></script>
+    <script src="rc-factorial-study.js?v=1" defer></script>
 </body>
 </html>
