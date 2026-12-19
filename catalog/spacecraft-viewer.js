@@ -5,9 +5,26 @@
  const LC='https://assets.science.nasa.gov/content/dam/science/missions/landsat/2019/02/Case_Studies_Book2018_Landsat_Final_12x9web.pdf#page=4';
  const H='https://science.nasa.gov/asset/hubble/hubbles-instruments-including-control-and-support-systems-cutaway/';
  const G='https://ospo.noaa.gov/resources/documents/PDFs/Beginners_Guide_to_GOES-R_Series_Data.pdf#page=6';
+ const I='https://www.nasa.gov/international-space-station/international-space-station-assembly-elements/';
+ const T='https://www.nasa.gov/international-space-station/integrated-truss-structure/';
+ const C='https://chandra.harvard.edu/about/specs.html';
+ const CD='https://chandra.harvard.edu/graphics/resources/ppt/illustrations/illustration_4.pdf#page=1';
  const part=(id,label,location,description,source)=>({id,label,location,description,source});
  const edge=(from,to,label)=>({from,to,label});
  const models={
+  iss:{name:'International Space Station',source:I,sourceLabel:'NASA · station assembly and systems',parts:[
+   part('truss','Integrated truss','Span across the station','The truss provides attachment points for arrays, radiators, and external payloads.',T),
+   part('solar','Solar arrays','Paired wings along the truss','Solar cells generate electrical power. This silhouette groups arrays and does not show every upgrade or deployment state.',I),
+   part('labs','Pressurized modules','Cluster at the center of the truss','Crew live and carry out experiments inside the pressurized volumes. The model groups modules rather than identifying individual docking ports.',I),
+   part('radiators','Heat rejection radiators','Grouped near either side of the central truss','The thermal control system carries excess heat to radiator panels, which reject it to space.',T)
+  ],connections:[edge('solar','labs','Electric power'),edge('labs','radiators','Heat removal'),edge('truss','solar','Structural support'),edge('truss','radiators','Structural support')]},
+  chandra:{name:'Chandra X-ray Observatory',source:CD,sourceLabel:'Chandra X-ray Center · spacecraft diagram',parts:[
+   part('mirrors','High Resolution Mirror Assembly','Near the telescope entrance','Four nested pairs of grazing-incidence mirrors focus incoming X-rays.',C),
+   part('bench','Optical bench','Long tube between the mirror assembly and instruments','The bench maintains separation and alignment between the mirrors and focal-plane instruments.',CD),
+   part('detectors','ACIS and HRC','Focal-plane instrument assembly','ACIS uses CCDs for imaging and spectroscopy; HRC uses microchannel plates for high-resolution imaging. Shown as one group.',C),
+   part('solar','Solar arrays','Two wings attached to the central spacecraft module','Two three-panel arrays generate electrical power.',C),
+   part('bus','Spacecraft module','Central body at the base of the array wings','The spacecraft supports the telescope and its operation.',CD)
+  ],connections:[edge('mirrors','detectors','Focused X-rays'),edge('bench','detectors','Optical alignment'),edge('solar','bus','Electrical power')]},
   landsat9:{name:'Landsat 9',source:LC,sourceLabel:'NASA Landsat spacecraft diagram',parts:[
    part('bus','Spacecraft bus','Support body below the instruments','Carries the power, command, data handling, communications, and pointing subsystems.',LC),
    part('solar','Solar array','One deployed wing off the bus','Converts sunlight into electrical power for the spacecraft and its instruments.',LC),
@@ -63,6 +80,43 @@
   tube(f,id,'#748da7',[x,y,z+.18],r*.13,.20,{axis:'z',n:12});
  }
  const geometry={
+  iss(){
+   const f=[];
+   box(f,'truss','#91a4b6',[0,0,0],[7.7,.30,.40]);
+   for(let k=-7;k<=7;k++)box(f,'truss','#677d91',[k*.50,0,0],[.14,.44,.54]);
+   for(const a of [-1,1]){
+    for(const x of [2.53,3.69]){
+     box(f,'solar','#879daf',[a*x,0,0],[.12,3.85,.10]);
+     for(const y of [-1.21,1.21])wing(f,a*x,y,-.10,.83,1.48);
+    }
+    for(let i=0;i<3;i++)box(f,'radiators',i%2?'#819cae':'#b6c6cf',[a*(.92+i*.35),.31,.51+i*.22],[.67,.058,.49]);
+   }
+   for(let i=-1;i<=1;i++){
+    tube(f,'labs',i===0?'#bac9d5':'#a2b3c1',[0,-.38,i*.69],.29,.66,{axis:'z',n:16});
+    tube(f,'labs','#6b8296',[0,-.38,i*.69+.30],.31,.08,{axis:'z',n:16});
+   }
+   tube(f,'labs','#b1c3d0',[.5,-.38,-.08],.24,.90,{axis:'z',n:16});
+   tube(f,'labs','#a4b7c5',[-.46,-.38,.13],.25,.83,{axis:'z',n:16});
+   return {faces:f,center:[0,0,0],span:8.55,anchors:{truss:[1.10,.15,0],solar:[3.69,1.21,-.15],labs:[0,-.38,.91],radiators:[1.41,.34,.85]}};
+  },
+  chandra(){
+   const f=[];
+   tube(f,'mirrors','#c2ccd5',[0,1.14,0],.69,.85,{n:24,caps:false});
+   ring(f,'mirrors','#c7d4da',[0,1.57,0],.70,.49);
+   tube(f,'mirrors','#263c4f',[0,1.41,0],.49,.045,{n:24});
+   tube(f,'mirrors','#617a91',[-.56,1.85,.09],.44,.09,{axis:'z',n:20});
+   box(f,'bus','#b2914e',[0,.49,0],[1.48,.60,1.32]);
+   box(f,'bus','#d0ac63',[0,.55,.61],[1.51,.40,.18]);
+   tube(f,'bench','#aebbcb',[0,-.49,0],.47,1.65,{n:24});
+   tube(f,'bench','#74899c',[0,-.97,0],.494,.12,{n:24});
+   box(f,'detectors','#b7c9d5',[0,-1.54,.03],[.95,.38,.79]);
+   box(f,'detectors','#74899d',[.26,-1.55,.44],[.31,.23,.13]);
+   for(const a of [-1,1]){
+    box(f,'solar','#9aaebc',[a*.97,.52,0],[.57,.09,.13]);
+    for(let j=0;j<3;j++)wing(f,a*(1.43+j*.56),.52,0,.52,.87);
+   }
+   return {faces:f,center:[0,.05,0],span:6.42,anchors:{mirrors:[0,1.57,0],bench:[0,-.65,.47],detectors:[.27,-1.54,.48],solar:[2.06,.52,.06],bus:[.25,.53,.72]}};
+  },
   landsat9(){
    const f=[];
    box(f,'bus','#c3a173',[0,-.37,0],[2.25,1.15,1.38]);
